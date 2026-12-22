@@ -1,0 +1,21 @@
+{
+  "root": "FeketeManifolds",
+  "challenge": "FMChallenge",
+  "solution": "FMSolution",
+  "theorems": [
+    "FM.Main.theorem1",
+    "FM.Main.theorem2",
+    "FM.Main.theorem2_lower",
+    "FM.Main.theorem3_sampling",
+    "FM.Main.theorem3_interpolation",
+    "FM.Main.corollary1_sampling",
+    "FM.Main.corollary1_interpolation",
+    "FM.Main.corollary2",
+    "FM.Main.corollary3",
+    "FM.Main.theorem5",
+    "FM.Main.theorem8",
+    "FM.Main.theorem9",
+    "FM.Main.theorem4_sampling",
+    "FM.Main.theorem4_interpolation"
+  ]
+}
