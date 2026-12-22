@@ -2,7 +2,7 @@
 
 A Lean 4 / Mathlib formalization of
 
-> N. Lev, J. Ortega-Cerdà, *Equidistribution estimates for Fekete points on complex manifolds*, J. Eur. Math. Soc. **18** (2016), 425–464. MR3459956.
+> N. Lev, J. Ortega-Cerdà, *Equidistribution estimates for Fekete points on complex manifolds*, J. Eur. Math. Soc. **18** (2016), 425–464. [doi:10.4171/JEMS/594](https://doi.org/10.4171/JEMS/594). MR3459956.
 
 Page numbers are those of the journal. The formalization was directed by one of the authors.
 
