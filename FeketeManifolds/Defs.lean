@@ -19,8 +19,8 @@ definitions used in the statements of the main theorems. Page numbers are those 
 * `X` is a compact connected complex manifold of dimension `n`, with charts in `Cn n = ℂⁿ`. Its
   holomorphic structure is `𝓘(ℂ, Cn n)` and the underlying real one is `𝓘(ℝ, Cn n)`.
 * A hermitian line bundle is given as in Section 2.1 (p. 430): an open cover `U i`, transition
-  functions `g i j` and local weights `φ i` with `φ i - φ j = log |g i j|²`. A section is a family of
-  local functions `s i` with `s i = g i j * s j`, and `|s|² = |s i|² e^{-φ i}`.
+  functions `g i j`, and local weights `φ i` with `φ i - φ j = log |g i j|²`. A section is a family
+  of local functions `s i` with `s i = g i j * s j`, and `|s|² = |s i|² e^{-φ i}`.
 * An element of the fibre at `x` is given by its coordinate in the unit vector of the fibre
   determined by the chosen index `L.idx x`: see `HermitianLineBundle.val`.
 * The density of a measure in a chart is with respect to the Lebesgue measure `volume` of `ℂⁿ`.

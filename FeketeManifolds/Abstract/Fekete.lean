@@ -49,6 +49,16 @@ theorem SectionSystem.IsRegular.exists_isSeparatedAt (hS : S.IsRegular V n) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ k : ℕ, 1 ≤ k → ∀ F, IsFeketeSet (S.H k) F → IsSeparatedAt δ k F := by
   sorry
 
+/-- The construction of Section 4.2, for any separated set with bounded Lagrange sections at a lower
+level. It proves Lemma 6 and Proposition 4. -/
+theorem isInterpolationFor_of_lagrange (hS : S.IsRegular V n) {β : X → ℝ}
+    (hP : S.IsPositive V n β) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∃ d₀ : ℕ, 1 ≤ d₀ ∧ ∀ d ≥ d₀, ∀ k > d, ∀ Λ : Finset X, IsSeparatedAt δ k Λ →
+      ∀ (l : X → X → ℂ) (M : ℝ), 1 ≤ M → (∀ a ∈ Λ, l a ∈ S.H (k - d)) → (∀ a ∈ Λ, l a a = 1) →
+        (∀ a ∈ Λ, ∀ b ∈ Λ, b ≠ a → l a b = 0) → (∀ a ∈ Λ, ∀ x, ‖l a x‖ ≤ M) →
+          IsInterpolationFor V (S.H k) ((k : ℝ) ^ n) Λ (C * M ^ 2 * (k / d : ℝ) ^ (2 * n)) := by
+  sorry
+
 /-- **Lemma 6**, interpolation part, with `d = ε k`. -/
 theorem isInterpolationFor_fekete (hS : S.IsRegular V n) {β : X → ℝ} (hP : S.IsPositive V n β) :
     ∃ C : ℝ, 0 < C ∧ ∃ d₀ : ℕ, ∀ d ≥ d₀, ∀ k > d, ∀ F, IsFeketeSet (S.H (k - d)) F →
