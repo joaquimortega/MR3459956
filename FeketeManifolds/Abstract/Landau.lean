@@ -184,6 +184,7 @@ theorem sum_concentrationEigenvalue (hH : IsSectionSpace H) (Ω : Set X) :
   refine Finset.sum_congr rfl fun i _ ↦ Complex.ofReal_injective ?_
   rw [← ip_self, hd, ite_eq_left rfl]
 
+omit [V.IsOpenPosMeasure] in
 /-- The double integral of `|Π|²` in terms of the matrices of the two restricted forms. -/
 private theorem integral_integral_norm_kernel_sq (hH : IsSectionSpace H)
     {b : Basis (Fin (finrank ℂ H)) ℂ H} (hb : IsONB V H b) (A B : Set X) :
