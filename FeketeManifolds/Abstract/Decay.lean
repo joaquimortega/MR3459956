@@ -40,7 +40,7 @@ private theorem continuous_exp_dist (a s : ℝ) (x : X) :
 omit [V.IsOpenPosMeasure] in
 /-- The integral of the exponential majorant of the kernel over the whole space, by summation
 over the annuli of width `1 / √k`. -/
-private theorem exists_integral_exp_le (hV : VolumeBounds V (2 * n)) {a : ℝ} (ha : 0 < a) :
+theorem exists_integral_exp_le (hV : VolumeBounds V (2 * n)) {a : ℝ} (ha : 0 < a) :
     ∃ M : ℝ, 0 < M ∧ ∀ k : ℕ, 1 ≤ k → ∀ x : X,
       ∫ y, Real.exp (-a * √k * dist x y) ∂V ≤ M / (k : ℝ) ^ n := by
   obtain ⟨Cv, hCv, hball⟩ := hV.ball_le

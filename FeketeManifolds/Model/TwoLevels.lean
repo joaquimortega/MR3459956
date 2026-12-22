@@ -7,7 +7,7 @@ module
 
 public import FeketeManifolds.Model.Limits
 public import FeketeManifolds.Abstract.Decay
-import all FeketeManifolds.Abstract.Decay
+import FeketeManifolds.Abstract.Decay
 
 /-!
 # One array in the scaled coordinates of two levels
