@@ -183,6 +183,7 @@ theorem eventually_confFactor (hH : IsHermitianMetric 1 X) {S : SectionSystem X}
   have h3 : η / (2 * B) * B = η / 2 := by field_simp
   linarith
 
+omit [BorelSpace X] in
 /-- The conformal factors of the charts `T₀ x` are continuous at `0`, uniformly in `x`. -/
 theorem exists_uniform_confFactor (hV : IsVolume 1 V) (hH : IsHermitianMetric 1 X)
     {S : SectionSystem X} (𝓜 : LocalModel S V 1 univ)

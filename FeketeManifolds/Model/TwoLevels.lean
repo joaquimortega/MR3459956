@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Model.Limits
 public import FeketeManifolds.Abstract.Decay
-import FeketeManifolds.Abstract.Decay
 
 /-!
 # One array in the scaled coordinates of two levels
@@ -23,23 +22,6 @@ open MeasureTheory Metric Set Filter Module
 open scoped ComplexConjugate ENNReal Topology
 
 namespace FM
-
-/-- A separated set has finitely many points in each ball. -/
-theorem IsSep.finite_inter_closedBall {n : ℕ} {δ : ℝ} {Γ : Set (Cn n)} (h : IsSep δ Γ)
-    (hδ : 0 < δ) (M : ℝ) : (Γ ∩ closedBall 0 M).Finite := by
-  obtain ⟨t, -, ht, hcov⟩ := finite_cover_balls_of_compact
-    (isCompact_closedBall (0 : Cn n) M) (half_pos hδ)
-  have hy : ∀ a ∈ Γ ∩ closedBall 0 M, ∃ y ∈ t, a ∈ ball y (δ / 2) := fun a ha ↦ by
-    simpa using hcov ha.2
-  choose! f hf hfa using hy
-  refine Set.Finite.of_finite_image (f := f) (ht.subset (image_subset_iff.2 hf)) ?_
-  intro a ha b hb hab
-  by_contra hne
-  have h1 := hfa a ha
-  have h2 := hfa b hb
-  rw [mem_ball] at h1 h2
-  rw [hab] at h1
-  linarith [h a ha.1 b hb.1 hne, dist_triangle_right a b (f b)]
 
 /-- The Gaussian is summable over a separated set. -/
 theorem IsSep.summable_exp_neg_sq {n : ℕ} {δ : ℝ} {Γ : Set (Cn n)} (h : IsSep δ Γ) (hδ : 0 < δ) :
@@ -90,7 +72,7 @@ theorem IsSeparatedAt.half {δ : ℝ} {k k' : ℕ} {Λ : Finset X} (h : IsSepara
   nlinarith
 
 /-- The sum of the exponentials over a separated set is uniformly bounded. -/
-theorem exists_sum_exp_le [CompactSpace X] [MeasurableSpace X] [BorelSpace X] {V : Measure X}
+theorem exists_sum_exp_dist_le [CompactSpace X] [MeasurableSpace X] [BorelSpace X] {V : Measure X}
     [IsFiniteMeasure V] {n : ℕ} (hV : VolumeBounds V (2 * n)) {a δ : ℝ} (ha : 0 < a)
     (hδ : 0 < δ) :
     ∃ M : ℝ, 0 < M ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k ≥ k₀, ∀ Λ : Finset X, IsSeparatedAt δ k Λ →

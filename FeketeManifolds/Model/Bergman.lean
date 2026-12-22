@@ -310,6 +310,7 @@ private lemma norm_mul_le_setIntegral (𝓜 : LocalModel S V n univ) {x : X} {k 
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
   exact hb w hw
 
+omit [V.IsOpenPosMeasure] in
 /-- The estimate of `|s(x)|` from above, by the mean value property in the scaled chart. -/
 private lemma norm_sq_at_le (𝓜 : LocalModel S V n univ) {x : X} {k : ℕ} (hk : 1 ≤ k) {R : ℝ}
     (hRr : R < 𝓜.r₀ * √k) {s : X → ℂ} (hs : s ∈ S.H k) :

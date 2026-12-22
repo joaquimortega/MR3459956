@@ -20,8 +20,8 @@ The index `i` runs along a filter, so that subsequences and ultrafilters are inc
 * Theorem 6 follows the paper. In the sampling part the points of `Λ_k` that are far from the centre
   are controlled by the mass of the approximating section outside a ball (the second estimate of
   `IsApprox`). NOTEBOOK: the paper's proof needs this control of the "mass outside".
-* In `isFockInterpolation_of_tendstoWeakly` the hypothesis `hsep` is not used: the only separation
-  needed is that of the limit set, which is the hypothesis `hΓ`.
+* The interpolation part of Theorem 6 does not need that the array is separated, only that the
+  limit set is.
 -/
 
 public section
@@ -1232,7 +1232,6 @@ omit [V.IsOpenPosMeasure] in
 /-- **Theorem 6**, interpolation part. -/
 theorem isFockInterpolation_of_tendstoWeakly (𝓜 : LocalModel S V n P)
     (hκ : Tendsto κ l atTop) (hx : ∀ i, x i ∈ P) {δ C : ℝ} (hδ : 0 < δ)
-    (hsep : ∀ i, IsSeparatedAt δ (κ i) (Λ i))
     (hΛ : ∀ i, IsInterpolationFor V (S.H (κ i)) ((κ i : ℝ) ^ n) (Λ i) C)
     (hΓ : IsSep (δ / 𝓜.C) Γ) (h : TendstoWeakly (fun i ↦ 𝓜.pull (x i) (κ i) (Λ i)) l Γ) :
     IsFockInterpolation Γ := by

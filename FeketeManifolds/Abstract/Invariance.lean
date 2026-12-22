@@ -392,6 +392,8 @@ theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace 
     rw [← le_div_iff₀ (by positivity)]; exact min_le_right _ _
   set R := max (c * r + 1) (2 * Ch * c * r / (η * a))
   have hR1 : c * r + 1 ≤ R := le_max_left _ _
+  have hR2 : 2 * Ch * c * r / (η * a) ≤ R := le_max_right _ _
+  clear_value R η
   set ρ := R + c * r with hρdef
   have hcr : 0 < c * r := mul_pos hc hr
   have hρ1 : 1 ≤ ρ := by linarith only [hR1, hcr, hρdef]
@@ -416,7 +418,8 @@ theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace 
       (1 + η) * ((Λ k : Set X) ∩ Ap).ncard := by
     have h3 := mul_measureReal_preimage_le_ncard (V := V) (ν := ν) (Λ := Λ k) (s := s)
       (K := (k : ℝ) ^ n) (p := q + ε) (w := ω * s ^ m) (η := η) (by positivity) hK.le
-      (mul_pos hω (pow_pos hs m)) hη.le (by linarith only [hη2]) (fun x ↦ h k hk0 x)
+      (mul_pos hω (pow_pos hs m)) hη.le (by linarith only [hη2])
+      (fun x ↦ h k hk0 x)
       (fun x ↦ by simpa only [mul_assoc] using hvol s hs hkr x) hec hc.le h1 y
       (ρ := R / √k) (d := c * r / √k) (le_of_eq (mul_div_assoc c r _).symm)
     rwa [← sub_div, ← add_div] at h3
@@ -428,7 +431,7 @@ theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace 
   have hshl : (k : ℝ) ^ n * ν.real Ap - (k : ℝ) ^ n * ν.real Am ≤
       η * ((k : ℝ) ^ n * ν.real Ap) := by
     have h7 : 2 * Ch * (c * r) ≤ η * a * ρ := by
-      have h8 : 2 * Ch * c * r / (η * a) ≤ ρ := (le_max_right _ _).trans (by linarith only [hcr, hρdef])
+      have h8 : 2 * Ch * c * r / (η * a) ≤ ρ := hR2.trans (by linarith only [hcr, hρdef])
       rw [div_le_iff₀ (mul_pos hη ha)] at h8
       linarith only [h8]
     have h3 := pow_mul_measureReal_shell_le (ν := ν) hm hn hk1 hem hsh y (d := c * r)

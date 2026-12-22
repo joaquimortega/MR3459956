@@ -62,6 +62,7 @@ private lemma exists_normalized_of_lt {S : SectionSystem X} {k' : ℕ} {Λ : Fin
   · rw [Pi.smul_apply, smul_eq_mul, hn, div_le_iff₀ h0, inv_mul_eq_div, le_div_iff₀ hC, mul_comm]
     exact (mul_le_mul_of_nonneg_left (hΛ a ha) hC.le).trans (hx.le.trans (hz' x))
 
+omit [V.IsOpenPosMeasure] in
 /-- The compactness argument for `exists_sup_sampling`: there is no sequence of normalized
 sections at the levels `k' j`, with `k' j / k j → 1`, that tend to zero on `Λ (k j)`. -/
 private lemma false_of_sup_sampling_fails (𝓜 : LocalModel S V n univ) (hS : S.IsRegular V n)
@@ -435,7 +436,7 @@ private lemma norm_sum_cutoff_le (𝓜 : LocalModel S V n univ) (hV : VolumeBoun
   classical
   have hC : 0 < 𝓜.C := zero_lt_one.trans_le 𝓜.one_le_C
   obtain ⟨cd, Cd, hcd, hCd, kd, -, hdec⟩ := hP.decay
-  obtain ⟨Ms, -, ks, -, hsum⟩ := exists_sum_exp_le hV (half_pos hcd) (half_pos hδ)
+  obtain ⟨Ms, -, ks, -, hsum⟩ := exists_sum_exp_dist_le hV (half_pos hcd) (half_pos hδ)
   set B := Real.exp (‖z‖ ^ 2) * (Real.pi ^ n * 𝓜.C)
   refine ⟨B * Cd * Ms * Real.exp (cd / (2 * 𝓜.C) * ‖z‖), cd / (2 * 𝓜.C), by positivity,
     fun R F hF χ hχc hχ hχ1 hχ0 ↦ ?_⟩
@@ -571,7 +572,7 @@ private lemma false_of_dual_bound_fails (𝓜 : LocalModel S V n univ) (hV : Vol
   obtain ⟨Γ, hΓ, hweak⟩ := exists_tendstoWeakly l (div_pos hδ hC) (.of_forall hsepΓ)
   have hΓρ : IsSep ρ Γ := fun u hu v hv huv ↦ hρδ.trans (hΓ u hu v hv huv)
   have hΓs : IsFockInterpolation Γ := 𝓜.isFockInterpolation_of_tendstoWeakly (κ := k) (x := x)
-    (Λ := fun j ↦ Λ (k j)) (hkT.mono_left hl) (fun _ ↦ mem_univ _) hδ hsep hint hΓ hweak
+    (Λ := fun j ↦ Λ (k j)) (hkT.mono_left hl) (fun _ ↦ mem_univ _) hδ hint hΓ hweak
   have h0Γ' : ∀ j, (0 : Cn n) ∈ Γ' j := fun j ↦ by
     refine ⟨mem_ball_self (mul_pos 𝓜.r₀_pos (Real.sqrt_pos.2 (by exact_mod_cast hk j))), ?_⟩
     rw [LocalModel.T, smul_zero, 𝓜.T_zero _ (mem_univ _)]

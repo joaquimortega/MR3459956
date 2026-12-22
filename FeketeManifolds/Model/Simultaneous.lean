@@ -25,6 +25,7 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
   {β : X → ℝ}
   {P : Set X}
 
+omit [V.IsOpenPosMeasure] in
 /-- **Theorem 5** for section systems with normal coordinates and approximation at one point. -/
 theorem LocalModel.not_sampling_and_interpolation (𝓜 : LocalModel S V n P) (hP : P.Nonempty)
     (hn : 1 ≤ n) (hS : S.IsRegular V n) (hM : 𝓜.HasApprox) (Λ : ℕ → Finset X) :
@@ -51,7 +52,7 @@ theorem LocalModel.not_sampling_and_interpolation (𝓜 : LocalModel S V n P) (h
   exact not_isFockSampling_and_isFockInterpolation hn Γ
     ⟨𝓜.isFockSampling_of_tendstoWeakly (x := fun _ ↦ x) hS hM hκ (fun _ ↦ hx) hδ hsepi
       (fun i ↦ hsamp _ (h2 i)) hΓ hlim,
-    𝓜.isFockInterpolation_of_tendstoWeakly (x := fun _ ↦ x) hκ (fun _ ↦ hx) hδ hsepi
+    𝓜.isFockInterpolation_of_tendstoWeakly (x := fun _ ↦ x) hκ (fun _ ↦ hx) hδ
       (fun i ↦ hint _ (h3 i)) hΓ hlim⟩
 
 end FM
