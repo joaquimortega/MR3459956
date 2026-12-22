@@ -24,7 +24,7 @@ definitions used in the statements of the main theorems. Page numbers are those 
 * An element of the fibre at `x` is given by its coordinate in the unit vector of the fibre
   determined by the chosen index `L.idx x`: see `HermitianLineBundle.val`.
 * The density of a measure in a chart is with respect to the Lebesgue measure `volume` of `ℂⁿ`.
-* `(i∂∂̄φ)ⁿ` is the usual exterior power, so `(i∂∂̄|z|²)ⁿ = 2ⁿ n! volume`. With this normalization
+* `(i∂∂̄φ)ⁿ` is the usual exterior power: `(i∂∂̄|z|²)ⁿ = 2ⁿ n! volume`. With this normalization
   the critical density is `1 / ((2π)ⁿ n!)`, and not the printed `1 / (πⁿ n!)`: see NOTEBOOK.md.
 -/
 
@@ -196,9 +196,9 @@ def IsCurvatureMeasure [MeasurableSpace X] (ν : Measure X) : Prop :=
 
 /-! ### Fekete points (Section 3) -/
 
-/-- The finite set `F` is a Fekete configuration for `(L, φ)` (p. 432): it consists of `N = dim H⁰(L)`
-points `x₁, …, x_N` that maximize the pointwise norm of `det (sᵢ(xⱼ))`, for a basis `s₁, …, s_N` of
-`H⁰(L)`. (The basis does not matter.) -/
+/-- The finite set `F` is a Fekete configuration for `(L, φ)` (p. 432): it consists of the
+`N = dim H⁰(L)` points `x₁, …, x_N` that maximize the pointwise norm of `det (sᵢ(xⱼ))`, for a basis
+`s₁, …, s_N` of `H⁰(L)`. (The basis does not matter.) -/
 def IsFekete (F : Finset X) : Prop :=
   ∃ (b : Basis (Fin (finrank ℂ L.sections)) ℂ L.sections) (x : Fin (finrank ℂ L.sections) → X),
     (F : Set X) = range x ∧ ∀ y : Fin (finrank ℂ L.sections) → X,
