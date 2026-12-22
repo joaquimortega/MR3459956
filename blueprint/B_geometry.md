@@ -83,3 +83,8 @@ In (iv): take `g=χ(√k z/M)f(√k z)e^{kq}c/σ^{m₀}`, exact near `x`; the co
 ## B10 `Geometry/Isotropic.lean`
 `n=1`: `IsHermitianMetric` says that the metric at `y` in the chart at `y` is `λ(y)²|·|²`. `T₀ x` is holomorphic with bounded derivatives (Cauchy estimates; bi-Lipschitz). The metric pulled back by `T₀ x` is `μ_x(z)²|·|²`, `μ_x` continuous, equicontinuous in `x`. `a(x)=μ_x(0)`, `J₀ x z=μ_x(z)²`. Distances: `(1-η)a|z-z'|≤dist(T₀z,T₀z')≤(1+η)a|z-z'|` for `|z|,|z'|≤r(η)`: segments for the upper bound; for the lower bound, a path that leaves the ball is long. See Tau Ceti `Riemannian/Distance/LocalComparison`.
 Uniformity in `x`: by `dist_le` a ball `B(0,r')`, `r'` independent of `x`, goes into one ball `4ρ` of a good atlas; Cauchy's estimate in that chart. The lower bound of the distance uses `surj`.
+
+## Implementation notes
+* B2: `surj` is obtained from a thickening of the image of `closedBall c 3ρ` under the chart inverse; connectedness is not used. The Lipschitz bound for the chart inverse compares with the chart at the image point (`exists_open_edist_le_mul_edist_extChartAt_tangentSpace`).
+* B3: Montel is applied once, to the vector of the local functions in all the coordinate balls (`ℂᴺ`-valued, rescaled to the ball of radius 2). The compactness of the unit ball is proved in the image of `L.sections` in `∏ C(closed ball, ℂ)`; the sup norm of `|val s|` is not used.
+* B4: the sub-mean value property in `ℂⁿ` is the one-variable inequality on the circles `θ ↦ e^{iθ}w` (`AnalysisToolkit.norm_rpow_le_circleAverage`), integrated over the ball with the rotation invariance of the volume. The first order Taylor error is bounded by `B|w|²`. Cauchy's estimate is the Schwarz lemma.
