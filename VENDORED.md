@@ -1,0 +1,2 @@
+# Vendored code
+`FockHypersurfaces/` is copied without changes from the formalization of J. Ortega-Cerdà, A. Schuster, D. Varolin, *Interpolation and sampling hypersurfaces for the Bargmann–Fock space in higher dimensions* (MR2217685), commit `1f17597be45140ba002a6b6b1c46ef739830ff51` (Apache 2.0, same author). Only the files needed for `FockHypersurfaces.Hormander` and `FockHypersurfaces.Interpolation` are here.

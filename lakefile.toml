@@ -1,0 +1,33 @@
+name = "FeketeManifolds"
+version = "0.1.0"
+defaultTargets = ["FeketeManifolds"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Common library of complex analysis tools; Mathlib and Tau Ceti come through it.
+[[require]]
+name = "AnalysisToolkit"
+git = "https://github.com/joaquimortega/AnalysisToolkit"
+rev = "v0.3.0"
+
+# Vendored, unchanged: part of the formalization of Ortega-Cerdà–Schuster–Varolin (MR2217685),
+# used for Hörmander's theorem on `ℂⁿ` and for interpolation in one variable. See VENDORED.md.
+[[lean_lib]]
+name = "FockHypersurfaces"
+
+[[lean_lib]]
+name = "FeketeManifolds"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500
+
+# Self-contained statements file and its solution, checked by the comparator (see comparator/).
+[[lean_lib]]
+name = "FMChallenge"
+
+[[lean_lib]]
+name = "FMSolution"
