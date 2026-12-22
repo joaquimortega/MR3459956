@@ -414,7 +414,7 @@ theorem corollary1_interpolation (hn : 1 ≤ n) (hV : IsVolume n V) (hL : L.IsPo
 
 omit [Nonempty X] in
 /-- **Corollary 2** (p. 435). -/
-theorem corollary2 (hn : 1 ≤ n) (hV : IsVolume n V) (hL : L.IsPositive) {F : ℕ → Finset X}
+theorem corollary2 (hV : IsVolume n V) (hL : L.IsPositive) {F : ℕ → Finset X}
     (hF : ∀ k, (L.pow k).IsFekete (F k)) {ε : ℝ} (hε : 0 < ε) :
     L.IsSamplingArray V (fun k ↦ F ⌊(1 + ε) * k⌋₊) ∧
       (ε < 1 → L.IsInterpolationArray V fun k ↦ F ⌊(1 - ε) * k⌋₊) := by
