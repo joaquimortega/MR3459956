@@ -53,14 +53,14 @@ theorem exists_tendstoWeakly {ι : Type*} (l : Ultrafilter ι) {δ : ℝ} (hδ :
 
 /-- Points of a weak limit are limits of points. -/
 theorem TendstoWeakly.eventually_exists {ι : Type*} {l : Filter ι} {δ : ℝ} (hδ : 0 < δ)
-    {Γ : ι → Set (Cn n)} {Γ₀ : Set (Cn n)} (hΓ : ∀ᶠ i in l, IsSep δ (Γ i)) (h0 : IsSep δ Γ₀)
+    {Γ : ι → Set (Cn n)} {Γ₀ : Set (Cn n)} (h0 : IsSep δ Γ₀)
     (h : TendstoWeakly Γ l Γ₀) {σ : Cn n} (hσ : σ ∈ Γ₀) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ i in l, ∃ a ∈ Γ i, dist a σ < ε := by
   sorry
 
 /-- In a bounded set, all the points of `Γ i` are close to points of the weak limit. -/
 theorem TendstoWeakly.eventually_forall {ι : Type*} {l : Filter ι} {δ : ℝ} (hδ : 0 < δ)
-    {Γ : ι → Set (Cn n)} {Γ₀ : Set (Cn n)} (hΓ : ∀ᶠ i in l, IsSep δ (Γ i)) (h0 : IsSep δ Γ₀)
+    {Γ : ι → Set (Cn n)} {Γ₀ : Set (Cn n)} (hΓ : ∀ᶠ i in l, IsSep δ (Γ i))
     (h : TendstoWeakly Γ l Γ₀) (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ i in l, ∀ a ∈ Γ i, ‖a‖ ≤ M → ∃ σ ∈ Γ₀, dist a σ < ε := by
   sorry

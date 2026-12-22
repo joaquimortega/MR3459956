@@ -105,9 +105,9 @@ theorem corollary2 (hn : 1 ≤ n) (hV : IsVolume n V) (hL : L.IsPositive) {F : �
 /-- **Corollary 3** (p. 448). -/
 theorem corollary3 (hn : 1 ≤ n) (hV : IsVolume n V) (hL : L.IsPositive)
     (hν : L.IsCurvatureMeasure ν) {ε : ℝ} (hε : 0 < ε) :
-    (∃ Λ : ℕ → Finset X, L.IsSamplingArray V Λ ∧
+    (∃ Λ : ℕ → Finset X, IsSeparatedArray Λ ∧ L.IsSamplingArray V Λ ∧
       upperDensity n ν Λ < ENNReal.ofReal (criticalDensity n + ε)) ∧
-    ∃ Λ : ℕ → Finset X, L.IsInterpolationArray V Λ ∧
+    ∃ Λ : ℕ → Finset X, IsSeparatedArray Λ ∧ L.IsInterpolationArray V Λ ∧
       ENNReal.ofReal (criticalDensity n - ε) < lowerDensity n ν Λ := by
   sorry
 

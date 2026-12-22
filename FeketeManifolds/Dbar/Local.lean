@@ -36,7 +36,7 @@ theorem exists_holomorphic_near {c : Cn n} {ρ K ε : ℝ} (hρ : 0 < ρ) (hK : 
     {ψ : Cn n → ℝ} {W : Set (Cn n)} (hW : IsOpen W) (hWc : closedBall c (4 * ρ) ⊆ W)
     (hψ : ContDiffOn ℝ ∞ ψ W) (hL : ∀ z ∈ closedBall c (4 * ρ), ∀ v, K * ‖v‖ ^ 2 ≤ levi ψ z v)
     {g : Cn n → ℂ} (hg : ContDiffOn ℝ ∞ g W) :
-    ∃ h : Cn n → ℂ, DifferentiableOn ℂ h (ball c (2 * ρ)) ∧
+    ∃ h : Cn n → ℂ, Differentiable ℂ h ∧
       ∫ z in ball c (2 * ρ), ‖g z - h z‖ ^ 2 * Real.exp (-ψ z) ≤
         K⁻¹ * (∫ z in ball c (3 * ρ), ‖conjWirtingerDeriv g z‖ ^ 2 * Real.exp (-ψ z) + ε) := by
   sorry

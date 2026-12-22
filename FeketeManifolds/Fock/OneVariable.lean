@@ -25,7 +25,7 @@ variable {n : ℕ}
 
 /-- A set with more than `(1 + c) r²` points in the discs of a fixed radius `r` is a uniqueness set
 for `BF^∞`. -/
-theorem eq_zero_of_dense {Γ : Set (Cn 1)} {δ r c : ℝ} (hδ : 0 < δ) (hs : IsSep δ Γ) (hr : 0 < r)
+theorem eq_zero_of_dense {Γ : Set (Cn 1)} {r c : ℝ} (hr : 0 < r)
     (hc : 0 < c) (hd : ∀ z, ENNReal.ofReal ((1 + c) * r ^ 2) ≤ (Γ ∩ closedBall z r).encard)
     {f : Cn 1 → ℂ} (hf : Differentiable ℂ f) {C : ℝ}
     (hC : ∀ z, ‖f z‖ ≤ C * Real.exp (‖z‖ ^ 2 / 2)) (h0 : ∀ σ ∈ Γ, f σ = 0) : f = 0 := by

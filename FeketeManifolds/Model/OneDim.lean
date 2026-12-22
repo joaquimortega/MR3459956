@@ -30,7 +30,7 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
   {ν : Measure X} {a : X → ℝ}
 
 /-- The sufficiency part of Theorem 8. -/
-theorem LocalModel.isSamplingArray_of_density [Nonempty X] (𝓜 : LocalModel S V 1 univ)
+theorem LocalModel.isSamplingArray_of_density (𝓜 : LocalModel S V 1 univ)
     (hS : S.IsRegular V 1) (hP : S.IsPositive V 1 β) (hiso : 𝓜.IsIsotropic a)
     (hβ : ∀ x, β x = 1 / (Real.pi ^ 1 * 𝓜.D x))
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity 1)) {Λ : ℕ → Finset X}
@@ -41,7 +41,7 @@ theorem LocalModel.isSamplingArray_of_density [Nonempty X] (𝓜 : LocalModel S 
   sorry
 
 /-- The sufficiency part of Theorem 9. -/
-theorem LocalModel.isInterpolationArray_of_density [Nonempty X] (𝓜 : LocalModel S V 1 univ)
+theorem LocalModel.isInterpolationArray_of_density (𝓜 : LocalModel S V 1 univ)
     (hV : VolumeBounds V 2) (hS : S.IsRegular V 1) (hP : S.IsPositive V 1 β) (hM : 𝓜.HasApprox)
     (hiso : 𝓜.IsIsotropic a) (hβ : ∀ x, β x = 1 / (Real.pi ^ 1 * 𝓜.D x))
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity 1)) {Λ : ℕ → Finset X}

@@ -52,7 +52,7 @@ theorem exists_dual_bound (𝓜 : LocalModel S V n univ) (hV : VolumeBounds V (2
   sorry
 
 /-- The strict inequality in Corollary 1 for sampling arrays. -/
-theorem lt_lowerDensity [Nonempty X] (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
+theorem lt_lowerDensity (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
     (hV : VolumeBounds V (2 * n)) (hS : S.IsRegular V n) (hP : S.IsPositive V n β)
     (hM : 𝓜.HasApprox) {ν : Measure X}
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) {Λ : ℕ → Finset X}
@@ -61,7 +61,7 @@ theorem lt_lowerDensity [Nonempty X] (𝓜 : LocalModel S V n univ) (hn : 1 ≤ 
   sorry
 
 /-- The strict inequality in Corollary 1 for interpolation arrays. -/
-theorem upperDensity_lt [Nonempty X] (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
+theorem upperDensity_lt (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
     (hV : VolumeBounds V (2 * n)) (hS : S.IsRegular V n) (hP : S.IsPositive V n β)
     (hM : 𝓜.HasPeak) {ν : Measure X}
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) {Λ : ℕ → Finset X}

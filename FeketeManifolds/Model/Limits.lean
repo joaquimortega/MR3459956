@@ -62,14 +62,14 @@ variable {ι : Type*} {l : Filter ι} [l.NeBot] {κ : ι → ℕ} {x : ι → X}
 /-- **Theorem 6**, sampling part. -/
 theorem isFockSampling_of_tendstoWeakly (𝓜 : LocalModel S V n P) (hS : S.IsRegular V n)
     (hM : 𝓜.HasApprox) (hκ : Tendsto κ l atTop) (hx : ∀ i, x i ∈ P) {δ A B : ℝ} (hδ : 0 < δ)
-    (hB : 0 < B) (hsep : ∀ i, IsSeparatedAt δ (κ i) (Λ i))
+    (hsep : ∀ i, IsSeparatedAt δ (κ i) (Λ i))
     (hΛ : ∀ i, IsSamplingFor V (S.H (κ i)) ((κ i : ℝ) ^ n) (Λ i) A B) (hΓ : IsSep (δ / 𝓜.C) Γ)
     (h : TendstoWeakly (fun i ↦ 𝓜.pull (x i) (κ i) (Λ i)) l Γ) : IsFockSampling Γ := by
   sorry
 
 /-- **Theorem 6**, interpolation part. -/
 theorem isFockInterpolation_of_tendstoWeakly (𝓜 : LocalModel S V n P)
-    (hκ : Tendsto κ l atTop) (hx : ∀ i, x i ∈ P) {δ C : ℝ} (hδ : 0 < δ) (hC : 0 < C)
+    (hκ : Tendsto κ l atTop) (hx : ∀ i, x i ∈ P) {δ C : ℝ} (hδ : 0 < δ)
     (hsep : ∀ i, IsSeparatedAt δ (κ i) (Λ i))
     (hΛ : ∀ i, IsInterpolationFor V (S.H (κ i)) ((κ i : ℝ) ^ n) (Λ i) C)
     (hΓ : IsSep (δ / 𝓜.C) Γ) (h : TendstoWeakly (fun i ↦ 𝓜.pull (x i) (κ i) (Λ i)) l Γ) :
