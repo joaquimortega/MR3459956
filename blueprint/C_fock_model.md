@@ -67,3 +67,7 @@ Common: `haveI := hV.isFiniteMeasure`, `hV.isOpenPosMeasure`; `S := L.system`, `
  * **Thm 8 (⇒), Thm 4 (⇐, sampling)**: from `crit<D⁻`: choose real `q` with `crit<q<D⁻`; then `q<lowerCount R` for some `R>0`; put `r=R`, `k₀≥max(1,(R/diam X)²)`, `ε=(q-crit)/2`: this is (47). Thm 8 (⇒) starts from Cor 1; Thm 4 (⇐) ends with Thm 8 (⇐); Thm 4 (⇒) is Cor 1. The same for Thm 9 with `D⁺<q<crit`.
  * Needed there: `0<diam X` (if `diam X=0`, `X={x}=ball x r` for all `r>0`, so `0<V X≤C r^{2n}→0`), and `densityRatio 1 ν Λ k x r = ofReal (ncard/(k ν.real (ball x r)))` for `k≥1`, `r>0` (`0<ν(ball)<⊤` because `β/crit` is continuous and positive).
 
+
+Implementation notes (`Main.lean`):
+ * `0<diam X` is deduced from the charts instead of the volume argument: `n≥1`, so a chart target has a second point and `X` is nontrivial.
+ * The frozen statement of `corollary2` has an unused hypothesis `hn : 1 ≤ n` (`fekete_arrays` holds for all `n`); the linter warns about it. It is left as it is.
