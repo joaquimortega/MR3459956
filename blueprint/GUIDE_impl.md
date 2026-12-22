@@ -14,5 +14,6 @@ projects. Scratch files in `scratch/` (gitignored). Stage files by name, commit 
 `Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`.
 Files ≤ 1500 lines, lines ≤ 100, declarations ≤ 100 lines. Every public declaration has a docstring.
 Final report: per declaration proved / not proved (why), statement problems, last build lines, check_statements output.
-**Never copy from MR2956935** (unfinished) nor modify it. `FockHypersurfaces/` is vendored: do not change it. A long build is normal the first time; pass several modules in one `scripts/lbuild A B C` call instead of several calls, and use `--file` while you work.
+MR2956935 is finished (report in `workers/reports`): its code may be copied with a provenance line (repository, commit `fdc4a0fb`, file); never modify it. `FockHypersurfaces/` is vendored: do not change it. A long build is normal the first time; pass several modules in one `scripts/lbuild A B C` call instead of several calls, and use `--file` while you work.
 Proof documents: `A_abstract.md` (Abstract/*), `B_geometry.md` (Dbar/*, Geometry/*), `C_fock_model.md` (Fock/*, Model/*, Abstract/Levels).
+The linter `unusedSectionVars` may ask for `omit [...] in` before a theorem: add it (it is not a change of statement). The hypotheses on constants (`0 < B`, `1 ≤ M`) were removed on purpose: use `max 1 B`, or treat `H k = 0` and `Λ = ∅` apart.

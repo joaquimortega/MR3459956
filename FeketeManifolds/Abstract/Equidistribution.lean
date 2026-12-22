@@ -54,7 +54,7 @@ theorem abs_finrank_sub_le (hP : S.IsPositive V n β)
 
 /-- **Theorem 1** for section systems. The condition `1 / √k ≤ r` is implicit in the paper: it
 holds for `k` large if `r` is fixed. -/
-theorem fekete_equidistribution [Nonempty X] (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
+theorem fekete_equidistribution (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
     (hS : S.IsRegular V n) (hP : S.IsPositive V n β)
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) :
     ∃ C : ℝ, 0 < C ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k ≥ k₀, ∀ F, IsFeketeSet (S.H k) F → ∀ x : X, ∀ r : ℝ,

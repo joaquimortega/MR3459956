@@ -25,18 +25,18 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
 
 omit [MeasurableSpace X] [BorelSpace X] in
 /-- Fekete configurations exist. -/
-theorem exists_isFeketeSet [Nonempty X] (hH : IsSectionSpace H) : ∃ F, IsFeketeSet H F := by
+theorem exists_isFeketeSet (hH : IsSectionSpace H) : ∃ F, IsFeketeSet H F := by
   sorry
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
 /-- A Fekete configuration has `dim H` points. -/
-theorem IsFeketeSet.card_eq (hH : IsSectionSpace H) {F : Finset X} (hF : IsFeketeSet H F) :
+theorem IsFeketeSet.card_eq {F : Finset X} (hF : IsFeketeSet H F) :
     F.card = finrank ℂ H := by
   sorry
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
 /-- The Lagrange sections (12), (13), and the expansion of a section in terms of them. -/
-theorem IsFeketeSet.exists_lagrange (hH : IsSectionSpace H) {F : Finset X} (hF : IsFeketeSet H F) :
+theorem IsFeketeSet.exists_lagrange {F : Finset X} (hF : IsFeketeSet H F) :
     ∃ l : X → X → ℂ, (∀ a ∈ F, l a ∈ H) ∧ (∀ a ∈ F, l a a = 1) ∧
       (∀ a ∈ F, ∀ b ∈ F, b ≠ a → l a b = 0) ∧ (∀ a ∈ F, ∀ x, ‖l a x‖ ≤ 1) ∧
       ∀ s ∈ H, ∀ x, s x = ∑ a ∈ F, s a * l a x := by
@@ -54,7 +54,7 @@ level. It proves Lemma 6 and Proposition 4. -/
 theorem isInterpolationFor_of_lagrange (hS : S.IsRegular V n) {β : X → ℝ}
     (hP : S.IsPositive V n β) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     ∃ C : ℝ, 0 < C ∧ ∃ d₀ : ℕ, 1 ≤ d₀ ∧ ∀ d ≥ d₀, ∀ k > d, ∀ Λ : Finset X, IsSeparatedAt δ k Λ →
-      ∀ (l : X → X → ℂ) (M : ℝ), 1 ≤ M → (∀ a ∈ Λ, l a ∈ S.H (k - d)) → (∀ a ∈ Λ, l a a = 1) →
+      ∀ (l : X → X → ℂ) (M : ℝ), (∀ a ∈ Λ, l a ∈ S.H (k - d)) → (∀ a ∈ Λ, l a a = 1) →
         (∀ a ∈ Λ, ∀ b ∈ Λ, b ≠ a → l a b = 0) → (∀ a ∈ Λ, ∀ x, ‖l a x‖ ≤ M) →
           IsInterpolationFor V (S.H k) ((k : ℝ) ^ n) Λ (C * M ^ 2 * (k / d : ℝ) ^ (2 * n)) := by
   sorry

@@ -30,7 +30,7 @@ variable {n : ℕ} {X : Type*} [MetricSpace X] [CompactSpace X] [ChartedSpace (C
 
 /-- **Lemma 16** and peak sections for a positive line bundle, at all points. The measure
 `(i∂∂̄φ)ⁿ` has density `β / criticalDensity` with `β = 1 / (πⁿ D)`. -/
-theorem HermitianLineBundle.IsPositive.exists_localModel (hn : 1 ≤ n) (hV : IsVolume n V)
+theorem HermitianLineBundle.IsPositive.exists_localModel (hV : IsVolume n V)
     {L : HermitianLineBundle n X} (hL : L.IsPositive) :
     ∃ 𝓜 : LocalModel L.system V n univ, 𝓜.HasApprox ∧ 𝓜.HasPeak ∧
       (∀ x, ∀ z ∈ ball (0 : Cn n) 𝓜.r₀, MDifferentiableAt 𝓘(ℂ, Cn n) 𝓘(ℂ, Cn n) (𝓜.T₀ x) z) ∧
@@ -39,7 +39,7 @@ theorem HermitianLineBundle.IsPositive.exists_localModel (hn : 1 ≤ n) (hV : Is
   sorry
 
 /-- The estimate (9). -/
-theorem HermitianLineBundle.IsPositive.kernel_decay (hn : 1 ≤ n) (hV : IsVolume n V)
+theorem HermitianLineBundle.IsPositive.kernel_decay (hV : IsVolume n V)
     {L : HermitianLineBundle n X} (hL : L.IsPositive) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k ≥ k₀, ∀ x y,
       ‖kernel V (L.system.H k) x y‖ ≤ C * (k : ℝ) ^ n * Real.exp (-c * √k * dist x y) := by

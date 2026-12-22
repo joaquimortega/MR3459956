@@ -36,7 +36,7 @@ namespace LocalModel
 theorem exists_sup_sampling (𝓜 : LocalModel S V n univ) (hS : S.IsRegular V n) (hM : 𝓜.HasApprox)
     {Λ : ℕ → Finset X} (hΛ : IsSeparatedArray Λ) (h : S.IsSamplingArray V n Λ) :
     ∃ ε C : ℝ, 0 < ε ∧ 1 ≤ C ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k ≥ k₀, ∀ k' : ℕ, k ≤ k' →
-      (k' : ℝ) ≤ (1 + ε) * k → ∀ s ∈ S.H k', ∀ m : ℝ, (∀ a ∈ Λ k, ‖s a‖ ≤ m) →
+      (k' : ℝ) ≤ (1 + ε) * k → ∀ s ∈ S.H k', ∀ m : ℝ, 0 ≤ m → (∀ a ∈ Λ k, ‖s a‖ ≤ m) →
         ∀ x, ‖s x‖ ≤ C * m := by
   sorry
 

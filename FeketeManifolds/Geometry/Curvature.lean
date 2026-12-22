@@ -60,9 +60,9 @@ theorem HermitianLineBundle.IsSemipositive.levi_nonneg {L : HermitianLineBundle 
     0 ≤ levi (L.φ i ∘ e.symm) (e x) v := by
   sorry
 
-/-- The measure `(i∂∂̄φ)ⁿ` of a semipositive metric exists and is unique. -/
-theorem HermitianLineBundle.IsSemipositive.existsUnique_isCurvatureMeasure
-    {L : HermitianLineBundle n X} (h : L.IsSemipositive) :
+/-- The measure `(i∂∂̄φ)ⁿ` exists and is unique. (If the metric is not semipositive, the definition
+takes the positive part of the density.) -/
+theorem HermitianLineBundle.existsUnique_isCurvatureMeasure (L : HermitianLineBundle n X) :
     ∃! ν : Measure X, L.IsCurvatureMeasure ν := by
   sorry
 

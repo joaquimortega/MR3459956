@@ -31,16 +31,16 @@ variable {n : ℕ} {X : Type*} [MetricSpace X] [CompactSpace X] [ChartedSpace (C
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [MeasurableSpace X] [BorelSpace X] {V : Measure X}
 
 /-- `L` is big. -/
-theorem exists_section_pow_tensor_dual [Nonempty X] (hn : 1 ≤ n) (hV : IsVolume n V)
+theorem exists_section_pow_tensor_dual (hn : 1 ≤ n) (hV : IsVolume n V)
     {A L : HermitianLineBundle n X} (hA : A.IsPositive) (hL : L.IsSemipositive) {x₀ : X}
     (hx : L.IsPositiveAt x₀) :
     ∃ N : ℕ, 1 ≤ N ∧ ∃ σ ∈ ((L.pow N).tensor A.dual).sections, σ ≠ 0 := by
   sorry
 
 /-- **Lemma 16** for semipositive line bundles, near some point of positive curvature. -/
-theorem HermitianLineBundle.IsSemipositive.exists_localModel (hn : 1 ≤ n) (hV : IsVolume n V)
+theorem HermitianLineBundle.IsSemipositive.exists_localModel (hV : IsVolume n V)
     {A L : HermitianLineBundle n X} (hA : A.IsPositive) (hL : L.IsSemipositive) {x₀ : X}
-    (hx : L.IsPositiveAt x₀) {N : ℕ} (hN : 1 ≤ N)
+    (hx : L.IsPositiveAt x₀) {N : ℕ}
     (hσ : ∃ σ ∈ ((L.pow N).tensor A.dual).sections, σ ≠ 0) :
     ∃ (x : X) (𝓜 : LocalModel L.system V n {x}), 𝓜.HasApprox := by
   sorry

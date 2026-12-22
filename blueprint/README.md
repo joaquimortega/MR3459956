@@ -10,7 +10,7 @@ Not formalized: Theorem 7 (Demailly–Nadel), avoided; the complete expansion of
 * Layer C `Fock/`: Bargmann–Fock space. Layer D `Model/`: `LocalModel` (scaled normal coordinates), Theorem 6, Theorem 5, Section 9.
 ## Changes with respect to the paper, with reasons
 * The critical density is `1/((2π)ⁿn!)`: correction (NOTEBOOK).
-* Lemma 6 with integers `d` for `εk`. Lemma 13 with `r ≥ 1`: correction.
+* Lemma 6 with integers `d` for `εk`. Lemma 13, (39), with `r ≥ 1`: correction.
 * Lemma 16 without singular metrics (multiplication by a section of `Lᴺ⊗A⁻¹` instead): the theorem of Demailly–Nadel is not available.
 * Section 9: uniqueness lemmas in the Fock space instead of the density theorems of Seip–Wallstén for the strict necessity (valid for all `n`); the sufficiency follows the paper, with Jensen and `FH.exists_extension` in the place of [SW92].
 ## Modules and documents

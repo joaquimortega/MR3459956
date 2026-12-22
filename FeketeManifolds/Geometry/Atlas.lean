@@ -67,7 +67,7 @@ variable {n : ℕ} {X : Type*} [MetricSpace X] [CompactSpace X] [ChartedSpace (C
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [MeasurableSpace X] [BorelSpace X] {V : Measure X}
 
 /-- Good atlases exist, subordinate to any open cover. -/
-theorem exists_goodAtlas (hn : 1 ≤ n) (hV : IsVolume n V) {ι : Type*} {U : ι → Set X}
+theorem exists_goodAtlas (hV : IsVolume n V) {ι : Type*} {U : ι → Set X}
     (hU : ∀ i, IsOpen (U i)) (hcov : ∀ x, ∃ i, x ∈ U i) :
     ∃ (𝒜 : GoodAtlas n X V) (i : Fin 𝒜.N → ι),
       ∀ j, (𝒜.e j).symm '' closedBall (𝒜.c j) (4 * 𝒜.ρ) ⊆ U (i j) := by

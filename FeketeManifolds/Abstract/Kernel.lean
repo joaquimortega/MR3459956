@@ -48,7 +48,7 @@ theorem reproducing (hH : IsSectionSpace H) {s : X → ℂ} (hs : s ∈ H) (x : 
   sorry
 
 /-- Formula (6): the Bergman function is `∑ |sⱼ|²`, in particular it is real and nonnegative. -/
-theorem kernel_self (hH : IsSectionSpace H) (x : X) :
+theorem kernel_self (x : X) :
     kernel V H x x = (‖kernel V H x x‖ : ℂ) := by
   sorry
 

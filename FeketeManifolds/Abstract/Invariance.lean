@@ -24,13 +24,12 @@ namespace FM
 volume of the Euclidean balls, and `ν` and `V` are comparable. -/
 theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace X]
     [MeasurableSpace X] [BorelSpace X] [MetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    {m : ℕ} (hm : 2 ≤ m) {V ν : Measure X} [IsFiniteMeasure V] [IsFiniteMeasure ν]
+    {m : ℕ} {V ν : Measure X} [IsFiniteMeasure V] [IsFiniteMeasure ν]
     (hV : VolumeBounds V m)
     {ω : ℝ} (hω : 0 < ω) (hball : ∀ ε : ℝ, 0 < ε → ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r < r₀ →
       ∀ x, |V.real (ball x r) - ω * r ^ m| ≤ ε * r ^ m)
-    {b : ℝ} (hb : 0 < b) (hνV : ∀ s, ν s ≤ ENNReal.ofReal b * V s)
-    (hVν : ∀ s, V s ≤ ENNReal.ofReal b * ν s) (e : X ≃ Y) {c : ℝ} (hc : 0 < c)
-    (h1 : ∀ x y, dist (e x) (e y) ≤ c * dist x y) (h2 : ∀ x y, dist x y ≤ c * dist (e x) (e y))
+    {b : ℝ} (hb : 0 < b) (hVν : ∀ s, V s ≤ ENNReal.ofReal b * ν s) (e : X ≃ Y) {c : ℝ}
+    (hc : 0 < c) (h1 : ∀ x y, dist (e x) (e y) ≤ c * dist x y) (h2 : ∀ x y, dist x y ≤ c * dist (e x) (e y))
     (hshell : ∃ C : ℝ, 0 < C ∧ ∀ y r t, 0 ≤ r → 0 < t →
       (ν.map e).real (ball y (r + t) \ ball y r) ≤ C * t * (r + t) ^ (m - 1))
     {n : ℕ} (hn : m = 2 * n) {Λ : ℕ → Finset X} (hΛ : IsSeparatedArray Λ) {q ε r : ℝ} (hq : 0 < q)

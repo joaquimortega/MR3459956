@@ -91,7 +91,7 @@ def HasApprox : Prop :=
       (∀ w, M ≤ ‖w‖ → χ w = 0) ∧ (∀ w w', |χ w - χ w'| ≤ C / M * dist w w') ∧
       ∀ x ∈ P, ∀ f : Cn n → ℂ, DifferentiableOn ℂ f (ball 0 (2 * M)) →
         ∃ s ∈ S.H k, 𝓜.IsApprox x k M χ f s
-          (C / M ^ 2 * ∫ w in ball (0 : Cn n) (2 * M), ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2))
+          (C / M ^ 2 * ∫ w in ball (0 : Cn n) M, ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2))
 
 /-- Peak sections: sections with `|s(x)| = 1` and almost minimal norm. -/
 def HasPeak : Prop :=

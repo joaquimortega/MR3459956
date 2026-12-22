@@ -1,7 +1,7 @@
 # Notebook: Lev & Ortega-Cerdà, Equidistribution estimates for Fekete points on complex manifolds (MR3459956)
 ## Errata
 (page, formula; the corrected statement is the one that is formalized)
-1. **Normalization of the critical density** (Theorem 3, Corollary 1, Theorem 4, (33), (34), Lemma 13, (40), (41), Section 7.2, Corollary 3, (47), (48), (52)). With the usual convention `i∂∂̄φ = i∑φ_{jk̄}dz_j∧dz̄_k`, `(i∂∂̄|z|²)ⁿ = 2ⁿn! dm`, so (33) should read `(i∂∂̄φ)ⁿ = 2ⁿn! λ₁⋯λₙ dV` and the constant `1/(πⁿn!)` should be `1/((2π)ⁿn!)`; in dimension one `1/(2π)` and not `1/π`. Check: `ℂP¹`, `O(1)`, the total mass of `i∂∂̄φ` is `2π` and `dim H⁰(O(k)) = k+1`. Theorems 1 and 2 are not affected.
+1. **Normalization of the critical density** (Theorem 3, Corollary 1, Theorem 4, (33), Lemma 13, (40), (41), Section 7.2, Corollary 3, (47), (48), (49), (52)). With the usual convention `i∂∂̄φ = i∑φ_{jk̄}dz_j∧dz̄_k`, `(i∂∂̄|z|²)ⁿ = 2ⁿn! dm`, so (33) should read `(i∂∂̄φ)ⁿ = 2ⁿn! λ₁⋯λₙ dV` and the constant `1/(πⁿn!)` should be `1/((2π)ⁿn!)`; in dimension one `1/(2π)` and not `1/π`. Check: `ℂP¹`, `O(1)`, the total mass of `i∂∂̄φ` is `2π` and `dim H⁰(O(k)) = k+1`. Theorems 1 and 2 are not affected. Formula (34) is right as printed when `V` is the Riemannian volume.
 2. Lemma 13, (39): false for small `r` (if `z ∈ Λ_k` the quotient is `≳ r^{-2n}`); it needs `r ≥ 1`. Theorem 3 only uses `r → ∞`.
 3. Theorem 1: `O((r√k)^{-1})` is meant for `r√k ≥ 1`.
 4. Lemma 11, proof: the strict inequality `‖s‖² < KC∫_Ω|s|²` fails for `s = 0`; `λ_N(Ω) > γ` follows with a larger `K`.

@@ -45,7 +45,7 @@ theorem IsVolume.volumeBounds (hn : 1 ≤ n) (hV : IsVolume n V) : VolumeBounds 
 
 /-- Small balls have asymptotically the volume of Euclidean balls ([Blü90, Lemma 2]; the paper has
 the error `O(r²)`, which is not needed). -/
-theorem IsVolume.tendsto_volume_ball (hn : 1 ≤ n) (hV : IsVolume n V) {ε : ℝ} (hε : 0 < ε) :
+theorem IsVolume.tendsto_volume_ball (hV : IsVolume n V) {ε : ℝ} (hε : 0 < ε) :
     ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, 0 < r → r < r₀ → ∀ x : X,
       |V.real (ball x r) - volume.real (ball (0 : Cn n) r)| ≤
         ε * volume.real (ball (0 : Cn n) r) := by

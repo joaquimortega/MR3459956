@@ -66,7 +66,7 @@ variable {n : ℕ} {X : Type*} [MetricSpace X] [CompactSpace X] [ChartedSpace (C
 
 /-- Normal coordinates exist, with uniform constants on compact sets of points of positive
 curvature. -/
-theorem exists_normalCharts (hn : 1 ≤ n) (L : HermitianLineBundle n X) (𝒜 : GoodAtlas n X V)
+theorem exists_normalCharts (L : HermitianLineBundle n X) (𝒜 : GoodAtlas n X V)
     {i : Fin 𝒜.N → L.ι} (hi : ∀ j, (𝒜.e j).symm '' closedBall (𝒜.c j) (4 * 𝒜.ρ) ⊆ L.U (i j))
     {K : Set X} (hK : IsCompact K) (hpos : ∀ x ∈ K, L.IsPositiveAt x) :
     Nonempty (NormalCharts L 𝒜 K) := by
@@ -74,7 +74,7 @@ theorem exists_normalCharts (hn : 1 ≤ n) (L : HermitianLineBundle n X) (𝒜 :
 
 /-- The local model given by the normal coordinates: the existence of the frame, with the
 properties that are needed to approximate. -/
-theorem NormalCharts.exists_localModel (hn : 1 ≤ n) {L : HermitianLineBundle n X}
+theorem NormalCharts.exists_localModel {L : HermitianLineBundle n X}
     {𝒜 : GoodAtlas n X V} {K : Set X} (𝓒 : NormalCharts L 𝒜 K) :
     ∃ 𝓜 : LocalModel L.system V n K, 𝓜.r₀ ≤ 𝓒.r₀ ∧
       (∀ x ∈ K, ∀ z, 𝓜.T₀ x z = (𝒜.e (𝓒.j x)).symm (𝒜.e (𝓒.j x) x + 𝓒.A x z)) ∧
@@ -84,7 +84,7 @@ theorem NormalCharts.exists_localModel (hn : 1 ≤ n) {L : HermitianLineBundle n
   sorry
 
 /-- The density of the volume at the centre is the quotient of the volume and the curvature. -/
-theorem NormalCharts.D_eq (hn : 1 ≤ n) (hV : IsVolume n V) {L : HermitianLineBundle n X}
+theorem NormalCharts.D_eq (hV : IsVolume n V) {L : HermitianLineBundle n X}
     {𝒜 : GoodAtlas n X V} {K : Set X} (𝓒 : NormalCharts L 𝒜 K) (𝓜 : LocalModel L.system V n K)
     (hT : ∀ x ∈ K, ∀ z, 𝓜.T₀ x z = (𝒜.e (𝓒.j x)).symm (𝒜.e (𝓒.j x) x + 𝓒.A x z)) {x : X}
     (hx : x ∈ K) : ∃ i, x ∈ L.U i ∧

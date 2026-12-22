@@ -38,7 +38,7 @@ For `x∈Ω=B(z,r/√k)`, with `t=r-√k d(x,z)>0`, `Ωᶜ⊂{d(x,y)≥t/√k}`.
 
 ## A5 `Density.lean` (Section 6.3)
 Lemma 13 as in the paper: (26) at `r`, minus the points of the shell `B((r+δ)/√k)\B(r/√k)`, Lemma 12 and (34): `∫_ΩK_k ≥ crit·kⁿν(Ω)-Ck^{n-1/2}V(Ω)`, `V(Ω)≤Cr^{2n}/kⁿ` and `r/√k≤diam X` give an error `≤C r^{2n-1}`; divide by `kⁿν(Ω)≥c r^{2n}` (β is bounded below, `le_ball`).
-`hν` gives `crit·ν(Ω)=∫_Ωβ dV`. `r≥1` is needed for (39): for small `r` and `z∈Λ_k` the quotient is `≥c r^{-2n}`. NOTEBOOK.
+`hν` gives `crit·ν(Ω)=∫_Ωβ dV`. (38) holds for all `r>0`: take `K≥crit`, so for `r<1` the left side is `≤0`. `r≥1` is needed for (39): for small `r` and `z∈Λ_k` the quotient is `≥c r^{-2n}`. NOTEBOOK.
 Theorem 3: a separated array has some `δ≤1`; if `R/√k≤ρ≤diam X` then `k≥(R/diam)²≥k₀` for `R≥R₀`, and `r=ρ√k≥R≥1`. Conversion to `ℝ≥0∞`: `ν(ball)` finite and positive. If `diam X = 0` the family is empty for `R>0`: fine, `⨅=⊤`, `⨆=0`.
 Corollary 1: `liminf`/`limsup` with `ofReal(crit ∓ M/R)→ofReal crit`.
 

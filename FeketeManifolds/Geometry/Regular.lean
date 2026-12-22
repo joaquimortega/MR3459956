@@ -19,6 +19,15 @@ open scoped ContDiff ENNReal Topology Manifold ComplexConjugate
 
 namespace FM
 
+/-- The sub-mean value property (10) for a function that is holomorphic near one point. -/
+theorem norm_rpow_le_of_holomorphic (n : ℕ) (B r p : ℝ) (hr : 0 < r) (hp : 1 ≤ p) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (φ : Cn n → ℝ) (a : Cn n), ContDiffOn ℝ ∞ φ (ball a r) →
+      (∀ z ∈ ball a r, ‖fderiv ℝ (fderiv ℝ φ) z‖ ≤ B) → ∀ k : ℕ, 1 ≤ k → ∀ f : Cn n → ℂ,
+        DifferentiableOn ℂ f (ball a r) → ∀ t : ℝ, 0 < t → t ≤ r / (2 * √k) →
+          (‖f a‖ * Real.exp (-k * φ a / 2)) ^ p ≤
+            C / t ^ (2 * n) * ∫ z in ball a t, (‖f z‖ * Real.exp (-k * φ z / 2)) ^ p := by
+  sorry
+
 /-- **Lemma 4** in the form that is used: a holomorphic function with `|f|² e^{-kφ} ≤ M²` near `z`
 has `|f| e^{-kφ/2}` with Lipschitz constant `≤ C √k M`. The constant depends on bounds of the first
 two derivatives of `φ`. -/
@@ -39,7 +48,7 @@ variable {n : ℕ} {X : Type*} [MetricSpace X] [CompactSpace X] [ChartedSpace (C
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [MeasurableSpace X] [BorelSpace X] {V : Measure X}
 
 /-- The sub-mean value property (10) and the Lipschitz estimate for the powers of `L`. -/
-theorem HermitianLineBundle.isRegular (hn : 1 ≤ n) (hV : IsVolume n V)
+theorem HermitianLineBundle.isRegular (hV : IsVolume n V)
     (L : HermitianLineBundle n X) : L.system.IsRegular V n := by
   sorry
 
