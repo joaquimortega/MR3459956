@@ -146,6 +146,7 @@ private lemma false_of_sup_sampling_fails (𝓜 : LocalModel S V n univ) (hS : S
   rw [hf0] at h4
   simp at h4
 
+omit [V.IsOpenPosMeasure] in
 /-- A sampling array is sampling for the supremum norm at the levels in `[k, (1 + ε) k]`. -/
 theorem exists_sup_sampling (𝓜 : LocalModel S V n univ) (hS : S.IsRegular V n) (hM : 𝓜.HasApprox)
     {Λ : ℕ → Finset X} (hΛ : IsSeparatedArray Λ) (h : S.IsSamplingArray V n Λ) :
