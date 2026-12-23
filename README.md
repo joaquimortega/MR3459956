@@ -11,7 +11,7 @@ sections of `Lᵏ`. The paper proves that they are equidistributed with respect 
 
 ## What is proved
 
-All the theorems, corollaries, lemmas and propositions of the paper that are used, with complete proofs: no `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`, and **no hypothesis taken from the literature**.
+All the numbered results of the paper except Theorem 7 (Demailly–Nadel), which the paper quotes, with complete proofs: no `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`, and **no hypothesis taken from the literature**.
 
 | Paper | Lean | File |
 |---|---|---|
@@ -28,7 +28,7 @@ All the theorems, corollaries, lemmas and propositions of the paper that are use
 | Lemmas 7–11 | | `Abstract/Landau.lean` |
 | Lemmas 5, 12–15 | | `Abstract/Decay.lean`, `Abstract/Density.lean`, `Abstract/Equidistribution.lean` |
 | Lemma 4 and (10); Lemma 16 | | `Geometry/Regular.lean`; `Geometry/Positive.lean`, `Geometry/Big.lean` |
-| Propositions 1–4 | | `Abstract/Levels.lean` |
+| Propositions 1–4; Proposition 5, in all dimensions | the last one is `FM.LocalModel.exists_interpolation_shift` | `Abstract/Levels.lean`; `Model/Strict.lean` |
 | Section 9.1: the condition (48) on the lower density does not depend on the metric of `X` | `FM.density_condition_invariant` | `Abstract/Invariance.lean` |
 
 The results that the paper quotes and uses are proved too: the estimates (8), (9), (10) of the Bergman kernel, (34) with the error `O(k^{n-1/2})`, which is what the theorems need, the universality of the scaled kernel, the volume of small balls and shells (37),

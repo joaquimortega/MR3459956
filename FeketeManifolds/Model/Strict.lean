@@ -707,15 +707,14 @@ theorem exists_dual_bound (𝓜 : LocalModel S V n univ) (hV : VolumeBounds V (2
       linarith [hhalf j, Nat.cast_nonneg (α := ℝ) (k' j)]))
     (fun j ↦ hint _ (hkI j)) hkT hk'T hratio hxΛ ha1 hax hη hsmall
 
-/-- The strict inequality in Corollary 1 for sampling arrays. -/
-theorem lt_lowerDensity (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
-    (hV : VolumeBounds V (2 * n)) (hS : S.IsRegular V n) (hP : S.IsPositive V n β)
-    (hM : 𝓜.HasApprox) {ν : Measure X}
-    (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) {Λ : ℕ → Finset X}
-    (hΛ : IsSeparatedArray Λ) (h : S.IsSamplingArray V n Λ) :
-    ENNReal.ofReal (criticalDensity n) < lowerDensity n ν Λ := by
+/-- A separated sampling array is still sampling at slightly higher levels. With Theorem 3 this
+gives the strict inequality for the lower density. -/
+theorem exists_sampling_shift (𝓜 : LocalModel S V n univ) (hS : S.IsRegular V n)
+    (hP : S.IsPositive V n β) (hM : 𝓜.HasApprox) {Λ : ℕ → Finset X} (hΛ : IsSeparatedArray Λ)
+    (h : S.IsSamplingArray V n Λ) :
+    ∃ ε A B : ℝ, 0 < ε ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,
+      IsSamplingFor V (S.H (k + ⌊ε * k⌋₊)) (((k + ⌊ε * k⌋₊ : ℕ) : ℝ) ^ n) (Λ k) A B := by
   obtain ⟨ε, C, hε, hC, k₀, -, hsup⟩ := exists_sup_sampling 𝓜 hS hM hΛ h
-  have hΛ' := hΛ
   obtain ⟨δ₀, hδ₀, hsep⟩ := hΛ
   set δ := min δ₀ 1
   have hδ : 0 < δ := lt_min hδ₀ one_pos
@@ -723,9 +722,8 @@ theorem lt_lowerDensity (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
   set ε' := min (ε / 4) (1 / 2)
   have hε' : 0 < ε' := lt_min (by positivity) (by norm_num)
   have hε'ε : 2 * ε' ≤ ε := by linarith [min_le_left (ε / 4) (1 / 2)]
-  refine lt_lowerDensity_of_sampling_shift hn hV hS hP hν hΛ' hε' (A := A)
-    (B := C₁ * C ^ 2 * (2 * (1 + ε') / ε') ^ (2 * n))
-    (k₀ := max k₀ (max ⌈2 / ε'⌉₊ ⌈(2 * d₀ : ℝ) / ε'⌉₊)) fun k hk ↦ ?_
+  refine ⟨ε', A, C₁ * C ^ 2 * (2 * (1 + ε') / ε') ^ (2 * n), hε',
+    max k₀ (max ⌈2 / ε'⌉₊ ⌈(2 * d₀ : ℝ) / ε'⌉₊), fun k hk ↦ ?_⟩
   set d := ⌊ε' * k⌋₊ with hd
   have hk₀ : k₀ ≤ k := (le_max_left _ _).trans hk
   have hk2 : 2 / ε' ≤ k := (Nat.le_ceil _).trans
@@ -767,15 +765,24 @@ theorem lt_lowerDensity (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
     (show (k : ℝ) + d ≤ (1 + ε') * k by linarith) hε'.le
   linarith
 
-/-- The strict inequality in Corollary 1 for interpolation arrays. -/
-theorem upperDensity_lt (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
+/-- The strict inequality in Corollary 1 for sampling arrays. -/
+theorem lt_lowerDensity (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
     (hV : VolumeBounds V (2 * n)) (hS : S.IsRegular V n) (hP : S.IsPositive V n β)
-    (hM : 𝓜.HasPeak) {ν : Measure X}
+    (hM : 𝓜.HasApprox) {ν : Measure X}
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) {Λ : ℕ → Finset X}
+    (hΛ : IsSeparatedArray Λ) (h : S.IsSamplingArray V n Λ) :
+    ENNReal.ofReal (criticalDensity n) < lowerDensity n ν Λ := by
+  obtain ⟨ε, A, B, hε, k₀, h'⟩ := exists_sampling_shift 𝓜 hS hP hM hΛ h
+  exact lt_lowerDensity_of_sampling_shift hn hV hS hP hν hΛ hε (A := A) (B := B) (k₀ := k₀) h'
+
+/-- **Proposition 5**, in all dimensions: a separated interpolation array is still an interpolation
+array at slightly lower levels. -/
+theorem exists_interpolation_shift (𝓜 : LocalModel S V n univ) (hV : VolumeBounds V (2 * n))
+    (hS : S.IsRegular V n) (hP : S.IsPositive V n β) (hM : 𝓜.HasPeak) {Λ : ℕ → Finset X}
     (hΛ : IsSeparatedArray Λ) (h : S.IsInterpolationArray V n Λ) :
-    upperDensity n ν Λ < ENNReal.ofReal (criticalDensity n) := by
+    ∃ ε C : ℝ, 0 < ε ∧ ε < 1 ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,
+      IsInterpolationFor V (S.H (k - ⌊ε * k⌋₊)) (((k - ⌊ε * k⌋₊ : ℕ) : ℝ) ^ n) (Λ k) C := by
   obtain ⟨ε, C, hε, hε1, hC, k₀, -, hdual⟩ := exists_dual_bound 𝓜 hV hM hP hΛ h
-  have hΛ' := hΛ
   obtain ⟨δ₀, hδ₀, hsep⟩ := hΛ
   set ε' := ε / 4 with hε'd
   have hε' : 0 < ε' := by positivity
@@ -791,10 +798,8 @@ theorem upperDensity_lt (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
   have hδ1 : δ ≤ 1 := (mul_le_mul (min_le_right _ _) hs1 hs0.le zero_le_one).trans_eq (one_mul 1)
   obtain ⟨C₃, hC₃, k₃, hk₃, h3⟩ := exists_lagrange_of_dual (S := S) hV hP
   obtain ⟨C₄, hC₄, d₀, hd₀, h4⟩ := isInterpolationFor_of_L1 hS hP hδ hδ1
-  refine upperDensity_lt_of_interpolation_shift hn hV hS hP hν hΛ' hε' hε'1
-    (C := C₄ * (C₃ * C) ^ 2 * (2 / ε') ^ (2 * n))
-    (k₀ := max k₀ (max ⌈2 / ε'⌉₊ (max ⌈(2 * d₀ : ℝ) / ε'⌉₊ ⌈(k₃ : ℝ) / (1 - ε)⌉₊)))
-    fun k hk ↦ ?_
+  refine ⟨ε', C₄ * (C₃ * C) ^ 2 * (2 / ε') ^ (2 * n), hε', hε'1,
+    max k₀ (max ⌈2 / ε'⌉₊ (max ⌈(2 * d₀ : ℝ) / ε'⌉₊ ⌈(k₃ : ℝ) / (1 - ε)⌉₊)), fun k hk ↦ ?_⟩
   set d := ⌊ε' * k⌋₊ with hd
   have hk₀ : k₀ ≤ k := (le_max_left _ _).trans hk
   have hk2 : 2 / ε' ≤ k := (Nat.le_ceil _).trans
@@ -854,6 +859,16 @@ theorem upperDensity_lt (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
   rw [div_le_div_iff₀ hd0 hε']
   have h9 := mul_le_mul_of_nonneg_right (show (κ : ℝ) ≤ k by linarith) hε'.le
   linarith
+
+/-- The strict inequality in Corollary 1 for interpolation arrays. -/
+theorem upperDensity_lt (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
+    (hV : VolumeBounds V (2 * n)) (hS : S.IsRegular V n) (hP : S.IsPositive V n β)
+    (hM : 𝓜.HasPeak) {ν : Measure X}
+    (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) {Λ : ℕ → Finset X}
+    (hΛ : IsSeparatedArray Λ) (h : S.IsInterpolationArray V n Λ) :
+    upperDensity n ν Λ < ENNReal.ofReal (criticalDensity n) := by
+  obtain ⟨ε, C, hε, hε1, k₀, h'⟩ := exists_interpolation_shift 𝓜 hV hS hP hM hΛ h
+  exact upperDensity_lt_of_interpolation_shift hn hV hS hP hν hΛ hε hε1 (C := C) (k₀ := k₀) h'
 
 end LocalModel
 

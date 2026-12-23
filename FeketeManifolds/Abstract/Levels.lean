@@ -561,7 +561,34 @@ private lemma exists_representation_of_dual {H : Submodule ℂ (X → ℂ)} {Λ 
     · simp [hbb]
     · simp [hbb]
 
-/-- **Proposition 3**, the part that is used: the dual inequality gives Lagrange sections with a
+/-- **Proposition 3**, the first inequality: a section that is `1` at `b₀` and `0` at the other
+points of `Λ` gives the dual inequality at `b₀`, with its `L¹` norm as constant. -/
+theorem norm_le_of_lagrange {H : Submodule ℂ (X → ℂ)} (hH : IsSectionSpace H)
+    {Λ : Finset X} {l : X → ℂ} (hl : l ∈ H) {b₀ : X} (hb₀ : b₀ ∈ Λ) (h1 : l b₀ = 1)
+    (h0 : ∀ b ∈ Λ, b ≠ b₀ → l b = 0) {a : X → ℂ} {m : ℝ}
+    (h : ∀ x, ‖∑ b ∈ Λ, a b * kernel V H x b‖ ≤ m) : ‖a b₀‖ ≤ (∫ x, ‖l x‖ ∂V) * m := by
+  have hrep : conj (a b₀) = ∫ y, l y * conj (∑ b ∈ Λ, a b * kernel V H y b) ∂V := by
+    have h2 : ∀ y, l y * conj (∑ b ∈ Λ, a b * kernel V H y b) =
+        ∑ b ∈ Λ, conj (a b) * (l y * kernel V H b y) := fun y ↦ by
+      rw [map_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      rw [map_mul, conj_kernel]
+      ring
+    have h3 : ∀ b, Integrable (fun y ↦ l y * kernel V H b y) V := fun b ↦ by
+      simpa only [conj_kernel] using
+        hH.integrable_mul_conj V hl (kernel_mem (V := V) (H := H) b)
+    simp_rw [h2]
+    rw [integral_finsetSum _ fun b _ ↦ (h3 b).const_mul _]
+    simp_rw [integral_const_mul, reproducing hH hl]
+    rw [Finset.sum_eq_single b₀ (fun b hb hne ↦ by rw [h0 b hb hne, mul_zero])
+      fun hn ↦ absurd hb₀ hn, h1, mul_one]
+  rw [← RCLike.norm_conj (a b₀), hrep, ← integral_mul_const]
+  refine norm_integral_le_of_norm_le (((hH.continuous_norm hl).integrable_of_hasCompactSupport
+    (.of_compactSpace _)).mul_const _) (ae_of_all _ fun y ↦ ?_)
+  rw [norm_mul, RCLike.norm_conj]
+  exact mul_le_mul_of_nonneg_left (h y) (norm_nonneg _)
+
+/-- **Proposition 3**, the second inequality: the dual inequality gives Lagrange sections with a
 bound of the `L¹` norm. -/
 theorem exists_lagrange_of_dual (hV : VolumeBounds V (2 * n)) (hP : S.IsPositive V n β) :
     ∃ C : ℝ, 0 < C ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k ≥ k₀, ∀ Λ : Finset X, ∀ M : ℝ, 0 < M →
