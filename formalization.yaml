@@ -66,7 +66,11 @@ classification:
 
 status:
   scope: >-
-    @@SCOPE@@
+    Proved: all the numbered results of the paper except Theorem 7 (Demailly–Nadel), which is quoted there and
+    is not needed. Not proved: Theorem 7, the complete expansion of the Bergman kernel, Remark 2.
+    About 32800 lines in FeketeManifolds/ (75 files) and 7800 lines copied from another project of the same
+    author; no sorry, axiom or native_decide; no linter warning with the Mathlib standard set; 14 main theorems
+    checked by lake comparator.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -182,7 +186,7 @@ automation:
         implementation. Each agent worked in its own git worktree with a memory-capped build wrapper; a script
         checked at every merge that no reviewed statement changed.
       cost:
-        wall_time: "@@TIME@@"
+        wall_time: "about 10 hours, including pauses of about 5 hours (usage limits)"
         spend_usd: "subscription-based usage"
         hardware: "API-only; Lean builds on one Linux workstation"
       prompting_notes: >-

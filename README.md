@@ -63,7 +63,10 @@ Not formalized: Theorem 7 (Demailly–Nadel), which is not needed; the complete 
 
 ## Checks
 
-@@CHECKS@@
+- [comparator](https://github.com/leanprover/comparator) accepts the 14 main theorems ("Your solution is okay!", one run with 12 GB). `FMChallenge.lean` states them with Mathlib only. See [`comparator/README.md`](comparator/README.md) and the log `comparator/last_run.log`.
+- `lake build` gives no warning in `FeketeManifolds/` (Mathlib standard linter set) and `#lint` finds nothing. See [`blueprint/QUALITY_PASS.md`](blueprint/QUALITY_PASS.md).
+- The axioms of all the 2470 theorems of the project are `propext`, `Classical.choice` and `Quot.sound`.
+- `FeketeManifolds/` has 75 files and about 32800 lines; `FockHypersurfaces/` has about 7800 lines.
 
 ## Building
 
