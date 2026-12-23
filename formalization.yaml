@@ -13,7 +13,9 @@ project:
     Corollaries 1 to 3, that is, the equidistribution of the Fekete points on balls and in the Wasserstein
     distance, with sharp rates, the necessary density conditions for sampling and interpolation arrays, their
     characterization in dimension one, and that no array is both sampling and interpolation (for a semipositive
-    line bundle that is positive at a point, on a projective manifold). @@LIT@@
+    line bundle that is positive at a point, on a projective manifold). The results that
+    the paper quotes and that are used are proved too, among them the estimates of the Bergman kernel and the
+    bigness of the line bundle in Theorem 5 (Siu): there is no literature hypothesis.
 
     Not proved here: Theorem 7 (Demailly–Nadel), which is quoted in the paper and is replaced by another argument;
     the complete asymptotic expansion of the Bergman kernel; Remark 2.

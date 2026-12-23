@@ -1,0 +1,25 @@
+Resolving dependencies
+Building FMChallenge
+⚠ [18399/18401] Replayed FMChallenge
+warning: FMChallenge.lean:274:8: declaration uses `sorry`
+warning: FMChallenge.lean:282:8: declaration uses `sorry`
+warning: FMChallenge.lean:291:8: declaration uses `sorry`
+warning: FMChallenge.lean:300:8: declaration uses `sorry`
+warning: FMChallenge.lean:308:8: declaration uses `sorry`
+warning: FMChallenge.lean:317:8: declaration uses `sorry`
+warning: FMChallenge.lean:326:8: declaration uses `sorry`
+warning: FMChallenge.lean:334:8: declaration uses `sorry`
+warning: FMChallenge.lean:341:8: declaration uses `sorry`
+warning: FMChallenge.lean:352:8: declaration uses `sorry`
+warning: FMChallenge.lean:370:8: declaration uses `sorry`
+warning: FMChallenge.lean:378:8: declaration uses `sorry`
+warning: FMChallenge.lean:386:8: declaration uses `sorry`
+warning: FMChallenge.lean:392:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FM.Main.theorem1, FM.Main.theorem2, FM.Main.theorem2_lower, FM.Main.theorem3_sampling, FM.Main.theorem3_interpolation, FM.Main.corollary1_sampling, FM.Main.corollary1_interpolation, FM.Main.corollary2, FM.Main.corollary3, FM.Main.theorem5, FM.Main.theorem8, FM.Main.theorem9, FM.Main.theorem4_sampling, FM.Main.theorem4_interpolation, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from FMChallenge
+Building FMSolution
+Build completed successfully (21827 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FM.Main.theorem1, FM.Main.theorem2, FM.Main.theorem2_lower, FM.Main.theorem3_sampling, FM.Main.theorem3_interpolation, FM.Main.corollary1_sampling, FM.Main.corollary1_interpolation, FM.Main.corollary2, FM.Main.corollary3, FM.Main.theorem5, FM.Main.theorem8, FM.Main.theorem9, FM.Main.theorem4_sampling, FM.Main.theorem4_interpolation, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from FMSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

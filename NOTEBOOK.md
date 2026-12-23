@@ -16,11 +16,12 @@
 2. The strict inequality in Corollary 1 holds in all dimensions: compactness and the uniqueness lemma for the Bargmann–Fock space. The paper proves it in dimension one, with the density theorems of Seip and Wallstén.
 3. Short proof that there are no sequences that are both sampling and interpolation for `BF²(ℂⁿ)` ([AFK14, GM13]): a sampling sequence is a uniqueness set for functions of polynomial growth relative to `e^{|z|²/2}`; apply this to `(z-σ₀)₁ g`, where `g` interpolates `1` at `σ₀` and `0` elsewhere.
 4. Theorem 5 without singular metrics: instead of the theorem of Demailly and Nadel, the sections are multiplied by a section of `Lᴺ⊗A⁻¹`.
-5. Hörmander's theorem is used only on `ℂⁿ`. The global sections come from an iteration that glues local solutions of the `∂̄` equation, with an error that decreases geometrically.
-6. Proposition 1 directly in `L²`, without interpolation of operators: the factors `|Q_a|` of Lemma 6 are estimated by `|ab| ≤ (|a|²+|b|²)/2`.
-7. Lemmas 10 and 11: a count of dimensions with all the eigensections of eigenvalue `> γ` replaces the min–max principle. In Lemma 10 the case `N ≥ dim H` needs no separate treatment.
-8. Lemma 12: sums over annuli of width `1/√k` instead of dyadic shells and integration by parts.
-9. The decay (9) can be proved with the weight `ε√(1+k|Φ(x)-Φ(y)|²)`, where `Φ` is a smooth embedding of `X` in a Euclidean space; the Riemannian distance need not be smooth.
-10. Section 9.1: the two integrals over `B₂(y, R/√k)` can be compared directly by Tonelli's theorem, without the functions `f_r` and `f̃_r`.
-11. Theorem 6, interpolation part: that the array is separated need not be assumed, because interpolation sets are separated with a constant that does not depend on the level.
-12. The metric of `X` can be any Riemannian metric, except in Theorems 4, 8 and 9, where it is used that small balls are almost discs in the normal coordinates.
+5. The bigness of `L` in Theorem 5 (Siu) has an elementary proof when `X` has a positive line bundle `A`: the dimension of the sections of `Lᵏ⊗Aᵐ` is at least `c kⁿ`, by peak functions near the point of positive curvature, and a Siegel lemma argument gives a section of some `Lᴺ⊗A⁻¹`.
+6. Hörmander's theorem is used only on `ℂⁿ`. The global sections come from an iteration that glues local solutions of the `∂̄` equation, with an error that decreases geometrically.
+7. Proposition 1 directly in `L²`, without interpolation of operators: the factors `|Q_a|` of Lemma 6 are estimated by `|ab| ≤ (|a|²+|b|²)/2`.
+8. Lemmas 10 and 11: a count of dimensions with all the eigensections of eigenvalue `> γ` replaces the min–max principle. In Lemma 10 the case `N ≥ dim H` needs no separate treatment.
+9. Lemma 12: sums over annuli of width `1/√k` instead of dyadic shells and integration by parts.
+10. The decay (9) can be proved with the weight `ε√(1+k|Φ(x)-Φ(y)|²)`, where `Φ` is a smooth embedding of `X` in a Euclidean space; the Riemannian distance need not be smooth.
+11. Section 9.1: the two integrals over `B₂(y, R/√k)` can be compared directly by Tonelli's theorem, without the functions `f_r` and `f̃_r`.
+12. Theorem 6, interpolation part: that the array is separated need not be assumed, because interpolation sets are separated with a constant that does not depend on the level.
+13. The metric of `X` can be any Riemannian metric, except in Theorems 4, 8 and 9, where it is used that small balls are almost discs in the normal coordinates.

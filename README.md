@@ -11,7 +11,7 @@ sections of `Lᵏ`. The paper proves that they are equidistributed with respect 
 
 ## What is proved
 
-@@SUMMARY@@
+All the theorems, corollaries, lemmas and propositions of the paper that are used, with complete proofs: no `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`, and **no hypothesis taken from the literature**.
 
 | Paper | Lean | File |
 |---|---|---|
@@ -29,10 +29,11 @@ sections of `Lᵏ`. The paper proves that they are equidistributed with respect 
 | Lemmas 5, 12–15 | | `Abstract/Decay.lean`, `Abstract/Density.lean`, `Abstract/Equidistribution.lean` |
 | Lemma 4 and (10); Lemma 16 | | `Geometry/Regular.lean`; `Geometry/Positive.lean`, `Geometry/Big.lean` |
 | Propositions 1–4 | | `Abstract/Levels.lean` |
-| Section 9.1: the density conditions do not depend on the metric of `X` | `FM.density_condition_invariant` | `Abstract/Invariance.lean` |
+| Section 9.1: the condition (48) on the lower density does not depend on the metric of `X` | `FM.density_condition_invariant` | `Abstract/Invariance.lean` |
 
 The results that the paper quotes and uses are proved too: the estimates (8), (9), (10) of the Bergman kernel, (34) with the error `O(k^{n-1/2})`, which is what the theorems need, the universality of the scaled kernel, the volume of small balls and shells (37),
-the bounds (42), (43) of the Wasserstein distance, the facts on the Bargmann–Fock space, and the local solution and gluing of the `∂̄` equation, which replaces the theorem of Demailly and Nadel (Theorem 7).
+the bounds (42), (43) of the Wasserstein distance, the facts on the Bargmann–Fock space, and the bigness of a semipositive line bundle that is positive at a point (Siu), with an elementary proof. The global holomorphic sections come from
+Hörmander's theorem on `ℂⁿ` and a gluing procedure; with the bigness, this replaces the theorem of Demailly and Nadel (Theorem 7).
 
 Not formalized: Theorem 7 (Demailly–Nadel), which is not needed; the complete asymptotic expansion of the Bergman kernel; Remark 2 (`Lᵖ` arrays), which has no precise statement in the paper.
 
