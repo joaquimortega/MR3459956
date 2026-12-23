@@ -10,9 +10,17 @@
 7. Proposition 4, proof: "as in Theorem 6" should be "as in Lemma 6".
 8. Misprints: Lemma 1, proof: the sums go to `N`, not `n`. Lemmas 10 and 11, proofs: `B(x,·)` should be `B(z,·)`. Definition 4: `Λ_K` should be `Λ_k`. (39): parenthesis. Section 7, proof of Theorem 1: `B(z,R-δ/√k)` should be `B(z,(R-δ)/√k)`. Lemma 3, proof: "quality" should be "quantity", `f` should be `f_k`. After Lemma 6: "the statement of the theorem" should be "of the lemma". Lemma 15, proof: `f_{j,λ}` lacks its argument `(λ)`. Section 7, proof of Theorem 1: `F_k`. Theorem 6, statement and proof: `δ_{σ_k}` should be `δ_σ`; `f_k(z) = g_k(√k z)` should be `g_k(z/√k)`; "around `x`" should be "around `x₀`". Section 9.1: in the estimate of the second error term `dν` should be `dμ_k`; `μ_k((x,(R+cr)/√k))` lacks the `B`. Proposition 1, proof: "`Λ` is sampling" should be "`L^∞`-sampling". p. 463: `D⁺(Λ)<1` should be `D⁺(Σ)<1`, `Λ` interpolating should be `Σ`, and `a_0=1` should be `|a_0|=1`.
 9. Theorem 9, proof (p. 460): the function defined as `0` for `d>2C/√k` and `1` for `d<C/√k` is `χ_{λ,k}`, not `g_λ`; `f_λ(z)^k` should be `f_λ^k(z)`; the equation should be `∂̄u = -∂̄χ_{λ,k} f_λ^k e^k`; `‖u‖²≤ε` should be `≤ε/k`; and `k⁻¹∑_{λ'≠λ}|g_λ(λ')|²≤ε` should be without `k⁻¹`: with it, (ii) and (iii) of Proposition 2 do not follow.
+10. Theorem 1, proof (clarification): if `δ` is the separation constant, the balls `B(λ, δ/√k)` need not be disjoint. The estimate is right, because their overlap is bounded, but it is immediate with `δ` equal to half the separation constant.
 ## Simplifications and remarks
-1. (34) is needed only with an error `O(k^{n-1/2})`, which has an elementary proof (mean value property and peak sections).
-2. The strict inequality in Corollary 1 holds in all dimensions: compactness and the uniqueness lemma for the Bargmann–Fock space.
+1. (34) is needed only with an error `O(k^{n-1/2})`, which has an elementary proof (mean value property and peak sections). The universality of the scaled kernel follows from (34) by analytic continuation from the diagonal.
+2. The strict inequality in Corollary 1 holds in all dimensions: compactness and the uniqueness lemma for the Bargmann–Fock space. The paper proves it in dimension one, with the density theorems of Seip and Wallstén.
 3. Short proof that there are no sequences that are both sampling and interpolation for `BF²(ℂⁿ)` ([AFK14, GM13]): a sampling sequence is a uniqueness set for functions of polynomial growth relative to `e^{|z|²/2}`; apply this to `(z-σ₀)₁ g`, where `g` interpolates `1` at `σ₀` and `0` elsewhere.
-4. Theorem 5 without singular metrics.
-5. Proposition 1 directly in `L²`, without interpolation of operators.
+4. Theorem 5 without singular metrics: instead of the theorem of Demailly and Nadel, the sections are multiplied by a section of `Lᴺ⊗A⁻¹`.
+5. Hörmander's theorem is used only on `ℂⁿ`. The global sections come from an iteration that glues local solutions of the `∂̄` equation, with an error that decreases geometrically.
+6. Proposition 1 directly in `L²`, without interpolation of operators: the factors `|Q_a|` of Lemma 6 are estimated by `|ab| ≤ (|a|²+|b|²)/2`.
+7. Lemmas 10 and 11: a count of dimensions with all the eigensections of eigenvalue `> γ` replaces the min–max principle. In Lemma 10 the case `N ≥ dim H` needs no separate treatment.
+8. Lemma 12: sums over annuli of width `1/√k` instead of dyadic shells and integration by parts.
+9. The decay (9) can be proved with the weight `ε√(1+k|Φ(x)-Φ(y)|²)`, where `Φ` is a smooth embedding of `X` in a Euclidean space; the Riemannian distance need not be smooth.
+10. Section 9.1: the two integrals over `B₂(y, R/√k)` can be compared directly by Tonelli's theorem, without the functions `f_r` and `f̃_r`.
+11. Theorem 6, interpolation part: that the array is separated need not be assumed, because interpolation sets are separated with a constant that does not depend on the level.
+12. The metric of `X` can be any Riemannian metric, except in Theorems 4, 8 and 9, where it is used that small balls are almost discs in the normal coordinates.
