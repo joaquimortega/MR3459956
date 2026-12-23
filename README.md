@@ -46,6 +46,8 @@ Not formalized: Theorem 7 (Demailly–Nadel), which is not needed; the complete 
 - Theorem 1 has the condition `r ≥ 1/√k`, which is implicit in the paper: for a fixed `r` it holds for all large `k` (erratum 3).
 - In Theorem 5 that `X` is projective is expressed by the existence of a positive line bundle.
 - The densities take values in `[0, ∞]`.
+- The lemmas and propositions are stated for spaces of sections with the estimates of the Bergman kernel (`SectionSystem`), and some of them in the form that is used: Lemma 4 is the estimate `| |s(x)| - |s(y)| | ≤ C√k sup|s| d(x, y)`, and Lemma 16 has an explicit cut-off function
+  and constants that do not depend on the point (positive bundles) or a suitable point (semipositive bundles).
 
 ## Repository
 
