@@ -89,19 +89,32 @@ theorem norm_g_mul_exp {i j : E.ι} {x : X} (hx : x ∈ E.U i ∩ E.U j) :
   congr 1
   linarith
 
-/-- The norm of the value can be computed in any frame. -/
-theorem norm_val_eq {f : E.ι → X → ℂ} (hf : E.IsCompatible f) {i : E.ι} {x : X} (hx : x ∈ E.U i) :
-    ‖E.val f x‖ = ‖f i x‖ * Real.exp (-E.φ i x / 2) := by
+/-- The norm of the value of a family that satisfies the transition rule, in any frame. -/
+theorem norm_val_of_trans {f : E.ι → X → ℂ}
+    (hf : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, f i x = E.g i j x * f j x) {i : E.ι} {x : X}
+    (hx : x ∈ E.U i) : ‖E.val f x‖ = ‖f i x‖ * Real.exp (-E.φ i x / 2) := by
   have hidx : x ∈ E.U (E.idx x) := (E.exists_mem_U x).choose_spec
   rw [val, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_nonneg _),
-    hf.eq_mul i (E.idx x) x ⟨hx, hidx⟩, norm_mul, ← E.norm_g_mul_exp ⟨hx, hidx⟩]
+    hf i (E.idx x) x ⟨hx, hidx⟩, norm_mul, ← E.norm_g_mul_exp ⟨hx, hidx⟩]
   ring
 
-/-- The square of the norm of the value, in any frame. -/
+/-- The square of the norm of the value of a family that satisfies the transition rule. -/
+theorem norm_val_sq_of_trans {f : E.ι → X → ℂ}
+    (hf : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, f i x = E.g i j x * f j x) {i : E.ι} {x : X}
+    (hx : x ∈ E.U i) : ‖E.val f x‖ ^ 2 = ‖f i x‖ ^ 2 * Real.exp (-E.φ i x) := by
+  rw [E.norm_val_of_trans hf hx, mul_pow, sq (Real.exp _), ← Real.exp_add]
+  congr 2
+  ring
+
+/-- The norm of the value of a compatible family can be computed in any frame. -/
+theorem norm_val_eq {f : E.ι → X → ℂ} (hf : E.IsCompatible f) {i : E.ι} {x : X} (hx : x ∈ E.U i) :
+    ‖E.val f x‖ = ‖f i x‖ * Real.exp (-E.φ i x / 2) :=
+  E.norm_val_of_trans hf.eq_mul hx
+
+/-- The square of the norm of the value of a compatible family, in any frame. -/
 theorem norm_val_sq {f : E.ι → X → ℂ} (hf : E.IsCompatible f) {i : E.ι} {x : X} (hx : x ∈ E.U i) :
-    ‖E.val f x‖ ^ 2 = ‖f i x‖ ^ 2 * Real.exp (-E.φ i x) := by
-  rw [E.norm_val_eq hf hx, mul_pow, sq (Real.exp _), ← Real.exp_add]
-  ring_nf
+    ‖E.val f x‖ ^ 2 = ‖f i x‖ ^ 2 * Real.exp (-E.φ i x) :=
+  E.norm_val_sq_of_trans hf.eq_mul hx
 
 /-- The pointwise norm of a compatible family is continuous. -/
 theorem continuous_norm_val {f : E.ι → X → ℂ} (hf : E.IsCompatible f) :
@@ -115,6 +128,14 @@ theorem continuous_norm_val {f : E.ι → X → ℂ} (hf : E.IsCompatible f) :
   refine hc.congr ?_
   filter_upwards [hU] with y hy
   exact (E.norm_val_eq hf hy).symm
+
+/-- The weight of a frame is smooth in every chart. -/
+theorem contDiffOn_weight [IsManifold 𝓘(ℝ, Cn n) ∞ X] (i : E.ι)
+    {e : OpenPartialHomeomorph X (Cn n)} (he : e ∈ atlas (Cn n) X) :
+    ContDiffOn ℝ ∞ (E.φ i ∘ e.symm) (e.target ∩ e.symm ⁻¹' E.U i) := by
+  have h : ContMDiffOn 𝓘(ℝ, Cn n) 𝓘(ℝ, Cn n) ∞ e.symm e.target :=
+    contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas he)
+  exact ((E.contMDiffOn_φ i).comp (h.mono inter_subset_left) inter_subset_right).contDiffOn
 
 /-- The value of a difference. -/
 theorem val_sub (f g : E.ι → X → ℂ) (x : X) : E.val (f - g) x = E.val f x - E.val g x := by

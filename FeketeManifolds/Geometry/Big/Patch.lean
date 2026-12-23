@@ -8,9 +8,6 @@ module
 public import FeketeManifolds.Geometry.Big.Disc
 public import FeketeManifolds.Geometry.Regular
 public import FeketeManifolds.Dbar.Local
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # Patching the local quotients
@@ -192,6 +189,7 @@ theorem mdifferentiableOn_trans (k : ℕ) (l l' : Fin C.M) :
 
 end DiscCover
 
+/-- The norm of `∂̄ f` is at most the norm of the real derivative. -/
 private theorem norm_conjWirtingerDeriv_le {f : Cn n → ℂ} {z : Cn n} :
     ‖conjWirtingerDeriv f z‖ ≤ ‖fderiv ℝ f z‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun v ↦

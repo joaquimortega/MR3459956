@@ -138,8 +138,6 @@ theorem exists_volume_ball :
             * r ^ finrank ℝ E| ≤ η * r ^ finrank ℝ E := by
   intro η hη
   set c₀ := (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) 1)).toReal with hc₀
-  have hc₀pos : 0 < c₀ :=
-    ENNReal.toReal_pos (Metric.measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
   set m := finrank ℝ E with hm
   have hlim : Tendsto (fun C : ℝ≥0 ↦ (C : ℝ) ^ (2 * m)) (𝓝[>] 1) (𝓝 1) := by
     have : Continuous fun C : ℝ≥0 ↦ (C : ℝ) ^ (2 * m) := by fun_prop
@@ -171,7 +169,7 @@ theorem exists_volume_ball :
     refine le_trans ?_ h1
     rw [← mul_assoc]
     refine mul_le_mul_of_nonneg_right ?_ hrm.le
-    nlinarith [mul_nonneg (sub_nonneg.2 hK1) hη.le, mul_le_mul_of_nonneg_left hK1 hc₀pos.le]
+    nlinarith [mul_nonneg (sub_nonneg.2 hK1) hη.le]
   rw [abs_le]
   constructor <;> linarith
 

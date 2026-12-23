@@ -8,7 +8,6 @@ module
 public import FeketeManifolds.Geometry.Gluing
 public import FeketeManifolds.Geometry.Curvature
 public import FeketeManifolds.Geometry.Sections
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # Local lemmas for the construction of sections
@@ -52,17 +51,14 @@ theorem conjWirtingerDeriv_fun_mul {g f : Cn n → ℂ} {w : Cn n} (hg : Differe
     (hf : DifferentiableAt ℝ f w) (v : Cn n) :
     conjWirtingerDeriv (fun z ↦ g z * f z) w v =
       g w * conjWirtingerDeriv f w v + f w * conjWirtingerDeriv g w v := by
-  simp only [conjWirtingerDeriv_apply, fderiv_fun_mul hg hf, add_apply,
-    FunLike.coe_smul, Pi.smul_apply,
-    smul_eq_mul]
-  ring
+  have h := conjWirtingerDeriv_smul_apply hg hf v
+  simp only [smul_eq_mul] at h
+  rw [h, mul_comm (f w)]
 
 /-- `∂̄` of a holomorphic function vanishes. -/
 theorem conjWirtingerDeriv_eq_zero_of_holomorphic {g : Cn n → ℂ} {w : Cn n}
-    (hg : DifferentiableAt ℂ g w) : conjWirtingerDeriv g w = 0 := by
-  ext v
-  rw [conjWirtingerDeriv_apply, hg.fderiv_restrictScalars ℝ]
-  simp [map_smul, ← mul_assoc]
+    (hg : DifferentiableAt ℂ g w) : conjWirtingerDeriv g w = 0 :=
+  hg.conjWirtingerDeriv_eq_zero
 
 /-- `∂̄ (g f) = g ∂̄ f` for a holomorphic `g`, in norm. -/
 theorem norm_conjWirtingerDeriv_holomorphic_mul {g f : Cn n → ℂ} {w : Cn n}
@@ -150,30 +146,34 @@ theorem levi_smul_vec (u : Cn n → ℝ) (z w : Cn n) (t : ℝ) :
   rw [smul_comm Complex.I t w, h, h]
   ring
 
+/-- The real Jacobian of a complex linear map of `ℂⁿ` of norm at most `B` is at most `B^(2n)`. -/
+theorem abs_det_restrictScalars_le {A : Cn n →L[ℂ] Cn n} {B : ℝ} (hA : ‖A‖ ≤ B) :
+    |(A.restrictScalars ℝ).det| ≤ B ^ (2 * n) := by
+  set T : Cn n →L[ℝ] Cn n := A.restrictScalars ℝ
+  have hB : 0 ≤ B := (norm_nonneg _).trans hA
+  have hsub : T '' closedBall (0 : Cn n) 1 ⊆ closedBall 0 B := by
+    rintro _ ⟨z, hz, rfl⟩
+    rw [mem_closedBall_zero_iff] at hz ⊢
+    exact (A.le_opNorm z).trans ((mul_le_mul hA hz (norm_nonneg _) hB).trans (mul_one B).le)
+  have h := measureReal_mono (μ := volume) hsub measure_closedBall_lt_top.ne
+  have himg : volume.real (T '' closedBall (0 : Cn n) 1) =
+      |T.det| * volume.real (closedBall (0 : Cn n) 1) := by
+    rw [measureReal_def, Measure.addHaar_image_continuousLinearMap, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal (abs_nonneg _), ← measureReal_def]
+  rw [himg, Measure.addHaar_real_closedBall' volume _ hB, finrank_real_of_complex,
+    finrank_euclideanSpace_fin] at h
+  exact le_of_mul_le_mul_right h (ENNReal.toReal_pos (measure_closedBall_pos volume _ one_pos).ne'
+    measure_closedBall_lt_top.ne)
+
 /-! ## Smooth families of local functions -/
 
 variable {X : Type*}
 
-/-- A holomorphic function of several variables is smooth (Osgood's lemma). -/
+/-- A holomorphic function of several variables is smooth. -/
 theorem contDiffOn_real_of_differentiableOn {f : Cn n → ℂ} {s : Set (Cn n)} (hs : IsOpen s)
-    (hf : DifferentiableOn ℂ f s) : ContDiffOn ℝ ∞ f s := by
-  let L : Cn n ≃L[ℂ] (Fin n → ℂ) := EuclideanSpace.equiv (Fin n) ℂ
-  let t : Set (Fin n → ℂ) := L.symm ⁻¹' s
-  have ht : IsOpen t := hs.preimage L.symm.continuous
-  have hg : DifferentiableOn ℂ (f ∘ L.symm) t :=
-    hf.comp L.symm.differentiable.differentiableOn (mapsTo_preimage _ _)
-  have han : AnalyticOnNhd ℂ (f ∘ L.symm) t :=
-    hg.continuousOn.analyticOnNhd_of_differentiableAt_update ht fun y hy i ↦ by
-      have h1 : DifferentiableAt ℂ (f ∘ L.symm) (Function.update y i (y i)) := by
-        rw [Function.update_eq_self]
-        exact hg.differentiableAt (ht.mem_nhds hy)
-      exact h1.comp (y i) (hasFDerivAt_update y (y i)).differentiableAt
-  intro z hz
-  have h1 : AnalyticAt ℂ (f ∘ L.symm) (L z) := han _ (by simpa [t] using hz)
-  have h2 : AnalyticAt ℂ ((f ∘ L.symm) ∘ L) z := h1.comp (L.analyticAt z)
-  have h3 : (f ∘ L.symm) ∘ L = f := funext fun x ↦ congrArg f (L.symm_apply_apply x)
-  rw [h3] at h2
-  exact ((h2.contDiffAt (n := ∞)).restrict_scalars ℝ).contDiffWithinAt
+    (hf : DifferentiableOn ℂ f s) : ContDiffOn ℝ ∞ f s :=
+  fun z hz ↦
+  ((hf.analyticOnNhd_of_finiteDimensional hs z hz).contDiffAt.restrict_scalars ℝ).contDiffWithinAt
 
 /-- A holomorphic function on an open set of the complex manifold is smooth. -/
 theorem contMDiffAt_restrictScalars_of_mdifferentiableOn [TopologicalSpace X]
@@ -230,17 +230,24 @@ theorem val_mul_conj_val_of_trans (E : HermitianLineBundle n X) {s t : E.ι → 
   simp only [map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_div₀, map_neg, map_ofNat]
   ring
 
-/-- The norm of the value of a family that satisfies the transition rule. -/
-theorem norm_val_of_trans (E : HermitianLineBundle n X) {s : E.ι → X → ℂ}
-    (hs : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, s i x = E.g i j x * s j x) {i : E.ι} {x : X}
-    (hx : x ∈ E.U i) : ‖E.val s x‖ = ‖s i x‖ * Real.exp (-E.φ i x / 2) := by
-  have h := congrArg (fun c : ℂ ↦ ‖c‖) (E.val_mul_conj_val_of_trans hs hs hx)
-  simp only [norm_mul, Complex.norm_conj, Complex.norm_real, Real.norm_eq_abs,
-    Real.abs_exp] at h
-  refine (pow_left_inj₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
-  rw [pow_two, mul_pow, pow_two (‖s i x‖), pow_two (Real.exp _), ← Real.exp_add]
-  refine h.trans ?_
-  ring_nf
+/-- The product `⟨s, t⟩` of two families with the transition rule is continuous. -/
+theorem continuous_val_mul_conj (E : HermitianLineBundle n X)
+    {s t : E.ι → X → ℂ} (hs : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, s i x = E.g i j x * s j x)
+    (ht : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, t i x = E.g i j x * t j x)
+    (hsc : ∀ i, ContinuousOn (s i) (E.U i)) (htc : ∀ i, ContinuousOn (t i) (E.U i)) :
+    Continuous fun x ↦ E.val s x * conj (E.val t x) := by
+  refine continuous_iff_continuousAt.2 fun y ↦ ?_
+  obtain ⟨i, hi⟩ := E.exists_mem_U y
+  have hn := (E.isOpen_U i).mem_nhds hi
+  have heq : (fun x ↦ E.val s x * conj (E.val t x)) =ᶠ[𝓝 y]
+      fun x ↦ s i x * conj (t i x) * Real.exp (-E.φ i x) := by
+    filter_upwards [hn] with w hw
+    exact E.val_mul_conj_val_of_trans hs ht hw
+  refine ContinuousAt.congr ?_ heq.symm
+  refine (((hsc i).continuousAt hn).mul (Complex.continuous_conj.continuousAt.comp
+    ((htc i).continuousAt hn))).mul ?_
+  exact Complex.continuous_ofReal.continuousAt.comp (Real.continuous_exp.continuousAt.comp
+    ((E.contMDiffOn_φ i).continuousOn.continuousAt hn).neg)
 
 /-- The family of local functions given by the function `f` in the frame of index `i`. -/
 def extendFrame (E : HermitianLineBundle n X) (i : E.ι) (f : X → ℂ) : E.ι → X → ℂ :=

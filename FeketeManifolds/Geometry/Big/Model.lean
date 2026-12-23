@@ -6,9 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import FeketeManifolds.Geometry.Big.TwoStep
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.RCLike.Extend
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # The quadratic model of a weight

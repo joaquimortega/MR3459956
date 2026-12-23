@@ -134,10 +134,8 @@ private theorem norm_val_le_of_twisted [IsFiniteMeasure V] {L : HermitianLineBun
       Real.exp (-(ε * D.c / 2) * √k * dist x y) := by
   have hsk : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk1)
   have hDc := D.c_pos
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
   set c := ε * D.c / 2 with hc
   set R₀ := D.𝒜.A + 2 with hR₀
-  have : R₀ / √k ≤ dist x y := hxy
   set E := Real.exp (-(ε * D.c * (√k * dist x y - 1))) with hE
   set I := ∫ z, ‖(L.pow k).val (G - p) z‖ ^ 2 * Real.exp (D.τ ε k y z) ∂V
   have hball : ∀ z ∈ ball x (1 / √k), ‖(L.pow k).val p z‖ ^ 2 ≤
@@ -214,7 +212,6 @@ theorem HermitianLineBundle.IsPositive.kernel_decay (hV : IsVolume n V)
   obtain ⟨D⟩ := exists_decayData hV hL
   obtain ⟨ε, C₁, hε, hC₁, k₀, hk₀, htw⟩ := D.exists_twisted
   obtain ⟨Cs, hCs, hsub⟩ := (L.isRegular hV).submean 2 one_le_two
-  have : 0 < D.𝒜.A := zero_lt_one.trans_le D.𝒜.one_le_A
   have hDc := D.c_pos
   set c := ε * D.c / 2 with hc
   have hc0 : 0 < c := by positivity
@@ -226,7 +223,6 @@ theorem HermitianLineBundle.IsPositive.kernel_decay (hV : IsVolume n V)
   have hH := L.system.isSectionSpace k
   have hkn : (√(k : ℝ) / 1) ^ (2 * n) = (k : ℝ) ^ n := by
     rw [div_one, pow_mul, Real.sq_sqrt (Nat.cast_nonneg k)]
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
   have hmean : ∀ s ∈ L.system.H k, ∀ z,
       ‖s z‖ ^ 2 ≤ Cs * (k : ℝ) ^ n * ∫ w in ball z (1 / √k), ‖s w‖ ^ 2 ∂V := by
     intro s hs z

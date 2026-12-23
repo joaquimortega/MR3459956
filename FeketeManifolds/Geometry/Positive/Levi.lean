@@ -28,20 +28,11 @@ namespace HermitianLineBundle
 
 variable (E : HermitianLineBundle n X)
 
-/-- The weight of a frame, read in a chart of the atlas, is smooth. -/
-theorem contDiffOn_weight [IsManifold 𝓘(ℝ, Cn n) ∞ X] (i : E.ι) (j : Fin 𝒜.N) :
-    ContDiffOn ℝ ∞ (E.φ i ∘ (𝒜.e j).symm)
-      ((𝒜.e j).target ∩ (𝒜.e j).symm ⁻¹' E.U i) := by
-  rw [← contMDiffOn_iff_contDiffOn]
-  refine (E.contMDiffOn_φ i).comp ?_ fun z hz ↦ hz.2
-  exact (contMDiffOn_symm_of_mem_maximalAtlas (I := 𝓘(ℝ, Cn n)) (n := ∞)
-    (IsManifold.subset_maximalAtlas (𝒜.mem_atlas j))).mono inter_subset_left
-
 /-- The weight of a frame in a chart is smooth at a point of the chart and of the frame. -/
 theorem contDiffAt_weight [IsManifold 𝓘(ℝ, Cn n) ∞ X] {i : E.ι} {j : Fin 𝒜.N} {z : Cn n}
     (hz : z ∈ (𝒜.e j).target) (hi : (𝒜.e j).symm z ∈ E.U i) :
     ContDiffAt ℝ 2 (E.φ i ∘ (𝒜.e j).symm) z :=
-  ((E.contDiffOn_weight 𝒜 i j).contDiffAt (((𝒜.e j).isOpen_inter_preimage_symm
+  ((E.contDiffOn_weight i (𝒜.mem_atlas j)).contDiffAt (((𝒜.e j).isOpen_inter_preimage_symm
     (E.isOpen_U i)).mem_nhds ⟨hz, hi⟩)).of_le (by norm_cast)
 
 /-- The Levi form of the weight does not depend on the frame. -/
@@ -97,7 +88,7 @@ theorem IsPositive.exists_levi_lower [IsManifold 𝓘(ℂ, Cn n) ∞ X]
     have hWo : IsOpen W := (𝒜.e j).isOpen_inter_preimage_symm (E.isOpen_U _)
     have h4W : closedBall (𝒜.c j) (4 * 𝒜.ρ) ⊆ W := fun z hz ↦
       ⟨𝒜.closedBall_subset j hz, hi j (mem_image_of_mem _ hz)⟩
-    have hψ : ContDiffOn ℝ ∞ ψ W := E.contDiffOn_weight 𝒜 (i j) j
+    have hψ : ContDiffOn ℝ ∞ ψ W := E.contDiffOn_weight (i j) (𝒜.mem_atlas j)
     have h2 : ContinuousOn (fderiv ℝ (fderiv ℝ ψ)) W :=
       (hψ.fderiv_of_isOpen (m := ∞) hWo le_rfl).continuousOn_fderiv_of_isOpen hWo
         (WithTop.coe_le_coe.2 le_top)

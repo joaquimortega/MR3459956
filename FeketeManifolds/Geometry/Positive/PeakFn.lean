@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Geometry.Positive.Basic
 public import FeketeManifolds.Geometry.Positive.Weight
-public import Mathlib.Analysis.RCLike.Extend
 
 /-!
 # The local peak function
@@ -287,7 +286,6 @@ theorem norm_fderiv_amp_le {Cr : ℝ} (hCr : ∀ w : Cn n, ‖fderiv ℝ radial 
   have rW : ‖(D.W (D.a + w))⁻¹‖ ≤ D.B := by rwa [Real.norm_of_nonneg (inv_nonneg.2 hW0.le)]
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hZ.le), mul_comm]
   refine mul_le_mul_of_nonneg_right ?_ (inv_nonneg.2 hZ.le)
-  have : 0 ≤ Cr := (norm_nonneg _).trans (hCr 0)
   have hE0 : 0 ≤ E := Real.exp_nonneg _
   refine (norm_add_le _ _).trans ?_
   rw [norm_smul, norm_smul, Pi.mul_apply, norm_mul]

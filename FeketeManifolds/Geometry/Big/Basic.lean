@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Defs
 public import FeketeManifolds.Geometry.Positive.Basic
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # Holomorphic functions on the manifold, read in the charts

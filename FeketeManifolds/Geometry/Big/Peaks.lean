@@ -7,9 +7,6 @@ module
 
 public import FeketeManifolds.Geometry.Big.Model
 public import FeketeManifolds.Geometry.Big.Siegel
-public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # The lower bound of the dimension of the sections
@@ -210,17 +207,17 @@ theorem nonempty_peaks [IsManifold 𝓘(ℝ, Cn n) ∞ X] : Nonempty S.Peaks := 
   classical
   have hr := S.r_pos
   obtain ⟨θ, hθ, hθ01, hθ1, hθs, M, -, hM, hMz⟩ :=
-    exists_cutoff (0 : Cn n) (ρ := 2 / 9) (by norm_num)
+    exists_cutoff_closedBall (0 : Cn n) (ρ := 2 / 9) (by norm_num)
   have hsub : closedBall S.c S.r ⊆ S.W :=
     (closedBall_subset_closedBall (by linarith)).trans S.ball_sub_W
   have hψ : ContDiffOn ℝ ∞ (L.φ S.i₀.1 ∘ S.e.symm) S.W :=
-    (contDiffOn_weight L S.i₀.1 (S.𝒜.mem_atlas S.j)).mono
+    (L.contDiffOn_weight S.i₀.1 (S.𝒜.mem_atlas S.j)).mono
       fun z (hz : z ∈ S.W) ↦ ⟨hz.1, hz.2.1⟩
   obtain ⟨B, δ, hB, hδ, hδr, hm⟩ := exists_quadratic_model S.isOpen_W hψ hr S.b_pos hsub
     fun z hz v ↦ S.le_levi z (closedBall_subset_closedBall (by linarith) hz) v
   choose! h hh hm using hm
   have hψA : ContinuousOn (A.φ S.i₀.2 ∘ S.e.symm) (closedBall S.c S.r) :=
-    ((contDiffOn_weight A S.i₀.2 (S.𝒜.mem_atlas S.j)).continuousOn.mono
+    ((A.contDiffOn_weight S.i₀.2 (S.𝒜.mem_atlas S.j)).continuousOn.mono
       fun z (hz : z ∈ S.W) ↦ ⟨hz.1, hz.2.2⟩).mono hsub
   obtain ⟨MA, hMA⟩ := (isCompact_closedBall S.c S.r).exists_bound_of_continuousOn hψA
   exact ⟨⟨θ, hθ, hθ01, hθ1, (by norm_num at hθs; exact hθs), M, hM, hMz, B, hB, δ, hδ, hδr,

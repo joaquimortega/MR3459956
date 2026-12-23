@@ -126,27 +126,6 @@ namespace Patch
 
 variable {𝒜 : GoodAtlas n X V} {B : ℝ} (p : Patch 𝒜 B)
 
-omit [CompactSpace X] [BorelSpace X] in
-/-- The real determinant of the linear change of variables of a patch is bounded. -/
-theorem abs_det_le : |LinearMap.det ((p.A : Cn n →L[ℂ] Cn n).restrictScalars ℝ : Cn n →ₗ[ℝ] Cn n)|
-    ≤ B ^ (2 * n) := by
-  set f : Cn n →ₗ[ℝ] Cn n := ((p.A : Cn n →L[ℂ] Cn n).restrictScalars ℝ : Cn n →ₗ[ℝ] Cn n)
-  have hB : 0 ≤ B := (norm_nonneg _).trans p.norm_A_le
-  have hsub : f '' closedBall (0 : Cn n) 1 ⊆ closedBall 0 B := by
-    rintro _ ⟨z, hz, rfl⟩
-    rw [mem_closedBall_zero_iff] at hz ⊢
-    change ‖(p.A : Cn n →L[ℂ] Cn n) z‖ ≤ B
-    exact ((p.A : Cn n →L[ℂ] Cn n).le_opNorm z).trans
-      ((mul_le_mul p.norm_A_le hz (norm_nonneg _) hB).trans (mul_one B).le)
-  have h := measure_mono (μ := volume) hsub
-  rw [Measure.addHaar_image_linearMap, Measure.addHaar_closedBall' volume _ hB,
-    finrank_real_of_complex, finrank_euclideanSpace_fin] at h
-  have h0 : volume (closedBall (0 : Cn n) 1) ≠ 0 :=
-    (measure_closedBall_pos volume _ one_pos).ne'
-  have htop : volume (closedBall (0 : Cn n) 1) ≠ ⊤ := measure_closedBall_lt_top.ne
-  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1
-    ((ENNReal.mul_le_mul_iff_left h0 htop).1 h)
-
 omit [CompactSpace X] in
 /-- The integral of a nonnegative function over the patch, in the coordinate of the patch. -/
 theorem setIntegral_image_le {s : Set (Cn n)} (hs : IsOpen s) (hsr : s ⊆ ball 0 p.r) {g : X → ℝ}
@@ -155,11 +134,6 @@ theorem setIntegral_image_le {s : Set (Cn n)} (hs : IsOpen s) (hsr : s ⊆ ball 
     ∫ x in p.map '' s, g x ∂V ≤ 𝒜.A * B ^ (2 * n) * ∫ z in s, g (p.map z) := by
   have hA : 0 < 𝒜.A := zero_lt_one.trans_le 𝒜.one_le_A
   set f : Cn n →ₗ[ℝ] Cn n := ((p.A : Cn n →L[ℂ] Cn n).restrictScalars ℝ : Cn n →ₗ[ℝ] Cn n)
-  have : f.det ≠ 0 := by
-    have : Function.Bijective f := p.A.bijective
-    exact ((LinearMap.isUnit_iff_isUnit_det f).1
-      ((Module.End.isUnit_iff f).2 this)).ne_zero
-  have : ∀ z, p.aff z = p.a + f z := fun _ ↦ rfl
   have hmap : p.map '' s = (𝒜.e p.j).symm '' (p.aff '' s) := by
     rw [image_image]
     rfl
@@ -186,8 +160,9 @@ theorem setIntegral_image_le {s : Set (Cn n)} (hs : IsOpen s) (hsr : s ⊆ ball 
     have hw0 : 0 ≤ 𝒜.w p.j (p.aff z) := (inv_nonneg.2 hA.le).trans hw.1
     change |f.det| * (𝒜.w p.j (p.aff z) * g (p.map z)) ≤ 𝒜.A * (B ^ (2 * n) * g (p.map z))
     rw [mul_left_comm 𝒜.A]
-    exact mul_le_mul p.abs_det_le (mul_le_mul_of_nonneg_right hw.2 (hg0 _))
-      (mul_nonneg hw0 (hg0 _)) ((abs_nonneg _).trans p.abs_det_le)
+    have hdet := abs_det_restrictScalars_le p.norm_A_le
+    exact mul_le_mul hdet (mul_le_mul_of_nonneg_right hw.2 (hg0 _)) (mul_nonneg hw0 (hg0 _))
+      ((abs_nonneg _).trans hdet)
 
 end Patch
 
@@ -450,7 +425,6 @@ private theorem integral_dbarSq_le (E : HermitianLineBundle n X) (i₀ : E.ι) {
         ‖conjWirtingerDeriv h z‖ ^ 2 * Real.exp (-E.φ i₀ (p.map z)) := by
   classical
   have hA : 0 < 𝒜.A := zero_lt_one.trans_le 𝒜.one_le_A
-  have : 0 ≤ B := (norm_nonneg _).trans p.norm_A_le
   set C := p.map '' closedBall 0 M
   set G : Cn n → ℝ := fun z ↦
     ‖conjWirtingerDeriv h z‖ ^ 2 * Real.exp (-E.φ i₀ (p.map z))
@@ -521,7 +495,6 @@ theorem exists_energy_extendFrame_le (B : ℝ) : ∃ C : ℝ, 0 < C ∧
   · have : 0 ≤ B ^ (2 * n) := by rw [pow_mul]; positivity
     positivity
   intro E i himg p h hh M hM h0
-  have : 0 ≤ B := (norm_nonneg _).trans p.norm_A_le
   set f := p.fn h
   have hfs : ContMDiff 𝓘(ℝ, Cn n) 𝓘(ℝ, ℂ) ∞ f := p.contMDiff_fn hh hM h0
   set C := p.map '' closedBall 0 M

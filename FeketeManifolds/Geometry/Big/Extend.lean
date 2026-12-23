@@ -7,8 +7,6 @@ module
 
 public import FeketeManifolds.Geometry.Gluing
 public import FeketeManifolds.Geometry.Big.Basic
-public import TauCeti.Analysis.Complex.Wirtinger.Basic
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # Sections supported in a chart
@@ -53,6 +51,7 @@ theorem Fitting.eventually_zero (h : Fitting E i₀ e K) {M : Type*} [Zero M] {f
   refine image_eq_zero_of_notMem_tsupport fun hm ↦ hy ?_
   exact ⟨e y, hf hm, e.left_inv hys⟩
 
+/-- A point of the image of `K` lies in the source of the chart and in the domain of the frame. -/
 private theorem mem_of_mem_image (h : Fitting E i₀ e K) {x : X} (hx : x ∈ e.symm '' K) :
     x ∈ e.source ∧ x ∈ E.U i₀ := by
   obtain ⟨z, hz, rfl⟩ := hx
@@ -148,67 +147,5 @@ theorem isSmoothSection_extSection [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifol
         E.g_mul i j i₀ x ⟨hx, h'.1⟩]
     · simp only [extSection]
       rw [ite_eq_right fun h ↦ h' h.2, ite_eq_right fun h ↦ h' h.2, mul_zero]
-
-variable [MeasurableSpace X] {V : Measure X}
-
-/-- The integral over the image of a ball in a chart of a good atlas. -/
-theorem setIntegral_image_symm [BorelSpace X] (𝒜 : GoodAtlas n X V) (j : Fin 𝒜.N) {a : Cn n}
-    {t : ℝ} (hat : ball a t ⊆ closedBall (𝒜.c j) (4 * 𝒜.ρ)) {g : X → ℝ} (hg : Continuous g) :
-    ∫ x in (𝒜.e j).symm '' ball a t, g x ∂V =
-      ∫ z in ball a t, 𝒜.w j z * g ((𝒜.e j).symm z) := by
-  set e := 𝒜.e j with he
-  have htar : ball a t ⊆ e.target := hat.trans (𝒜.closedBall_subset j)
-  set S := e.symm '' ball a t
-  have hSeq : S = e.source ∩ e ⁻¹' ball a t := e.symm_image_eq_source_inter_preimage htar
-  have hSo : IsOpen S := hSeq ▸ e.isOpen_inter_preimage isOpen_ball
-  have hSs : S ⊆ e.source := hSeq ▸ inter_subset_left
-  have heS : AEMeasurable e (V.restrict S) :=
-    (e.continuousOn.mono hSs).aemeasurable hSo.measurableSet
-  have hw : ContinuousOn (𝒜.w j) (ball a t) := (𝒜.contDiffOn_w j).continuousOn.mono htar
-  have hwm : AEMeasurable (fun z ↦ ENNReal.ofReal (𝒜.w j z)) (volume.restrict (ball a t)) :=
-    (hw.aemeasurable measurableSet_ball).ennreal_ofReal
-  have hmap : (V.restrict S).map e =
-      (volume.restrict (ball a t)).withDensity fun z ↦ ENNReal.ofReal (𝒜.w j z) := by
-    refine Measure.ext fun T hT ↦ ?_
-    have hmeas : MeasurableSet (e ⁻¹' T ∩ S) := by
-      have h1 : Measurable (e.source.domRestrict e) := e.continuousOn.domRestrict.measurable
-      have h2 := e.open_source.measurableSet.subtype_image (h1 hT)
-      have h3 : e ⁻¹' T ∩ S = (Subtype.val '' (e.source.domRestrict e ⁻¹' T)) ∩ S := by
-        ext x
-        simp only [mem_inter_iff, mem_preimage, mem_image, Subtype.exists, domRestrict_apply,
-          exists_and_right, exists_eq_right]
-        exact ⟨fun h ↦ ⟨⟨hSs h.2, h.1⟩, h.2⟩, fun h ↦ ⟨h.1.2, h.2⟩⟩
-      rw [h3]
-      exact h2.inter hSo.measurableSet
-    have himg : e '' (e ⁻¹' T ∩ S) = T ∩ ball a t := by
-      ext z
-      constructor
-      · rintro ⟨x, ⟨hxT, y, hy, rfl⟩, rfl⟩
-        refine ⟨hxT, ?_⟩
-        rwa [e.right_inv (htar hy)]
-      · rintro ⟨hzT, hz⟩
-        have h := e.right_inv (htar hz)
-        exact ⟨e.symm z, ⟨by rwa [mem_preimage, h], mem_image_of_mem _ hz⟩, h⟩
-    rw [Measure.map_apply_of_aemeasurable heS hT,
-      Measure.restrict_apply₀' hSo.measurableSet.nullMeasurableSet,
-      𝒜.volume_eq j _ (inter_subset_right.trans hSs) hmeas, ← he, himg, withDensity_apply _ hT,
-      Measure.restrict_restrict hT]
-  have hgc : ContinuousOn (fun z ↦ g (e.symm z)) (ball a t) :=
-    hg.comp_continuousOn (e.continuousOn_symm.mono htar)
-  have h1 : ∫ x in S, g x ∂V = ∫ x in S, g (e.symm (e x)) ∂V :=
-    setIntegral_congr_fun hSo.measurableSet fun x hx ↦ by
-      simp only [e.left_inv (hSs hx)]
-  have h2 : AEStronglyMeasurable (fun z ↦ g (e.symm z)) ((V.restrict S).map e) := by
-    rw [hmap]
-    exact (hgc.aestronglyMeasurable measurableSet_ball).mono_ac
-      (withDensity_absolutelyContinuous _ _)
-  rw [h1, ← integral_map heS h2, hmap,
-    integral_withDensity_eq_integral_toReal_smul₀ hwm
-      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
-  refine setIntegral_congr_fun measurableSet_ball fun z hz ↦ ?_
-  have hA : 0 < 𝒜.A := zero_lt_one.trans_le 𝒜.one_le_A
-  have hw0 : 0 ≤ 𝒜.w j z := (inv_nonneg.2 hA.le).trans (𝒜.w_mem j z (hat hz)).1
-  change (ENNReal.ofReal (𝒜.w j z)).toReal • g (e.symm z) = 𝒜.w j z * g (e.symm z)
-  rw [ENNReal.toReal_ofReal hw0, smul_eq_mul]
 
 end FM

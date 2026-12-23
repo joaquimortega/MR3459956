@@ -71,11 +71,13 @@ private def Good (σ : E × ℂ → ℂ) (δ : ℝ) (z : E) : Prop :=
   (∀ ζ ∈ closedBall (0 : ℂ) δ, AnalyticAt ℂ σ (z, ζ)) ∧ ∀ ζ ∈ sphere (0 : ℂ) δ, σ (z, ζ) ≠ 0
 
 omit [FiniteDimensional ℂ E] in
+/-- Every point of the closed polydisc of parameters satisfies the conditions `Good`. -/
 private theorem IsPolydisc.good (h : IsPolydisc σ R δ) {z : E} (hz : z ∈ closedBall (0 : E) R) :
     Good σ δ z :=
   ⟨h.hol z hz, h.ne_zero z hz⟩
 
 omit [FiniteDimensional ℂ E] in
+/-- The conditions `Good` hold in a neighbourhood of each point where they hold. -/
 private theorem eventually_good {z : E} (hz : Good σ δ z) : ∀ᶠ y in 𝓝 z, Good σ δ y := by
   have han : ∀ᶠ y in 𝓝 z, ∀ ζ ∈ closedBall (0 : ℂ) δ, AnalyticAt ℂ σ (y, ζ) :=
     (isCompact_closedBall (0 : ℂ) δ).eventually_forall_of_forall_eventually fun ζ hζ ↦
@@ -86,10 +88,13 @@ private theorem eventually_good {z : E} (hz : Good σ δ z) : ∀ᶠ y in 𝓝 z
   exact han.and hne
 
 omit [FiniteDimensional ℂ E] in
+/-- The slice `w ↦ σ (z, w)` is holomorphic near the closed disc. -/
 private theorem analyticOnNhd_slice {z : E} (hz : Good σ δ z) :
     AnalyticOnNhd ℂ (fun w ↦ σ (z, w)) (closedBall 0 δ) :=
   fun w hw ↦ (hz.1 w hw).curry_right
 
+/-- The elementary symmetric functions of the zeros of `σ (z, ·)` are analytic in `z`, by
+Newton's identities. -/
 private theorem analyticAt_esymm {z : E} (hz : Good σ δ z) (k : ℕ) :
     AnalyticAt ℂ (fun y ↦ (zeros σ δ y).esymm k) z := by
   induction k using Nat.strong_induction_on with
@@ -113,6 +118,7 @@ private theorem analyticAt_esymm {z : E} (hz : Good σ δ z) (k : ℕ) :
     exact (analyticAt_const.mul (ih a.1 (Finset.mem_filter.1 ha).2)).mul (hp a.2)
 
 omit [FiniteDimensional ℂ E] in
+/-- Near a point of the parameter ball the number of zeros of `σ (z, ·)` is the degree. -/
 private theorem eventually_card (h : IsPolydisc σ R δ) {z : E} (hz : z ∈ closedBall (0 : E) R) :
     ∀ᶠ y in 𝓝 z, (zeros σ δ y).card = degree σ δ := by
   obtain ⟨ε, hε, hsub⟩ := Metric.eventually_nhds_iff_ball.1 (eventually_good (h.good hz))
@@ -128,6 +134,8 @@ private theorem eventually_card (h : IsPolydisc σ R δ) {z : E} (hz : z ∈ clo
     (mem_ball_self hε)
 
 omit [NormedSpace ℂ E] [FiniteDimensional ℂ E] in
+/-- The expansion of the Weierstrass polynomial in powers of `w`, when its degree is the expected
+one. -/
 private theorem poly_eq_sum (z : E) (hz : (zeros σ δ z).card = degree σ δ) (w : ℂ) :
     poly σ δ z w = ∑ j ∈ Finset.range (degree σ δ + 1), coeff σ δ j z * w ^ j := by
   set p : Polynomial ℂ := ((zeros σ δ z).map fun a ↦ Polynomial.X - Polynomial.C a).prod with hp
@@ -143,10 +151,12 @@ private theorem poly_eq_sum (z : E) (hz : (zeros σ δ z).card = degree σ δ) (
     rw [hz]; exact Finset.mem_range_succ_iff.1 hj
   rw [hp, Multiset.prod_X_sub_C_coeff _ hj', hz, coeff]
 
+/-- The coefficients of the Weierstrass polynomial are analytic. -/
 private theorem analyticAt_coeff {z : E} (hz : Good σ δ z) (j : ℕ) :
     AnalyticAt ℂ (coeff σ δ j) z :=
   analyticAt_const.mul (analyticAt_esymm hz _)
 
+/-- The Weierstrass polynomial is analytic in both variables. -/
 private theorem analyticAt_poly (h : IsPolydisc σ R δ) {z : E} (hz : z ∈ closedBall (0 : E) R)
     (w : ℂ) : AnalyticAt ℂ (fun p : E × ℂ ↦ poly σ δ p.1 p.2) (z, w) := by
   have hsum : AnalyticAt ℂ (fun p : E × ℂ ↦
@@ -158,10 +168,12 @@ private theorem analyticAt_poly (h : IsPolydisc σ R δ) {z : E} (hz : z ∈ clo
   exact (poly_eq_sum p.1 hp p.2).symm
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] in
+/-- The zeros counted in `zeros σ δ z` lie in the open disc. -/
 private theorem norm_lt_of_mem_zeros {z : E} {a : ℂ} (ha : a ∈ zeros σ δ z) : ‖a‖ < δ := by
   simpa using AnalyticOnNhd.mem_of_mem_zeroMultiset ha
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] in
+/-- The Weierstrass polynomial does not vanish outside the open disc. -/
 private theorem poly_ne_zero (z : E) {ζ : ℂ} (hζ : δ ≤ ‖ζ‖) : poly σ δ z ζ ≠ 0 := by
   refine Multiset.prod_ne_zero fun h ↦ ?_
   obtain ⟨a, ha, h0⟩ := Multiset.mem_map.1 h
@@ -213,6 +225,7 @@ private theorem exists_factor (h : IsPolydisc σ R δ) {z : E} (hz : z ∈ close
 private def cauchyDiv (σ : E × ℂ → ℂ) (δ : ℝ) (s : E × ℂ → ℂ) (p : E × ℂ) : ℂ :=
   (2 * π * I)⁻¹ * ∮ ζ in C(0, δ), s (p.1, ζ) / poly σ δ p.1 ζ / (ζ - p.2)
 
+/-- The quotient given by the Cauchy integral is analytic in both variables. -/
 private theorem analyticAt_cauchyDiv (h : IsPolydisc σ R δ) {s : E × ℂ → ℂ} (hs : Hol R δ s)
     {p : E × ℂ} (hz : p.1 ∈ closedBall (0 : E) R) (hw : ‖p.2‖ < δ) :
     AnalyticAt ℂ (cauchyDiv σ δ s) p := by
@@ -236,10 +249,12 @@ private theorem analyticAt_cauchyDiv (h : IsPolydisc σ R δ) {s : E × ℂ → 
   exact (h1.fun_div h2 (poly_ne_zero (σ := σ) p.1 hζ'.ge)).fun_div h3 h4
 
 omit [FiniteDimensional ℂ E] in
+/-- The slice of a holomorphic function is continuous on the closed disc. -/
 private theorem continuousOn_slice {s : E × ℂ → ℂ} (hs : Hol R δ s) {z : E}
     (hz : z ∈ closedBall (0 : E) R) : ContinuousOn (fun ζ ↦ s (z, ζ)) (closedBall 0 δ) :=
   fun ζ hζ ↦ ((hs z hz ζ hζ).curry_right).continuousAt.continuousWithinAt
 
+/-- The integrand of the coefficients of the remainder is continuous on the circle. -/
 private theorem continuousOn_integrand (h : IsPolydisc σ R δ) {s : E × ℂ → ℂ} (hs : Hol R δ s)
     {z : E} (hz : z ∈ closedBall (0 : E) R) (n : ℕ) :
     ContinuousOn (fun ζ ↦ s (z, ζ) * ζ ^ n / poly σ δ z ζ) (sphere 0 δ) := by
@@ -298,6 +313,7 @@ theorem remCoeff_smul (c : ℂ) (s : E × ℂ → ℂ) (i : ℕ) (z : E) :
   rw [this]
   ring
 
+/-- The Cauchy integral formula on the disc of radius `δ`. -/
 private theorem cauchy {f : ℂ → ℂ} {w : ℂ} (hw : ‖w‖ < δ)
     (hf : ∀ ζ ∈ closedBall (0 : ℂ) δ, DifferentiableAt ℂ f ζ) :
     (2 * π * I)⁻¹ * ∮ ζ in C(0, δ), f ζ / (ζ - w) = f w := by

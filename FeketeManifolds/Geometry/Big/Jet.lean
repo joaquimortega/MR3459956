@@ -29,6 +29,7 @@ variable {m : ℕ}
 def polySpace (m T : ℕ) : Submodule ℂ ((Fin m → ℂ) → ℂ) :=
   Submodule.span ℂ (range fun β : Fin m → Fin T ↦ fun v ↦ ∏ k, v k ^ (β k : ℕ))
 
+/-- The space `polySpace m T` is finite-dimensional. -/
 instance (m T : ℕ) : FiniteDimensional ℂ (polySpace m T) :=
   FiniteDimensional.span_of_finite ℂ (finite_range _)
 
@@ -92,6 +93,8 @@ theorem jet_congr (T : ℕ) {a b : (Fin m → ℂ) → ℂ} (h : a =ᶠ[𝓝 0] 
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [(h.iteratedFDeriv ℂ j).self_of_nhds]
 
+/-- The derivatives at `0` of `t ↦ a (t z)` are the values of the iterated derivatives of `a`
+on `z`. -/
 private theorem iteratedDeriv_line {a : (Fin m → ℂ) → ℂ} (ha : AnalyticAt ℂ a 0) (z : Fin m → ℂ)
     (j : ℕ) :
     iteratedDeriv j (fun t : ℂ ↦ a (t • z)) 0 = iteratedFDeriv ℂ j a 0 fun _ ↦ z := by

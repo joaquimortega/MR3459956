@@ -8,7 +8,6 @@ module
 public import FeketeManifolds.Geometry.Big.Lower
 public import FeketeManifolds.Geometry.Gluing
 public import FeketeManifolds.Geometry.Curvature
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # Existence of the data of the two-step correction
@@ -71,7 +70,7 @@ theorem exists_le_levi_of_isPositiveAt {L : HermitianLineBundle n X} {x : X}
   set u := L.φ i ∘ e.symm
   set O := e.target ∩ e.symm ⁻¹' L.U i
   have hOo : IsOpen O := e.isOpen_inter_preimage_symm (L.isOpen_U i)
-  have huO : ContDiffOn ℝ ∞ u O := contDiffOn_weight L i he
+  have huO : ContDiffOn ℝ ∞ u O := L.contDiffOn_weight i he
   have hxO : e x ∈ O := ⟨e.map_source hxe, by rwa [mem_preimage, e.left_inv hxe]⟩
   have h2 : ContDiffOn ℝ 2 u O := huO.of_le (by exact WithTop.coe_le_coe.2 le_top)
   have h3 : ContinuousOn (fderiv ℝ (fderiv ℝ u)) O :=
@@ -127,7 +126,7 @@ theorem exists_spot_at {A L : HermitianLineBundle n X} (hA : A.IsPositive)
         (𝒜.e j).target ∩ (𝒜.e j).symm ⁻¹' A.U (i j).2 := fun z hz ↦
       ⟨h34 j hz, (hi j ⟨z, hz, rfl⟩).2⟩
     refine exists_le_levi ((𝒜.e j).isOpen_inter_preimage_symm (A.isOpen_U _))
-      (contDiffOn_weight A _ (𝒜.mem_atlas j)) (isCompact_closedBall _ _) hsubO fun z hz v hv ↦ ?_
+      (A.contDiffOn_weight _ (𝒜.mem_atlas j)) (isCompact_closedBall _ _) hsubO fun z hz v hv ↦ ?_
     have h := (hA ((𝒜.e j).symm z)).levi_pos (𝒜.mem_atlas j)
       ((𝒜.e j).map_target (h34 j hz)) (hsubO hz).2 hv
     rwa [(𝒜.e j).right_inv (h34 j hz)] at h

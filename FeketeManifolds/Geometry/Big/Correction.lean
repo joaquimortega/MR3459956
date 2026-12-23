@@ -7,8 +7,8 @@ module
 
 public import FeketeManifolds.Geometry.Curvature
 public import FeketeManifolds.Geometry.Big.Extend
+public import FeketeManifolds.Geometry.Positive.Energy
 public import FeketeManifolds.Dbar.Local
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # The two-step correction
@@ -26,27 +26,6 @@ open scoped ContDiff ENNReal Topology Manifold ComplexConjugate
 namespace FM
 
 variable {n : ℕ}
-
-/-- The Levi form is linear in the function. -/
-theorem levi_add_mul {u v : Cn n → ℝ} {z : Cn n} (hu : ContDiffAt ℝ 2 u z)
-    (hv : ContDiffAt ℝ 2 v z) (a b : ℝ) (w : Cn n) :
-    levi (fun y ↦ a * u y + b * v y) z w = a * levi u z w + b * levi v z w := by
-  have h1 : fderiv ℝ (fun y ↦ a * u y + b * v y) =ᶠ[𝓝 z]
-      fun y ↦ a • fderiv ℝ u y + b • fderiv ℝ v y := by
-    filter_upwards [hu.eventually (by simp), hv.eventually (by simp)] with y hy hy'
-    have h1 := hy.differentiableAt two_ne_zero
-    have h2 := hy'.differentiableAt two_ne_zero
-    exact ((h1.hasFDerivAt.const_mul a).add (h2.hasFDerivAt.const_mul b)).fderiv
-  have h2 : ∀ {f : Cn n → ℝ}, ContDiffAt ℝ 2 f z → DifferentiableAt ℝ (fderiv ℝ f) z :=
-    fun hf ↦ (hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
-  have h3 : ∀ x y, hess (fun y ↦ a * u y + b * v y) z x y =
-      a * hess u z x y + b * hess v z x y := by
-    intro x y
-    have h4 := ((h2 hu).hasFDerivAt.const_smul a).add ((h2 hv).hasFDerivAt.const_smul b)
-    rw [hess, h1.fderiv_eq]
-    exact congrArg (fun T : Cn n →L[ℝ] Cn n →L[ℝ] ℝ ↦ T x y) h4.fderiv
-  simp only [levi, h3]
-  ring
 
 /-- A positive Levi form is bounded below on compact sets. -/
 theorem exists_le_levi {u : Cn n → ℝ} {O K : Set (Cn n)} (hO : IsOpen O) (hu : ContDiffOn ℝ ∞ u O)
@@ -89,14 +68,6 @@ theorem exists_le_levi {u : Cn n → ℝ} {O K : Set (Cn n)} (hO : IsOpen O) (hu
 
 variable {X : Type*} [MetricSpace X] [ChartedSpace (Cn n) X]
 
-/-- The weight of a bundle is smooth in the charts. -/
-theorem contDiffOn_weight [IsManifold 𝓘(ℝ, Cn n) ∞ X] (E : HermitianLineBundle n X) (i : E.ι)
-    {e : OpenPartialHomeomorph X (Cn n)} (he : e ∈ atlas (Cn n) X) :
-    ContDiffOn ℝ ∞ (E.φ i ∘ e.symm) (e.target ∩ e.symm ⁻¹' E.U i) := by
-  have h : ContMDiffOn 𝓘(ℝ, Cn n) 𝓘(ℝ, Cn n) ∞ e.symm e.target :=
-    contMDiffOn_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas he)
-  exact ((E.contMDiffOn_φ i).comp (h.mono inter_subset_left) inter_subset_right).contDiffOn
-
 /-- The weight of `Lᵏ ⊗ Aᵐ` in the charts, and its Levi form. -/
 theorem levi_weight [IsManifold 𝓘(ℝ, Cn n) ∞ X] (L A : HermitianLineBundle n X) (k m₀ : ℕ)
     (i : L.ι × A.ι) {e : OpenPartialHomeomorph X (Cn n)} (he : e ∈ atlas (Cn n) X) {z : Cn n}
@@ -105,9 +76,12 @@ theorem levi_weight [IsManifold 𝓘(ℝ, Cn n) ∞ X] (L A : HermitianLineBundl
       k * levi (L.φ i.1 ∘ e.symm) z v + m₀ * levi (A.φ i.2 ∘ e.symm) z v := by
   have h : ∀ (E : HermitianLineBundle n X) (j : E.ι), e.symm z ∈ E.U j →
       ContDiffAt ℝ 2 (E.φ j ∘ e.symm) z := fun E j hj ↦
-    ((contDiffOn_weight E j he).contDiffAt ((e.isOpen_inter_preimage_symm
+    ((E.contDiffOn_weight j he).contDiffAt ((e.isOpen_inter_preimage_symm
       (E.isOpen_U j)).mem_nhds ⟨hz, hj⟩)).of_le (by exact WithTop.coe_le_coe.2 le_top)
-  exact levi_add_mul (h L i.1 hL) (h A i.2 hA) k m₀ v
+  have hu := h L i.1 hL
+  have hw := h A i.2 hA
+  rw [← levi_const_mul hu, ← levi_const_mul hw]
+  exact levi_add (contDiffAt_const.mul hu) (contDiffAt_const.mul hw) v
 
 variable [MeasurableSpace X] {V : Measure X}
 
@@ -237,35 +211,9 @@ private theorem norm_sq_dbar_extSection_le [IsManifold 𝓘(ℂ, Cn n) ∞ X]
   simp only [Function.comp_apply]
   ring
 
-/-- In a chart of a good atlas, a Euclidean integral is controlled by the integral on `X`. -/
-theorem setIntegral_comp_chart_le [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V]
-    (𝒜 : GoodAtlas n X V) (j : Fin 𝒜.N) {a : Cn n} {t : ℝ}
-    (hat : ball a t ⊆ closedBall (𝒜.c j) (4 * 𝒜.ρ)) {H : X → ℝ} (hH : Continuous H)
-    (hH0 : ∀ x, 0 ≤ H x) :
-    ∫ z in ball a t, H ((𝒜.e j).symm z) ≤ 𝒜.A * ∫ x, H x ∂V := by
-  have hA : 0 < 𝒜.A := zero_lt_one.trans_le 𝒜.one_le_A
-  have hHf : ContinuousOn (fun z ↦ H ((𝒜.e j).symm z)) (closedBall (𝒜.c j) (4 * 𝒜.ρ)) :=
-    hH.comp_continuousOn ((𝒜.e j).continuousOn_symm.mono (𝒜.closedBall_subset j))
-  have hHfi : IntegrableOn (fun z ↦ H ((𝒜.e j).symm z)) (ball a t) :=
-    (hHf.integrableOn_compact (isCompact_closedBall _ _)).mono_set hat
-  have h2 : ∫ z in ball a t, H ((𝒜.e j).symm z) ≤
-      𝒜.A * ∫ x in (𝒜.e j).symm '' ball a t, H x ∂V := by
-    rw [setIntegral_image_symm 𝒜 j hat hH, ← integral_const_mul]
-    have hw : IntegrableOn (fun z ↦ 𝒜.w j z * H ((𝒜.e j).symm z)) (ball a t) :=
-      ((((𝒜.contDiffOn_w j).continuousOn.mono (𝒜.closedBall_subset j)).mul
-        hHf).integrableOn_compact (isCompact_closedBall _ _)).mono_set hat
-    refine setIntegral_mono_on hHfi (hw.const_mul _) measurableSet_ball fun z hz ↦ ?_
-    rw [← mul_assoc]
-    refine le_mul_of_one_le_left (hH0 _) ?_
-    have := mul_le_mul_of_nonneg_left (𝒜.w_mem j z (hat hz)).1 hA.le
-    rwa [mul_inv_cancel₀ hA.ne'] at this
-  refine h2.trans (mul_le_mul_of_nonneg_left ?_ hA.le)
-  exact setIntegral_le_integral (hH.integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace H)) (Eventually.of_forall hH0)
-
 /-- A function on `X` supported in a chart ball has its integral controlled by the Euclidean
 integral in the chart. -/
-theorem integral_le_of_chart [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V]
+theorem integral_le_of_chart [BorelSpace X]
     (𝒜 : GoodAtlas n X V) (j : Fin 𝒜.N) {a : Cn n} {t : ℝ}
     (hat : ball a t ⊆ closedBall (𝒜.c j) (4 * 𝒜.ρ)) {H : X → ℝ} (hH : Continuous H)
     (hH0 : ∀ x, 0 ≤ H x) (hsupp : ∀ x ∉ (𝒜.e j).symm '' ball a t, H x = 0) {F : Cn n → ℝ}
@@ -273,7 +221,8 @@ theorem integral_le_of_chart [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V]
     ∫ x, H x ∂V ≤ 𝒜.A * ∫ z in ball a t, F z := by
   have hA : 0 < 𝒜.A := zero_lt_one.trans_le 𝒜.one_le_A
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hsupp,
-    setIntegral_image_symm 𝒜 j hat hH, ← integral_const_mul]
+    𝒜.setIntegral_image_symm j isOpen_ball hat hH, ← integral_const_mul]
+  simp only [smul_eq_mul]
   have hint : IntegrableOn (fun z ↦ H ((𝒜.e j).symm z)) (ball a t) :=
     ((hH.comp_continuousOn ((𝒜.e j).continuousOn_symm.mono (𝒜.closedBall_subset j))
       ).integrableOn_compact (isCompact_closedBall _ _)).mono_set hat
@@ -290,7 +239,7 @@ theorem integral_le_of_chart [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V]
 
 /-- The `∂̄`-energy of a section supported in a chart. -/
 theorem exists_energy_le [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X]
-    [IsManifold 𝓘(ℝ, Cn n) ∞ X] [BorelSpace X] [IsFiniteMeasure V] (𝒜 : GoodAtlas n X V)
+    [BorelSpace X] [IsFiniteMeasure V] (𝒜 : GoodAtlas n X V)
     (j₀ : Fin 𝒜.N) {c₁ : Cn n} {t : ℝ} (hat : ball c₁ t ⊆ closedBall (𝒜.c j₀) (4 * 𝒜.ρ))
     {K : Set (Cn n)} (hK : IsCompact K) (hKt : K ⊆ ball c₁ t) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (E : HermitianLineBundle n X) (i : Fin 𝒜.N → E.ι) (i₀ : E.ι),
@@ -361,7 +310,7 @@ theorem exists_energy_le [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X]
   have hHfi : IntegrableOn (fun z ↦ H (f.symm z)) (ball (𝒜.c j) (3 * 𝒜.ρ)) :=
     (hHf.integrableOn_compact (isCompact_closedBall _ _)).mono_set hsub3
   have h1 : ∫ z in ball (𝒜.c j) (3 * 𝒜.ρ), H (f.symm z) ≤ 𝒜.A * ∫ x, H x ∂V :=
-    setIntegral_comp_chart_le 𝒜 j hsub3 hHc hH0
+    𝒜.setIntegral_comp_symm_le_integral j isOpen_ball hsub3 hHc hH0
   refine (integral_mono_of_nonneg (Eventually.of_forall fun z ↦ by positivity)
     (hHfi.const_mul (T j ^ 2)) (ae_restrict_of_forall_mem measurableSet_ball hpt)).trans ?_
   rw [integral_const_mul, mul_assoc]

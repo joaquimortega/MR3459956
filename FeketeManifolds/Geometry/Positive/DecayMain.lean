@@ -67,7 +67,6 @@ theorem τ_le {ε : ℝ} (hε : 0 ≤ ε) {k : ℕ} (hk : 0 < k) (j : Fin D.𝒜
     (ha : a ∈ ball (D.𝒜.c j) D.𝒜.ρ) (hu : u ∈ ball (0 : Cn n) D.𝒜.ρ) (huk : ‖u‖ ≤ (√k)⁻¹) :
     D.τ ε k ((D.𝒜.e j).symm a) ((D.𝒜.e j).symm (a + u)) ≤ ε * √(1 + D.M ^ 2) := by
   have hρ := D.𝒜.ρ_pos
-  have : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have h1 : a + u ∈ closedBall (D.𝒜.c j) (4 * D.𝒜.ρ) := D.add_mem_closedBall ha hu
   have h2 : a ∈ closedBall (D.𝒜.c j) (4 * D.𝒜.ρ) :=
     closedBall_subset_closedBall (by linarith) (ball_subset_closedBall ha)
@@ -104,7 +103,6 @@ private theorem integral_val_mul_conj_peak (j : Fin D.𝒜.N) {a : Cn n}
     ∫ x, (L.pow k).val s x * conj ((L.pow k).val G x) ∂V =
       s (D.i j) ((D.𝒜.e j).symm a) *
         Real.exp (-(k * L.φ (D.i j) ((D.𝒜.e j).symm a)) / 2) := by
-  have := D.𝒜.ρ_pos
   set P := D.peakData j hyb
   set h := P.peak k (radialInt n / (k : ℝ) ^ n)
   have hh0 : ∀ z, (√k)⁻¹ ≤ ‖z‖ → h z = 0 := fun z hz ↦ P.peak_eq_zero hk0 _ hz
@@ -173,7 +171,6 @@ private theorem exists_integral_dbar_peak_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ k : 
   set Cd := (Cr * B + B ^ 2 + B ^ 3) ^ 2 * Real.exp B
   set Z₁ := radialInt n
   have hZ₁0 : 0 < Z₁ := radialInt_pos
-  have : 0 ≤ V₁ := measureReal_nonneg
   refine ⟨Cd * Real.exp (√(1 + D.M ^ 2)) * (Z₁⁻¹) ^ 2 * V₁, by positivity,
     fun k hk0 hkρ ε hε hε1 j a hyb ↦ ?_⟩
   set y := (D.𝒜.e j).symm a
@@ -220,7 +217,6 @@ private theorem exists_integral_dbar_peak_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ k : 
     exact mul_le_mul h4 (Real.exp_le_exp.2 h6) (Real.exp_nonneg _) (by positivity)
   refine h2.trans_eq ?_
   rw [volume_real_closedBall_sqrt hk0]
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk0) n
   rw [hc₀]
   field_simp
   ring
@@ -255,7 +251,6 @@ theorem exists_peakSection [IsFiniteMeasure V] : ∃ C : ℝ, 0 < C ∧ ∃ k₁
   obtain ⟨j, hyj, hyb⟩ := D.𝒜.cover y
   set a := D.𝒜.e j y
   have hay : (D.𝒜.e j).symm a = y := (D.𝒜.e j).left_inv hyj
-  have : a ∈ (D.𝒜.e j).target := (D.𝒜.e j).map_source hyj
   have hyU : y ∈ L.U (D.i j) := by
     refine D.image_subset j ⟨a, ?_, hay⟩
     exact closedBall_subset_closedBall (by linarith) (ball_subset_closedBall hyb)
@@ -274,7 +269,6 @@ theorem exists_peakSection [IsFiniteMeasure V] : ∃ C : ℝ, 0 < C ∧ ∃ k₁
       norm_A_le := ContinuousLinearMap.norm_id_le
       norm_A_symm_le := ContinuousLinearMap.norm_id_le
       norm_A_apply := fun z hz ↦ (mem_ball_zero_iff.1 hz).le }
-  have : ∀ z, p.map z = (D.𝒜.e j).symm (a + z) := fun z ↦ rfl
   set f := p.fn h
   set G := (L.pow k).extendFrame (D.i j) f with hG
   have hfs : ContMDiff 𝓘(ℝ, Cn n) 𝓘(ℝ, ℂ) ∞ f := p.contMDiff_fn hhs hkρ hh0'
@@ -429,7 +423,7 @@ theorem energy_twist_le [IsFiniteMeasure V] {ε : ℝ} (hε : 0 ≤ ε) {k : ℕ
         (D.𝒜.e j).symm) S :=
       (Complex.ofRealCLM.contDiff.comp_contDiffOn htS.exp).mul (hGS.sub hpR)
     have hφ : ContinuousOn (fun z ↦ (k : ℝ) * L.φ (D.i j) ((D.𝒜.e j).symm z)) S :=
-      continuousOn_const.mul ((L.contDiffOn_weight D.𝒜 (D.i j) j).continuousOn.mono
+      continuousOn_const.mul ((L.contDiffOn_weight (D.i j) (D.𝒜.mem_atlas j)).continuousOn.mono
         fun z hz ↦ ⟨hSt hz, hSU hz⟩)
     have hint : ∀ {f : Cn n → ℝ}, ContinuousOn f S →
         IntegrableOn f (ball (D.𝒜.c j) (3 * D.𝒜.ρ)) := fun hf ↦
@@ -663,7 +657,7 @@ theorem exists_twisted [IsFiniteMeasure V] [V.IsOpenPosMeasure] :
         (∀ x, ‖(L.pow k).val p x‖ = ‖kernel V (L.system.H k) x y‖) ∧
         ∫ x, ‖(L.pow k).val (G - p) x‖ ^ 2 * Real.exp (D.τ ε k y x) ∂V ≤ C * (k : ℝ) ^ n := by
   obtain ⟨Ce, hCe, k₁, hk₁, hpeak⟩ := D.exists_peakSection
-  obtain ⟨Cg, K₀, hCg, hK₀, hglue⟩ := GoodAtlas.exists_section_near D.𝒜
+  obtain ⟨Cg, K₀, hCg, -, hglue⟩ := GoodAtlas.exists_section_near D.𝒜
   have ha₀ := D.a₀_pos
   have hA : 0 < D.𝒜.A := zero_lt_one.trans_le D.𝒜.one_le_A
   have hM : 0 < D.M := zero_lt_one.trans_le D.one_le_M
@@ -697,10 +691,8 @@ theorem exists_twisted [IsFiniteMeasure V] [V.IsOpenPosMeasure] :
     rw [div_le_iff₀ ha₀] at h1
     rw [hK]
     linarith
-  have : 0 < K := hK₀.trans_le hKK
   obtain ⟨i₀, hyU, G, hGs, hGsupp, hpair, henergy⟩ := hpeak k ((le_max_left _ _).trans hk) y
   obtain ⟨μ, hμ, hval⟩ := (L.pow k).exists_val_eq_unit_mul (i := i₀) hyU
-  have := L.system.isSectionSpace k
   have hker : (fun x ↦ kernel V (L.system.H k) x y) ∈ L.system.H k := kernel_mem y
   obtain ⟨q, hq, hqk⟩ := Submodule.mem_map.1 hker
   set p := μ • q

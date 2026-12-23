@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Geometry.Big.Correction
 public import FeketeManifolds.Geometry.Sections
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # The two-step correction
@@ -24,35 +23,6 @@ open scoped ContDiff ENNReal Topology Manifold ComplexConjugate
 namespace FM
 
 variable {n : ℕ} {X : Type*} [MetricSpace X] [ChartedSpace (Cn n) X]
-
-/-- The pointwise norm of a compatible family in any frame. -/
-theorem norm_sq_val_eq (E : HermitianLineBundle n X) {f : E.ι → X → ℂ}
-    (hf : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, f i x = E.g i j x * f j x) {i : E.ι} {x : X}
-    (hx : x ∈ E.U i) : ‖E.val f x‖ ^ 2 = ‖f i x‖ ^ 2 * Real.exp (-E.φ i x) := by
-  rw [E.norm_val_of_trans hf hx, mul_pow, ← Real.exp_natCast_mul]
-  congr 2
-  push_cast
-  ring
-
-/-- The pointwise norm of a compatible continuous family is continuous. -/
-theorem continuous_norm_sq_val (E : HermitianLineBundle n X) {f : E.ι → X → ℂ}
-    (hc : ∀ i, ContinuousOn (f i) (E.U i))
-    (hf : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, f i x = E.g i j x * f j x) :
-    Continuous fun x ↦ ‖E.val f x‖ ^ 2 := by
-  refine continuous_iff_continuousAt.2 fun x ↦ ?_
-  obtain ⟨i, hi⟩ := E.exists_mem_U x
-  have hn := (E.isOpen_U i).mem_nhds hi
-  have h : ContinuousAt (fun y ↦ ‖f i y‖ ^ 2 * Real.exp (-E.φ i y)) x :=
-    (((hc i).continuousAt hn).norm.pow 2).mul
-      (((E.contMDiffOn_φ i).continuousOn.continuousAt hn).neg.rexp)
-  refine h.congr ?_
-  filter_upwards [hn] with y hy
-  exact (norm_sq_val_eq E hf hy).symm
-
-/-- The values of a difference of families. -/
-theorem val_sub (E : HermitianLineBundle n X) (f g : E.ι → X → ℂ) (x : X) :
-    E.val (f - g) x = E.val f x - E.val g x := by
-  simp only [HermitianLineBundle.val, Pi.sub_apply, sub_mul]
 
 variable [MeasurableSpace X] {V : Measure X}
 
@@ -72,7 +42,7 @@ theorem integral_norm_sq_val_sub_le [CompactSpace X] [BorelSpace X] [IsFiniteMea
     fun x ↦ ?_
   change _ ≤ 2 * _ + 2 * _
   have h : E.val (a - c) x = E.val (a - b) x + E.val (b - c) x := by
-    simp only [val_sub]
+    simp only [HermitianLineBundle.val_sub]
     ring
   rw [h]
   have h1 := norm_add_le (E.val (a - b) x) (E.val (b - c) x)
@@ -80,7 +50,7 @@ theorem integral_norm_sq_val_sub_le [CompactSpace X] [BorelSpace X] [IsFiniteMea
     sq_nonneg (‖E.val (a - b) x‖ - ‖E.val (b - c) x‖)]
 
 /-- A cutoff function on a ball: its `∂̄` is bounded and vanishes where it equals `1`. -/
-theorem exists_cutoff (c : Cn n) {ρ : ℝ} (hρ : 0 < ρ) :
+theorem exists_cutoff_closedBall (c : Cn n) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ θ : Cn n → ℝ, ContDiff ℝ ∞ θ ∧ (∀ z, 0 ≤ θ z ∧ θ z ≤ 1) ∧
       (∀ z ∈ closedBall c ρ, θ z = 1) ∧ tsupport θ ⊆ closedBall c (3 / 2 * ρ) ∧
       ∃ M : ℝ, 0 ≤ M ∧ (∀ z, ‖conjWirtingerDeriv (fun w ↦ (θ w : ℂ)) z‖ ≤ M) ∧
@@ -177,7 +147,7 @@ theorem ball_sub_W : closedBall S.c (4 * S.r) ⊆ S.W := fun _ hz ↦
 
 /-- The weight of the spot is smooth. -/
 theorem contDiffOn_Ψ [IsManifold 𝓘(ℝ, Cn n) ∞ X] (k : ℕ) : ContDiffOn ℝ ∞ (S.Ψ k) S.W :=
-  contDiffOn_weight (S.E k) S.i₀ (S.𝒜.mem_atlas S.j)
+  (S.E k).contDiffOn_weight S.i₀ (S.𝒜.mem_atlas S.j)
 
 /-- The Levi form of the weight of `Lᵏ ⊗ Aᵐ⁰`. -/
 theorem levi_E [IsManifold 𝓘(ℝ, Cn n) ∞ X] (k : ℕ) (j : Fin S.𝒜.N) {z : Cn n}
@@ -214,8 +184,8 @@ theorem fitting (k : ℕ) {t : ℝ} (ht : t ≤ 4 * S.r) :
   mem_U _ hz := (S.ball_sub_W (closedBall_subset_closedBall ht hz)).2
 
 /-- The `L²` distance of the extension of `G` to the extension of `θ h`. -/
-private theorem integral_cut_le [CompactSpace X] [IsManifold 𝓘(ℝ, Cn n) ∞ X] [BorelSpace X]
-    [IsFiniteMeasure V] (k : ℕ) {G h : Cn n → ℂ} {θ : Cn n → ℝ} (hθ : ContDiff ℝ ∞ θ)
+private theorem integral_cut_le [IsManifold 𝓘(ℝ, Cn n) ∞ X] [BorelSpace X]
+    (k : ℕ) {G h : Cn n → ℂ} {θ : Cn n → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθ01 : ∀ z, 0 ≤ θ z ∧ θ z ≤ 1) (hθs : tsupport θ ⊆ closedBall S.c (3 / 2 * S.r))
     (hθ1 : ∀ z ∈ closedBall S.c S.r, θ z = 1) (hG : ContDiff ℝ ∞ G)
     (hGs : tsupport G ⊆ closedBall S.c S.r) (hh : ContDiff ℝ ∞ h) :
@@ -291,7 +261,7 @@ private theorem integral_cut_le [CompactSpace X] [IsManifold 𝓘(ℝ, Cn n) ∞
   exact mul_le_of_le_one_left (norm_nonneg _) (hθ01 z).2
 
 /-- The energy of the extension of the cut-off of a holomorphic function `h`. -/
-private theorem energy_cut_le [CompactSpace X] [IsManifold 𝓘(ℝ, Cn n) ∞ X] (k : ℕ) {Ce M : ℝ}
+private theorem energy_cut_le [IsManifold 𝓘(ℝ, Cn n) ∞ X] (k : ℕ) {Ce M : ℝ}
     (hCe0 : 0 ≤ Ce)
     (hCe : ∀ (E : HermitianLineBundle n X) (i : Fin S.𝒜.N → E.ι) (i₀ : E.ι),
       (∀ j, (S.𝒜.e j).symm '' closedBall (S.𝒜.c j) (4 * S.𝒜.ρ) ⊆ E.U (i j)) →
@@ -359,7 +329,7 @@ theorem exists_two_step [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X]
   classical
   have hr := S.r_pos
   have hA : 0 < S.𝒜.A := zero_lt_one.trans_le S.𝒜.one_le_A
-  obtain ⟨θ, hθ, hθ01, hθ1, hθs, M, -, hM, hMz⟩ := exists_cutoff S.c hr
+  obtain ⟨θ, hθ, hθ01, hθ1, hθs, M, -, hM, hMz⟩ := exists_cutoff_closedBall S.c hr
   have h2 : ball S.c (2 * S.r) ⊆ closedBall (S.𝒜.c S.j) (4 * S.𝒜.ρ) :=
     ((ball_subset_ball (by linarith)).trans ball_subset_closedBall).trans S.ball_sub
   have h32 : closedBall S.c (3 / 2 * S.r) ⊆ ball S.c (2 * S.r) :=
@@ -422,10 +392,9 @@ theorem exists_two_step [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X]
   have hc : ∀ f : (S.E k).ι → X → ℂ, (S.E k).IsSmoothSection f →
       Continuous fun x ↦ ‖(S.E k).val (f - s) x‖ ^ 2 := by
     intro f hf
-    refine continuous_norm_sq_val _ (fun i ↦ (hf.1 i).continuousOn.sub (hsc i))
-      fun i j x hx ↦ ?_
-    rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, hf.2 i j x hx,
-      hs.2.1 i j x hx, mul_sub]
+    refine ((S.E k).continuous_norm_val
+      ⟨fun i ↦ (hf.1 i).continuousOn.sub (hsc i), fun i j x hx ↦ ?_⟩).pow 2
+    rw [Pi.sub_apply, Pi.sub_apply, hf.2 i j x hx, hs.2.1 i j x hx, mul_sub]
   have htri := integral_norm_sq_val_sub_le (V := V) (S.E k) hc1 (hc _ hsm) (hc _ hsmG)
   have hglue : ∫ x, ‖(S.E k).val (extSection (S.E k) S.i₀ S.e u - s) x‖ ^ 2 ∂V ≤
       S.Cg * (Ce * (M ^ 2 * I)) :=

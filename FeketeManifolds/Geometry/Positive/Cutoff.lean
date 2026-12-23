@@ -7,7 +7,7 @@ module
 
 public import FeketeManifolds.Geometry.Positive.Basic
 public import FeketeManifolds.Model.Defs
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import FeketeManifolds.Fock.Basic
 
 /-!
 # Cut-off functions, Gaussian integrals and the integral formula of a local model
@@ -201,26 +201,10 @@ theorem setIntegral_ball_comp_sqrt {k : ℕ} (hk : 0 < √(k : ℝ)) (r : ℝ) (
     _root_.smul_ball hk.ne', smul_zero, Real.norm_of_nonneg hk.le]
 
 variable (n) in
-/-- `∫ e^{-|w|²} = πⁿ`. -/
-theorem integral_exp_neg_norm_sq : ∫ w : Cn n, Real.exp (-‖w‖ ^ 2) = Real.pi ^ n := by
-  have h := GaussianFourier.integral_rexp_neg_mul_sq_norm (V := Cn n) one_pos
-  rw [finrank_real_of_complex, finrank_euclideanSpace_fin, Nat.cast_mul] at h
-  rw [show ((2 : ℕ) : ℝ) * (n : ℝ) / 2 = n by push_cast; ring, Real.rpow_natCast, div_one] at h
-  simpa using h
-
-variable (n) in
-/-- The Gaussian is integrable. -/
-theorem integrable_exp_neg_norm_sq {b : ℝ} (hb : 0 < b) :
-    Integrable fun w : Cn n ↦ Real.exp (-b * ‖w‖ ^ 2) := by
-  refine Integrable.of_integral_ne_zero ?_
-  rw [GaussianFourier.integral_rexp_neg_mul_sq_norm (V := Cn n) hb]
-  positivity
-
-variable (n) in
 /-- The moments of the Gaussian are finite. -/
 theorem integrable_pow_norm_mul_exp (m : ℕ) :
     Integrable fun w : Cn n ↦ ‖w‖ ^ m * Real.exp (-‖w‖ ^ 2) := by
-  refine Integrable.mono' ((integrable_exp_neg_norm_sq n one_half_pos).const_mul
+  refine Integrable.mono' ((integrable_exp_neg_mul_sq_norm (n := n) one_half_pos).const_mul
     ((m.factorial : ℝ) * 2 ^ m * Real.exp (1 / 2))) (by fun_prop) (Eventually.of_forall fun w ↦ ?_)
   rw [Real.norm_of_nonneg (by positivity)]
   have h1 : ‖w‖ ≤ 1 + ‖w‖ ^ 2 := by nlinarith [sq_nonneg (‖w‖ - 1), norm_nonneg w]

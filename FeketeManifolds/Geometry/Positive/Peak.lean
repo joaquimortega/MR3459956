@@ -247,7 +247,6 @@ theorem hasApprox [IsFiniteMeasure V] (hL : L.IsPositive) : P.𝓜.HasApprox := 
   have haI : annulusInt M f ≤ I :=
     annulusInt_le hM0 (hf.continuousOn.mono (closedBall_subset_ball (by linarith)))
   have hkn : (0 : ℝ) < (k : ℝ) ^ n := by positivity
-  have : 0 ≤ ∫ y, F y ∂V := integral_nonneg fun _ ↦ sq_nonneg _
   have hFI : (k : ℝ) ^ n * ∫ y, F y ∂V ≤ Ca / M ^ 2 * I := by
     refine (mul_le_mul_of_nonneg_left (hle.trans (mul_le_mul_of_nonneg_left haI
       (by positivity))) hkn.le).trans_eq ?_
@@ -300,9 +299,7 @@ omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [IsManifold 𝓘(ℂ, C
 private theorem annulusInt_one_le {M : ℝ} (hM : 0 ≤ M) :
     annulusInt M (fun _ : Cn n ↦ 1) ≤
       Real.exp (-M ^ 2 / 8) * ∫ w : Cn n, Real.exp (-(1 / 2) * ‖w‖ ^ 2) := by
-  have hi := integrable_exp_neg_norm_sq n (one_half_pos (α := ℝ))
-  have h1 := integrable_exp_neg_norm_sq n (one_pos (α := ℝ))
-  simp only [neg_mul, one_mul] at h1
+  have hi := integrable_exp_neg_mul_sq_norm (n := n) (one_half_pos (α := ℝ))
   refine (integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ by positivity)
     (hi.const_mul (Real.exp (-M ^ 2 / 8))).integrableOn
     ((ae_restrict_iff' (measurableSet_closedBall.diff measurableSet_ball)).2
@@ -358,7 +355,6 @@ private theorem density_le (x : X) {k : ℕ} (hk : 1 ≤ √(k : ℝ)) {M : ℝ}
       (by positivity)
   have hexp : Real.exp (-t) ≤ 1 + α * ‖w‖ ^ 3 / √k := by
     have h1 : Real.exp (-t) - 1 ≤ |t| * Real.exp |t| := by
-      have := Real.add_one_le_exp t
       have h3 : Real.exp (-t) - 1 ≤ -t * Real.exp (-t) := by
         have h4 := mul_le_mul_of_nonneg_right (Real.add_one_le_exp t) (Real.exp_nonneg (-t))
         rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h4
@@ -371,10 +367,7 @@ private theorem density_le (x : X) {k : ℕ} (hk : 1 ≤ √(k : ℝ)) {M : ℝ}
       rw [hα]
       ring
     linarith
-  have : 0 ≤ P.𝓜.J₀ x z := (inv_nonneg.2 (zero_le_one.trans hC')).trans hJ.1
   rw [sub_eq_add_neg, Real.exp_add]
-  have : 0 ≤ α := by positivity
-  have : 0 ≤ β := by positivity
   have h1 : (1 + β * ‖w‖ / √k) * (1 + α * ‖w‖ ^ 3 / √k) ≤
       1 + (α * ‖w‖ ^ 3 + β * ‖w‖ + α * β * ‖w‖ ^ 4) / √k := by
     have h2 : α * β * ‖w‖ ^ 4 / √k / √k ≤ α * β * ‖w‖ ^ 4 / √k := div_le_self (by positivity) hk
@@ -407,7 +400,7 @@ private theorem majorant_integral (D α β s : ℝ) :
       D * (Real.pi ^ n + (α * (∫ w : Cn n, ‖w‖ ^ 3 * Real.exp (-‖w‖ ^ 2)) +
         β * (∫ w : Cn n, ‖w‖ ^ 1 * Real.exp (-‖w‖ ^ 2)) +
         α * β * ∫ w : Cn n, ‖w‖ ^ 4 * Real.exp (-‖w‖ ^ 2)) / s) := by
-  have he := integrable_exp_neg_norm_sq n (one_pos (α := ℝ))
+  have he := integrable_exp_neg_mul_sq_norm (n := n) (one_pos (α := ℝ))
   simp only [neg_mul, one_mul] at he
   have h3i := (integrable_pow_norm_mul_exp n 3).const_mul α
   have h1i := (integrable_pow_norm_mul_exp n 1).const_mul β
@@ -423,7 +416,7 @@ private theorem majorant_integral (D α β s : ℝ) :
   refine ⟨(he.add hsd).const_mul _, ?_⟩
   rw [integral_const_mul, integral_add he hsd, integral_div, integral_add h31 h4i,
     integral_add h3i h1i, integral_const_mul, integral_const_mul, integral_const_mul,
-    integral_exp_neg_norm_sq]
+    integral_exp_neg_sq_norm]
 
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X]
   [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
@@ -760,7 +753,6 @@ theorem hasPeak [IsFiniteMeasure V] (hL : L.IsPositive) : P.𝓜.HasPeak := by
   set c₂ := √(B * E) with hc₂
   set c₁ := 1 + 2 * m / Real.pi ^ n + 2 * E * P.𝓜.C / Real.pi ^ n with hc₁
   have hpi : 0 < Real.pi ^ n := by positivity
-  have : 0 ≤ c₁ := by positivity
   set N := ⌈2 / P.𝓜.r₀⌉₊ + 4
   refine ⟨c₁ + 8 * c₂ + 8 * c₁ * c₂ + 1, by positivity,
     max k₁ (max (N ^ 6) (⌈4 * c₂ ^ 2⌉₊ + 1)), le_max_of_le_left hk₁, fun k hk x _ ↦ ?_⟩

@@ -42,28 +42,19 @@ private theorem levi_eq_re_leviForm {n : ℕ} (u : Cn n → ℝ) (z v : Cn n) :
     levi u z v = (TauCeti.leviForm u z v v).re := by
   simp [levi, hess]
 
-/-- A function of several variables that is complex differentiable near a point is analytic
-there. -/
-private theorem analyticAt_of_eventually_differentiableAt {n : ℕ} {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {F : Cn n → E} {z : Cn n}
-    (hF : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ F w) : AnalyticAt ℂ F z := by
-  obtain ⟨s, hs, hso, hzs⟩ := _root_.eventually_nhds_iff.1 hF
-  exact DifferentiableOn.analyticOnNhd_of_finiteDimensional
-    (fun w hw ↦ (hs w hw).differentiableWithinAt) hso z hzs
-
 /-- The Levi form under a holomorphic change of variables. -/
 theorem levi_comp_holomorphic {n : ℕ} {u : Cn n → ℝ} {F : Cn n → Cn n} {z : Cn n}
     (hu : ContDiffAt ℝ 2 u (F z)) (hF : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ F w) (v : Cn n) :
     levi (u ∘ F) z v = levi u (F z) (fderiv ℂ F z v) := by
   rw [levi_eq_re_leviForm, levi_eq_re_leviForm, TauCeti.leviForm_comp_apply hu
-    (analyticAt_of_eventually_differentiableAt hF).contDiffAt]
+    (TauCeti.analyticAt_iff_eventually_differentiableAt_of_finiteDimensional.2 hF).contDiffAt]
 
 /-- The logarithm of the modulus of a holomorphic function is pluriharmonic. -/
 theorem levi_log_norm_sq {n : ℕ} {g : Cn n → ℂ} {z : Cn n}
     (hg : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ g w) (h0 : g z ≠ 0) (v : Cn n) :
     levi (fun w ↦ Real.log (‖g w‖ ^ 2)) z v = 0 := by
   rw [levi_eq_re_leviForm, TauCeti.leviForm_log_norm_sq_eq_zero
-    (analyticAt_of_eventually_differentiableAt hg).contDiffAt h0]
+    (TauCeti.analyticAt_iff_eventually_differentiableAt_of_finiteDimensional.2 hg).contDiffAt h0]
   simp
 
 /-- The entries of the complex Hessian are the values of the Levi form on the coordinate
@@ -185,7 +176,7 @@ theorem injective_fderiv_transition (he : e ∈ atlas (Cn n) X) (he' : e' ∈ at
 theorem contDiffAt_comp_chart_symm {g : X → ℂ} {U : Set X} (hU : IsOpen U)
     (hg : MDifferentiableOn 𝓘(ℂ, Cn n) 𝓘(ℂ) g U) (he : e ∈ atlas (Cn n) X) {z : Cn n}
     (hz : z ∈ e.target) (hzU : e.symm z ∈ U) : ContDiffAt ℂ 2 (g ∘ e.symm) z := by
-  refine (analyticAt_of_eventually_differentiableAt ?_).contDiffAt
+  refine (TauCeti.analyticAt_iff_eventually_differentiableAt_of_finiteDimensional.2 ?_).contDiffAt
   have hc : ContinuousAt e.symm z := e.continuousAt_symm hz
   filter_upwards [e.open_target.mem_nhds hz, hc.preimage_mem_nhds (hU.mem_nhds hzU)] with w hw hwU
   exact mdifferentiableAt_iff_differentiableAt.1

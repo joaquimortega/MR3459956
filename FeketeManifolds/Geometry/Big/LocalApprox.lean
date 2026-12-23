@@ -7,7 +7,7 @@ module
 
 public import FeketeManifolds.Geometry.Big.LocalData
 public import FeketeManifolds.Geometry.Positive.Cutoff
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Lemma 16 for semipositive bundles
@@ -95,9 +95,9 @@ theorem norm_sq_val_mul_pow (L A : HermitianLineBundle n X) {N m k k' : ℕ} (hk
     (hty : t l y = s (l, a) y * σ (l, a) y ^ m) :
     ‖(L.pow k).val t y‖ ^ 2 = ‖((L.pow k').tensor (A.pow m)).val s y‖ ^ 2 *
       (‖((L.pow N).tensor A.dual).val σ y‖ ^ 2) ^ m := by
-  rw [norm_sq_val_eq (L.pow k) ht (i := l) hy.1,
-    norm_sq_val_eq ((L.pow k').tensor (A.pow m)) hs (i := (l, a)) hy,
-    norm_sq_val_eq ((L.pow N).tensor A.dual) hσ (i := (l, a)) hy, hty]
+  rw [(L.pow k).norm_val_sq_of_trans ht (i := l) hy.1,
+    ((L.pow k').tensor (A.pow m)).norm_val_sq_of_trans hs (i := (l, a)) hy,
+    ((L.pow N).tensor A.dual).norm_val_sq_of_trans hσ (i := (l, a)) hy, hty]
   change ‖s (l, a) y * σ (l, a) y ^ m‖ ^ 2 * Real.exp (-(k * L.φ l y)) =
     ‖s (l, a) y‖ ^ 2 * Real.exp (-(k' * L.φ l y + m * A.φ a y)) *
       (‖σ (l, a) y‖ ^ 2 * Real.exp (-(N * L.φ l y + -A.φ a y))) ^ m
@@ -155,13 +155,14 @@ omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ Tangent
 theorem exists_radius
     (hσ : σ ∈ ((L.pow N).tensor A.dual).sections) : ∃ R mσ : ℝ, D.Radius R mσ := by
   set F : X → ℝ := fun y ↦ ‖((L.pow N).tensor A.dual).val σ y‖ ^ 2 with hF
-  have hFc : Continuous F := continuous_norm_sq_val _ (fun i ↦ (hσ.1 i).continuousOn) hσ.2.1
+  have hFc : Continuous F :=
+    (((L.pow N).tensor A.dual).continuous_norm_val ⟨fun i ↦ (hσ.1 i).continuousOn, hσ.2.1⟩).pow 2
   have hxs : D.x ∈ (D.𝒜.e (D.𝓒.j D.x)).source := D.𝓒.mem_source D.x rfl
   have hxS : D.x ∈ D.S.e.source := by rw [D.S_e]; exact hxs
   have hec : D.S.e D.x = D.S.c := by rw [D.S_e, D.S_c]
   have hsym : D.S.e.symm D.S.c = D.x := by rw [← hec, D.S.e.left_inv hxS]
   have hFx : 0 < F D.x := by
-    have h := norm_sq_val_eq ((L.pow N).tensor A.dual) hσ.2.1 (i := D.S.i₀) (x := D.x) D.x_mem
+    have h := ((L.pow N).tensor A.dual).norm_val_sq_of_trans hσ.2.1 (i := D.S.i₀) (x := D.x) D.x_mem
     rw [hF]
     change 0 < ‖((L.pow N).tensor A.dual).val σ D.x‖ ^ 2
     rw [h]
@@ -189,6 +190,7 @@ variable {M R mσ : ℝ} {k : ℕ}
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- At an admissible scale `√k` is positive. -/
 private theorem sqrt_pos (h : D.Scale M k R) : 0 < √(k : ℝ) :=
   Real.sqrt_pos.2 (by exact_mod_cast h.k_pos)
 
@@ -222,6 +224,7 @@ private theorem norm_le_of_scale (h : D.Scale M k R) {z : Cn n} (hz : ‖√k �
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The points `c + A z` with `‖√k z‖ ≤ M` lie in the closed ball of radius `R / 2`. -/
 private theorem mem_closedBall_of_scale (h : D.Scale M k R) {z : Cn n}
     (hz : ‖√k • z‖ ≤ M) : D.S.c + D.𝓒.A D.x z ∈ closedBall D.S.c (R / 2) := by
   rw [mem_closedBall_iff_norm, add_sub_cancel_left]
@@ -230,12 +233,13 @@ private theorem mem_closedBall_of_scale (h : D.Scale M k R) {z : Cn n}
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The function `τ` has no zero on the closed ball of radius `R`. -/
 private theorem τ_ne_zero (hr : D.Radius R mσ) (hσ : σ ∈ ((L.pow N).tensor A.dual).sections)
     {u : Cn n} (hu : u ∈ closedBall D.S.c R) : D.τ u ≠ 0 := by
   intro h0
   have h1 := hr.le_val u hu
   have hmem := (hr.sub hu).2
-  rw [norm_sq_val_eq ((L.pow N).tensor A.dual) hσ.2.1 (i := D.S.i₀) hmem] at h1
+  rw [((L.pow N).tensor A.dual).norm_val_sq_of_trans hσ.2.1 (i := D.S.i₀) hmem] at h1
   change σ D.S.i₀ (D.S.e.symm u) = 0 at h0
   rw [h0, norm_zero, zero_pow two_ne_zero, zero_mul] at h1
   exact absurd (hr.mσ_pos.trans_le h1) (lt_irrefl 0)
@@ -243,6 +247,7 @@ private theorem τ_ne_zero (hr : D.Radius R mσ) (hσ : σ ∈ ((L.pow N).tensor
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The function `μ` is holomorphic on the ball of radius `R / (C + 1)`. -/
 private theorem differentiableOn_μ (hr : D.Radius R mσ)
     (hσ : σ ∈ ((L.pow N).tensor A.dual).sections) (k : ℕ) :
     DifferentiableOn ℂ (D.μ k) (ball 0 (R / (D.𝓒.C + 1))) := by
@@ -348,45 +353,10 @@ variable [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(�
   {V : Measure X} {L A : HermitianLineBundle n X} {N : ℕ}
   {σ : L.ι × A.ι → X → ℂ} {D : SemiData L A V N σ} {M R mσ : ℝ} {k : ℕ}
 
-/-- The sphere is a null set. -/
-private theorem ball_ae_eq_closedBall_Cn (a : Cn n) {r : ℝ} (hr : 0 < r) :
-    (ball a r : Set (Cn n)) =ᵐ[volume] closedBall a r := by
-  rcases subsingleton_or_nontrivial (Cn n) with h | h
-  · have : ball a r = closedBall a r := by
-      ext x
-      rw [Subsingleton.elim x a]
-      simp [hr, hr.le]
-    rw [this]
-  · exact ae_eq_of_subset_of_measure_ge ball_subset_closedBall
-      (Measure.addHaar_closedBall_eq_addHaar_ball volume a r).le
-      measurableSet_ball.nullMeasurableSet measure_closedBall_lt_top.ne
-
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
-/-- The determinant of the linear change of variables is bounded. -/
-private theorem abs_det_le (D : SemiData L A V N σ) :
-    |((D.𝓒.A D.x : Cn n →L[ℂ] Cn n).restrictScalars ℝ).det| ≤ D.𝓒.C ^ (2 * n) := by
-  set T : Cn n →L[ℝ] Cn n := (D.𝓒.A D.x : Cn n →L[ℂ] Cn n).restrictScalars ℝ
-  have hC : 0 < D.𝓒.C := zero_lt_one.trans_le D.𝓒.one_le_C
-  have hsub : T '' ball (0 : Cn n) 1 ⊆ ball 0 D.𝓒.C := by
-    rintro _ ⟨z, hz, rfl⟩
-    rw [mem_ball_zero_iff] at hz ⊢
-    refine ((D.𝓒.A D.x : Cn n →L[ℂ] Cn n).le_opNorm z).trans_lt ?_
-    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (D.𝓒.norm_A_le D.x rfl) (norm_nonneg _))
-      (mul_lt_of_lt_one_right hC hz)
-  have h := measureReal_mono (μ := volume) hsub measure_ball_lt_top.ne
-  have himg : volume.real (T '' ball (0 : Cn n) 1) =
-      |T.det| * volume.real (ball (0 : Cn n) 1) := by
-    rw [measureReal_def, Measure.addHaar_image_continuousLinearMap, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (abs_nonneg _), ← measureReal_def]
-  rw [himg, volumeReal_ball_Cn 0 hC, mul_comm (volume.real _) (D.𝓒.C ^ _)] at h
-  exact le_of_mul_le_mul_right h (ENNReal.toReal_pos (measure_ball_pos volume _ one_pos).ne'
-    measure_ball_lt_top.ne)
-
-omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
-    [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
-    [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The points with `‖√k z‖ ≤ M` lie in the ball on which `μ` is holomorphic. -/
 private theorem mem_ball_μ (h : D.Scale M k R) (hr : D.Radius R mσ) {z : Cn n}
     (hz : ‖√k • z‖ ≤ M) : z ∈ ball (0 : Cn n) (R / (D.𝓒.C + 1)) := by
   have hC := D.𝓒.one_le_C
@@ -398,6 +368,7 @@ private theorem mem_ball_μ (h : D.Scale M k R) (hr : D.Radius R mσ) {z : Cn n}
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The product of `f`, the cut-off and `μ` is smooth on `ℂⁿ`. -/
 private theorem contDiff_cut (h : D.Scale M k R) (hr : D.Radius R mσ)
     (hσ : σ ∈ ((L.pow N).tensor A.dual).sections) {f : Cn n → ℂ}
     (hf : DifferentiableOn ℂ f (ball 0 (2 * M))) : ContDiff ℝ ∞ (cutFun M k f (D.μ k)) := by
@@ -441,7 +412,6 @@ private theorem norm_dbar_G_le (h : D.Scale M k R) (hr : D.Radius R mσ)
   rw [hzu] at h1
   change ‖conjWirtingerDeriv (cutFun M k f (D.μ k) ∘ z₀) u‖ ≤ _
   refine h1.trans ((mul_le_mul h3 h2 (norm_nonneg _) ?_).trans_eq (mul_comm _ _))
-  have := hCχ
   positivity
 
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
@@ -464,7 +434,7 @@ private theorem norm_μ_sq_le (h : D.Scale M k R) (hr : D.Radius R mσ)
   set P : ℝ := (‖D.τ u‖ ^ 2 * Real.exp (-(N * φ₁ + -φ₂))) ^ D.S.m₀ with hP
   have hval : mσ ^ D.S.m₀ ≤ P := by
     refine pow_le_pow_left₀ hmσ.le ((hr.le_val u huR).trans_eq ?_) _
-    exact norm_sq_val_eq ((L.pow N).tensor A.dual) hσ.2.1 (i := D.S.i₀) huW.2
+    exact ((L.pow N).tensor A.dual).norm_val_sq_of_trans hσ.2.1 (i := D.S.i₀) huW.2
   have hP0 : 0 < P := (pow_pos hmσ _).trans_le hval
   have heq : ‖D.μ k z‖ ^ 2 * Real.exp (-D.S.Ψ k' u) =
       Real.exp (2 * (k * (D.𝓒.q D.x z).re) - k * φ₁) / P := by
@@ -591,10 +561,12 @@ private theorem setIntegral_scale_le (h : D.Scale M k R) (hr : D.Radius R mσ) {
       smul_nonneg (abs_nonneg _) (hF _)) ((hgi.const_mul K).const_mul _) ?_
     refine ae_restrict_of_forall_mem measurableSet_closedBall fun z hz ↦ ?_
     change |T.det| * F (D.S.c + D.𝓒.A D.x z) ≤ _
-    exact mul_le_mul (abs_det_le D) (hbound z ((hBz z).1 hz)) (hF _) (pow_nonneg hC.le _)
+    exact mul_le_mul (abs_det_restrictScalars_le (D.𝓒.norm_A_le D.x rfl)) (hbound z ((hBz z).1 hz))
+      (hF _) (pow_nonneg hC.le _)
   refine h1.trans (le_of_eq ?_)
   have h2 : ∫ z in B, g (√k • z) = ((k : ℝ) ^ n)⁻¹ * ∫ w in ball (0 : Cn n) M, g w := by
-    rw [hB, ← setIntegral_congr_set (ball_ae_eq_closedBall_Cn (0 : Cn n) (div_pos hM hq)),
+    rw [hB, ← setIntegral_congr_set (Measure.addHaar_closedBall_ae_eq_ball_of_ne_zero volume
+      (0 : Cn n) (M / √k) (div_pos hM hq).ne').symm,
       setIntegral_ball_comp_sqrt hq (M / √k) g, mul_div_cancel₀ M hq.ne']
   rw [integral_const_mul, integral_const_mul, h2, mul_assoc]
 
@@ -623,6 +595,7 @@ private theorem energy_G_le (h : D.Scale M k R) (hr : D.Radius R mσ)
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- Every large level `k` is an admissible scale for a given `M`. -/
 private theorem eventually_scale {R mσ : ℝ} (hr : D.Radius R mσ) {M : ℝ} (hM : 1 ≤ M) :
     ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k, k₀ ≤ k → D.Scale M k R ∧ 2 * N * D.S.m₀ + 1 ≤ k := by
   have hsq : Tendsto (fun k : ℕ ↦ Real.sqrt k) atTop atTop :=
@@ -636,6 +609,7 @@ private theorem eventually_scale {R mσ : ℝ} (hr : D.Radius R mσ) {M : ℝ} (
   obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 hev
   exact ⟨max k₀ 1, le_max_right _ _, fun k hk ↦ hk₀ k ((le_max_left _ _).trans hk)⟩
 
+/-- The weighted squared modulus of `f` is continuous on the closed ball of radius `M`. -/
 private theorem continuousOn_gauss {M : ℝ} (hM : 0 < M) {f : Cn n → ℂ}
     (hf : DifferentiableOn ℂ f (ball 0 (2 * M))) :
     ContinuousOn (fun w ↦ ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2)) (closedBall (0 : Cn n) M) :=
@@ -672,6 +646,7 @@ private theorem isApprox_zero {M : ℝ} (hM : 0 < M) {f : Cn n → ℂ}
 omit [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The extension by zero of the function `G` is a smooth section. -/
 private theorem isSmooth_ext {M : ℝ} {k : ℕ} {R mσ : ℝ} (h : D.Scale M k R)
     (hr : D.Radius R mσ) (hσ : σ ∈ ((L.pow N).tensor A.dual).sections) {f : Cn n → ℂ}
     (hf : DifferentiableOn ℂ f (ball 0 (2 * M))) (k' : ℕ) :
@@ -687,14 +662,14 @@ private def errSq (D : SemiData L A V N σ) (M : ℝ) (k k' : ℕ) (f : Cn n →
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The squared pointwise distance `errSq` is continuous. -/
 private theorem continuous_errSq {M : ℝ} {k k' : ℕ} {f : Cn n → ℂ}
     (hsm : (D.S.E k').IsSmoothSection (extSection (D.S.E k') D.S.i₀ D.S.e (D.G M k f)))
     {s' : (D.S.E k').ι → X → ℂ} (hs' : s' ∈ (D.S.E k').sections) :
     Continuous (D.errSq M k k' f s') := by
-  refine continuous_norm_sq_val _ (fun i ↦ (hsm.1 i).continuousOn.sub (hs'.1 i).continuousOn)
-    fun i j y hy ↦ ?_
-  rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, hsm.2 i j y hy,
-    hs'.2.1 i j y hy, mul_sub]
+  refine ((D.S.E k').continuous_norm_val
+    ⟨fun i ↦ (hsm.1 i).continuousOn.sub (hs'.1 i).continuousOn, fun i j y hy ↦ ?_⟩).pow 2
+  rw [Pi.sub_apply, Pi.sub_apply, hsm.2 i j y hy, hs'.2.1 i j y hy, mul_sub]
 
 omit [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
@@ -757,12 +732,12 @@ private theorem loc_sub_le {M : ℝ} {k k' : ℕ} {R mσ Bσ : ℝ} (h : D.Scale
     field_simp
   have hΦy : D.errSq M k k' f s' y = ‖g D.S.i₀ y - s' D.S.i₀ y‖ ^ 2 *
       Real.exp (-(k' * L.φ D.S.i₀.1 y + m * A.φ D.S.i₀.2 y)) := by
-    refine norm_sq_val_eq (D.S.E k') (fun i j x hx ↦ ?_) (i := D.S.i₀) hyU
+    refine (D.S.E k').norm_val_sq_of_trans (fun i j x hx ↦ ?_) (i := D.S.i₀) hyU
     change g i x - s' i x = (D.S.E k').g i j x * (g j x - s' j x)
     rw [hsm.2 i j x hx, hs'.2.1 i j x hx, mul_sub]
   have hFy : ‖((L.pow N).tensor A.dual).val σ y‖ ^ 2 = ‖D.τ u‖ ^ 2 *
       Real.exp (-(N * L.φ D.S.i₀.1 y + -A.φ D.S.i₀.2 y)) := by
-    have h1 := norm_sq_val_eq ((L.pow N).tensor A.dual) hσ.2.1 (i := D.S.i₀) (x := y) hyU
+    have h1 := ((L.pow N).tensor A.dual).norm_val_sq_of_trans hσ.2.1 (i := D.S.i₀) (x := y) hyU
     change _ = ‖σ D.S.i₀ (D.S.e.symm u)‖ ^ 2 * _
     rw [← hyu]
     exact h1
@@ -837,26 +812,12 @@ private theorem val_ext_eq_zero {M : ℝ} (hM : 0 < M) {k k' : ℕ} {R : ℝ} (h
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The ball of radius `M / √k` lies in the ball on which the chart of the model is defined. -/
 private theorem ball_subset_r₀ {M : ℝ} {k : ℕ} {R : ℝ} (h : D.Scale M k R) :
     ball (0 : Cn n) (M / √k) ⊆ ball 0 D.𝓜.r₀ := by
   refine ball_subset_ball ?_
   rw [div_le_iff₀ (sqrt_pos h)]
   linarith [h.r₀, h.one_le]
-
-omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
-    [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
-    [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
-private theorem measurableSet_image_T {M : ℝ} {k : ℕ} {R : ℝ} (h : D.Scale M k R) :
-    MeasurableSet (D.𝓜.T D.x k '' ball 0 M) := by
-  have hq := sqrt_pos h
-  have h2 : (fun w : Cn n ↦ (√k)⁻¹ • w) '' ball 0 M = ball 0 (M / √k) := by
-    rw [image_smul, _root_.smul_ball (inv_ne_zero hq.ne'), smul_zero, norm_inv,
-      Real.norm_of_nonneg hq.le, inv_mul_eq_div]
-  have himg : D.𝓜.T D.x k '' ball 0 M = D.𝓜.T₀ D.x '' ball 0 (M / √k) := by
-    rw [← h2, image_image]
-    rfl
-  rw [himg]
-  exact (D.𝓜.volume_image D.x rfl _ (ball_subset_r₀ h) measurableSet_ball).1
 
 omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
@@ -939,8 +900,8 @@ private theorem isApprox_of_err [IsFiniteMeasure V] {M : ℝ} {k k' : ℕ} {R m�
         ‖(L.pow k).val t y‖ ^ 2 ≤ Bσ ^ D.S.m₀ * Φ y := by
       intro y hy
       have h2 : Φ y = ‖(D.S.E k').val s' y‖ ^ 2 := by
-        rw [hΦ, errSq, val_sub, val_ext_eq_zero hM h (contDiff_G h hr hσ hf).2 hy,
-          zero_sub, norm_neg]
+        rw [hΦ, errSq, HermitianLineBundle.val_sub,
+          val_ext_eq_zero hM h (contDiff_G h hr hσ hf).2 hy, zero_sub, norm_neg]
       obtain ⟨l, hl⟩ := L.exists_mem_U y
       obtain ⟨a, ha⟩ := A.exists_mem_U y
       rw [norm_sq_val_mul_pow L A hkk (l := l) (a := a) ⟨hl, ha⟩ hs'.2.1 hσ.2.1 ht.2.1
@@ -949,11 +910,12 @@ private theorem isApprox_of_err [IsFiniteMeasure V] {M : ℝ} {k k' : ℕ} {R m�
     have hi : ∀ u : X → ℝ, Continuous u → Integrable u V := fun u hu ↦
       hu.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace u)
     have htc : Continuous fun y ↦ ‖(L.pow k).val t y‖ ^ 2 :=
-      continuous_norm_sq_val _ (fun i ↦ (ht.1 i).continuousOn) ht.2.1
+      ((L.pow k).continuous_norm_val ⟨fun i ↦ (ht.1 i).continuousOn, ht.2.1⟩).pow 2
     have h1 : ∫ y in (D.𝓜.T D.x k '' ball 0 M)ᶜ, ‖(L.pow k).val t y‖ ^ 2 ∂V ≤
         Bσ ^ D.S.m₀ * ∫ y, Φ y ∂V := by
       refine (setIntegral_mono_on (hi _ htc).integrableOn ((hi _ hΦc).const_mul _).integrableOn
-        (measurableSet_image_T h).compl hout).trans ?_
+        (D.𝓜.measurableSet_image_T (x := D.x) rfl h.k_pos (R := M)
+          (by linarith [h.r₀, h.one_le])).compl hout).trans ?_
       rw [integral_const_mul]
       exact mul_le_mul_of_nonneg_left (setIntegral_le_integral (hi _ hΦc)
         (Eventually.of_forall hΦ0)) (pow_nonneg hBσ0 _)
@@ -1018,7 +980,7 @@ theorem hasApprox [IsFiniteMeasure V] (D : SemiData L A V N σ)
   obtain ⟨Cχ, hCχ, hχ⟩ := exists_fderiv_cutoff_le n
   obtain ⟨C, -, hcorr⟩ := exists_correction hr hσ hCχ hχ
   have hFc : Continuous fun y ↦ ‖((L.pow N).tensor A.dual).val σ y‖ ^ 2 :=
-    continuous_norm_sq_val _ (fun i ↦ (hσ.1 i).continuousOn) hσ.2.1
+    (((L.pow N).tensor A.dual).continuous_norm_val ⟨fun i ↦ (hσ.1 i).continuousOn, hσ.2.1⟩).pow 2
   obtain ⟨Bσ, hB⟩ : ∃ B : ℝ, ∀ y, ‖((L.pow N).tensor A.dual).val σ y‖ ^ 2 ≤ B := by
     obtain ⟨B, hB⟩ := isCompact_univ.exists_bound_of_continuousOn hFc.continuousOn
     exact ⟨B, fun y ↦ (le_abs_self _).trans (hB y (mem_univ y))⟩

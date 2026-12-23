@@ -144,7 +144,7 @@ private theorem integral_dbar_cutFun_le {Cχ M : ℝ}
   set m : Cn n → ℂ := fun z ↦ Complex.exp (k * P.𝓒.q x z) with hm
   have hmd : Differentiable ℂ m := ((P.𝓒.differentiable_q x (mem_univ x)).const_mul _).cexp
   set h := cutFun M k f m
-  set Λ := (√k * (Cχ / M)) ^ 2 * Real.exp C with hΛ
+  set Λ := (√k * (Cχ / M)) ^ 2 * Real.exp C
   set a : Cn n → ℝ := (closedBall (0 : Cn n) M \ ball 0 (M / 2)).indicator
     fun w ↦ ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2) with ha
   have hfc : ContinuousOn f (closedBall 0 M) :=
@@ -272,7 +272,6 @@ theorem exists_section_cutoff [IsFiniteMeasure V] (hL : L.IsPositive) :
   obtain ⟨a₀, ha₀, hlow⟩ := HermitianLineBundle.IsPositive.exists_levi_lower P.𝒜 L hL
     P.image_subset
   set C := P.𝓒.C
-  have : 1 ≤ C := P.𝓒.one_le_C
   refine ⟨Cg / a₀ * CE * (Cχ ^ 2 * Real.exp C) + 1, by positivity, max 1 ⌈K₀ / a₀⌉₊,
     le_max_left _ _, fun k hk M hM hM3 hMr x f hf ↦ ?_⟩
   have hk1 : 1 ≤ k := (le_max_left _ _).trans hk
@@ -345,7 +344,6 @@ theorem exists_section_cutoff [IsFiniteMeasure V] (hL : L.IsPositive) :
   have hI0 : 0 ≤ annulusInt M f := integral_nonneg fun _ ↦ by positivity
   refine (mul_le_mul_of_nonneg_left (hen.trans (mul_le_mul_of_nonneg_left hint hCE.le))
     (by positivity)).trans ?_
-  have : (0 : ℝ) < (k : ℝ) ^ n := by positivity
   have heq : Cg / (a₀ * k) * (CE * ((√k * (Cχ / M)) ^ 2 * Real.exp C *
       (((k : ℝ) ^ n)⁻¹ * annulusInt M f))) =
       Cg / a₀ * CE * (Cχ ^ 2 * Real.exp C) / (M ^ 2 * (k : ℝ) ^ n) * annulusInt M f := by

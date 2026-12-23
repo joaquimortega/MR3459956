@@ -7,7 +7,7 @@ module
 
 public import FeketeManifolds.Geometry.Positive.Cutoff
 public import FeketeManifolds.Geometry.Positive.Patch
-public import Mathlib.Analysis.Complex.MeanValue
+public import FeketeManifolds.Fock.Basic
 
 /-!
 # Tools for the decay of the kernel
@@ -45,7 +45,6 @@ private theorem exists_mul_dist_le {Y F : Type*} [MetricSpace Y] [CompactSpace Y
     rw [hinj _ _ h, dist_self] at h1
     exact absurd h1 (not_le.2 hδ)
   set d := diam (univ : Set Y)
-  have : 0 ≤ d := diam_nonneg
   refine ⟨min c₀ (m / (d + 1)), lt_min hc₀ (by positivity), fun x y ↦ ?_⟩
   rcases lt_or_ge (dist x y) δ with h | h
   · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) dist_nonneg).trans (hnear x y h)
@@ -57,19 +56,6 @@ private theorem exists_mul_dist_le {Y F : Type*} [MetricSpace Y] [CompactSpace Y
   exact hmle (x, y) h
 
 /-! ## The mean value property for a radial weight -/
-
-/-- A rotation of `ℂⁿ` by a complex number of modulus one preserves integrals. -/
-theorem integral_comp_unit_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (g : Cn n → F) {u : ℂ} (hu : ‖u‖ = 1) : ∫ w, g (u • w) = ∫ w, g w := by
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    simp at hu
-  let e : Cn n ≃ₗᵢ[ℝ] Cn n :=
-    { toLinearEquiv := (LinearEquiv.smulOfNeZero ℂ (Cn n) u hu0).restrictScalars ℝ
-      norm_map' := fun w ↦ by
-        change ‖u • w‖ = ‖w‖
-        rw [norm_smul, hu, one_mul] }
-  exact e.measurePreserving.integral_comp e.toHomeomorph.measurableEmbedding g
 
 /-- **The mean value property**: the integral of a holomorphic function against a radial weight
 with compact support in its domain is the value at the centre times the integral of the weight. -/
@@ -93,8 +79,11 @@ theorem integral_radial_mul_holomorphic {F : Cn n → ℂ} {r R : ℝ} {β : Cn 
       continuous_snd).continuousOn fun p hp ↦ hsub (hrot p.1 p.2 hp.2)
   have hGeq : ∀ θ, ∫ w, G θ w = ∫ w, (β w : ℂ) * F w := by
     intro θ
-    have h := integral_comp_unit_smul (fun w ↦ (β w : ℂ) * F w) (u := circleMap 0 1 θ)
-      (by rw [norm_circleMap_zero, abs_one])
+    have hu : ‖circleMap 0 1 θ‖ = 1 := by rw [norm_circleMap_zero, abs_one]
+    have h : ∫ w : Cn n, (β (circleMap 0 1 θ • w) : ℂ) * F (circleMap 0 1 θ • w) =
+        ∫ w, (β w : ℂ) * F w :=
+      (rotation hu).measurePreserving.integral_comp (rotation hu).toHomeomorph.measurableEmbedding
+        fun w ↦ (β w : ℂ) * F w
     rw [← h]
     refine integral_congr_ae (.of_forall fun w ↦ ?_)
     simp only [G]
@@ -104,7 +93,7 @@ theorem integral_radial_mul_holomorphic {F : Cn n → ℂ} {r R : ℝ} {β : Cn 
   have hmean : ∀ w ∈ closedBall (0 : Cn n) R,
       ∫ θ in (0 : ℝ)..2 * Real.pi, G θ w = (2 * Real.pi) • ((β w : ℂ) * F 0) := by
     intro w hw
-    set f : ℂ → ℂ := fun l ↦ F (l • w) with hf
+    set f : ℂ → ℂ := fun l ↦ F (l • w)
     have hfd : DifferentiableOn ℂ f (closedBall 0 1) := by
       refine hF.comp (by fun_prop) fun l hl ↦ hsub ?_
       rw [mem_closedBall_zero_iff] at hw hl ⊢
@@ -213,8 +202,6 @@ theorem abs_hess_sqrt_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
       ∀ v, |fderiv ℝ (fderiv ℝ fun w ↦ √(1 + k * ‖U w‖ ^ 2)) z v v| ≤
         k * (2 * L ^ 2 + R * L₂) * ‖v‖ ^ 2 := by
   have hL : 0 ≤ L := (norm_nonneg _).trans h1
-  have : 0 ≤ L₂ := (ContinuousLinearMap.opNorm_nonneg _).trans h2
-  have : 0 ≤ R := (norm_nonneg _).trans hR
   set g : Cn n → ℝ := fun w ↦ 1 + k * ‖U w‖ ^ 2
   have hg1 : ∀ w, 1 ≤ g w := fun w ↦ le_add_of_nonneg_right (mul_nonneg hk (sq_nonneg _))
   have hg0 : ∀ w, g w ≠ 0 := fun w ↦ (zero_lt_one.trans_le (hg1 w)).ne'
@@ -245,7 +232,6 @@ theorem abs_hess_sqrt_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     have h := hw.sqrt (hg0 w)
     rw [h.fderiv, one_div]
   have hfz : 1 ≤ √(g z) := Real.one_le_sqrt.2 (hg1 z)
-  have : √(g z) ^ 2 = g z := Real.sq_sqrt (zero_le_one.trans (hg1 z))
   have hsk : √k * ‖U z‖ ≤ √(g z) := by
     refine Real.le_sqrt_of_sq_le ?_
     rw [mul_pow, Real.sq_sqrt hk]
@@ -265,7 +251,6 @@ theorem abs_hess_sqrt_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     refine (mul_le_mul_of_nonneg_left (hDv v) hc0).trans ?_
     have h3 : c z * (2 * k * (‖U z‖ * (L * ‖v‖))) =
         √k * L * ‖v‖ * ((√k * ‖U z‖) / √(g z)) := by
-      have : √k * √k = k := Real.mul_self_sqrt hk
       simp only [c]
       field_simp
       rw [Real.sq_sqrt hk]

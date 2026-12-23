@@ -54,25 +54,6 @@ theorem exists_bound_fderiv_two {F : Type*} [NormedAddCommGroup F] [NormedSpace 
 
 variable {X : Type*} [MetricSpace X] [ChartedSpace (Cn n) X]
 
-/-- The product `⟨s, t⟩` of two families with the transition rule is continuous. -/
-theorem HermitianLineBundle.continuous_val_mul_conj (E : HermitianLineBundle n X)
-    {s t : E.ι → X → ℂ} (hs : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, s i x = E.g i j x * s j x)
-    (ht : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, t i x = E.g i j x * t j x)
-    (hsc : ∀ i, ContinuousOn (s i) (E.U i)) (htc : ∀ i, ContinuousOn (t i) (E.U i)) :
-    Continuous fun x ↦ E.val s x * conj (E.val t x) := by
-  refine continuous_iff_continuousAt.2 fun y ↦ ?_
-  obtain ⟨i, hi⟩ := E.exists_mem_U y
-  have hn := (E.isOpen_U i).mem_nhds hi
-  have heq : (fun x ↦ E.val s x * conj (E.val t x)) =ᶠ[𝓝 y]
-      fun x ↦ s i x * conj (t i x) * Real.exp (-E.φ i x) := by
-    filter_upwards [hn] with w hw
-    exact E.val_mul_conj_val_of_trans hs ht hw
-  refine ContinuousAt.congr ?_ heq.symm
-  refine (((hsc i).continuousAt hn).mul (Complex.continuous_conj.continuousAt.comp
-    ((htc i).continuousAt hn))).mul ?_
-  exact Complex.continuous_ofReal.continuousAt.comp (Real.continuous_exp.continuousAt.comp
-    ((E.contMDiffOn_φ i).continuousOn.continuousAt hn).neg)
-
 /-- The value of a section at a point, in any frame there: up to a number of modulus one, which
 does not depend on the section. -/
 theorem HermitianLineBundle.exists_val_eq_unit_mul (E : HermitianLineBundle n X) {i : E.ι}
@@ -159,7 +140,6 @@ theorem exists_decayData (hV : IsVolume n V) {L : HermitianLineBundle n X}
   obtain ⟨𝒜, i, hi⟩ := exists_goodAtlas hV L.isOpen_U L.exists_mem_U
   obtain ⟨Φ, hΦ, c, hc, hle⟩ := exists_embedding 𝒜
   obtain ⟨a₀, ha₀, hlev⟩ := HermitianLineBundle.IsPositive.exists_levi_lower (hE := hL) (hi := hi)
-  have := 𝒜.ρ_pos
   have h1 : ∀ j, ∃ M : ℝ, 1 ≤ M ∧ ∀ z ∈ closedBall (𝒜.c j) (4 * 𝒜.ρ),
       ‖fderiv ℝ (Φ ∘ (𝒜.e j).symm) z‖ ≤ M ∧ ‖fderiv ℝ (fderiv ℝ (Φ ∘ (𝒜.e j).symm)) z‖ ≤ M :=
     fun j ↦ exists_bound_fderiv_two (contDiffOn_comp_chart 𝒜 j hΦ) (𝒜.e j).open_target
@@ -167,7 +147,7 @@ theorem exists_decayData (hV : IsVolume n V) {L : HermitianLineBundle n X}
   have h2 : ∀ j, ∃ M : ℝ, 1 ≤ M ∧ ∀ z ∈ closedBall (𝒜.c j) (4 * 𝒜.ρ),
       ‖fderiv ℝ (L.φ (i j) ∘ (𝒜.e j).symm) z‖ ≤ M ∧
         ‖fderiv ℝ (fderiv ℝ (L.φ (i j) ∘ (𝒜.e j).symm)) z‖ ≤ M := fun j ↦ by
-    refine exists_bound_fderiv_two (L.contDiffOn_weight 𝒜 (i j) j)
+    refine exists_bound_fderiv_two (L.contDiffOn_weight (i j) (𝒜.mem_atlas j))
       ((𝒜.e j).isOpen_inter_preimage_symm (L.isOpen_U _)) (isCompact_closedBall _ _)
       fun z hz ↦ ⟨𝒜.closedBall_subset j hz, hi j ⟨z, hz, rfl⟩⟩
   have h3 : ∀ j, ∃ M : ℝ, 1 ≤ M ∧ ∀ z ∈ closedBall (𝒜.c j) (4 * 𝒜.ρ),
@@ -284,7 +264,6 @@ theorem le_levi_twist {ε : ℝ} (hε : 0 ≤ ε) (hεM : ε * (2 * D.M ^ 2 + D.
     have h4 := (abs_le.1 (hh (Complex.I • v))).1
     rw [norm_smul, Complex.norm_I, one_mul] at h4
     unfold levi hess
-    have : 0 ≤ ε * (k * (2 * D.M ^ 2 + D.R * D.M) * ‖v‖ ^ 2) := (abs_nonneg _).trans (hh v)
     linarith
   have h6 : ε * (k * (2 * D.M ^ 2 + D.R * D.M) * ‖v‖ ^ 2) ≤ D.a₀ * (k * ‖v‖ ^ 2) := by
     have := mul_le_mul_of_nonneg_right hεM (show (0 : ℝ) ≤ k * ‖v‖ ^ 2 by positivity)
@@ -316,7 +295,7 @@ def peakData (j : Fin D.𝒜.N) {a : Cn n} (ha : a ∈ ball (D.𝒜.c j) D.𝒜.
   one_le_B := D.one_le_M.trans (le_max_left _ _)
   smooth_φ w hw := by
     have h := D.add_mem_closedBall ha hw
-    exact (L.contDiffOn_weight D.𝒜 (D.i j) j).contDiffAt
+    exact (L.contDiffOn_weight (D.i j) (D.𝒜.mem_atlas j)).contDiffAt
       (((D.𝒜.e j).isOpen_inter_preimage_symm (L.isOpen_U _)).mem_nhds
         ⟨D.𝒜.closedBall_subset j h, D.image_subset j ⟨_, h, rfl⟩⟩)
   smooth_W w hw := (D.𝒜.contDiffOn_w j).contDiffAt

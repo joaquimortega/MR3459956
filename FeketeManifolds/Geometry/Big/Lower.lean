@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import FeketeManifolds.Geometry.Big.Peaks
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # The lower bound of the dimension of the sections
@@ -84,23 +83,6 @@ theorem exists_pow_mul_exp_lt (m : ℕ) {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε)
 
 variable {X : Type*} [MetricSpace X] [ChartedSpace (Cn n) X]
 
-/-- The product of the values of two compatible continuous families is continuous. -/
-theorem continuous_val_mul_conj_val (E : HermitianLineBundle n X) {f g : E.ι → X → ℂ}
-    (hfc : ∀ i, ContinuousOn (f i) (E.U i)) (hgc : ∀ i, ContinuousOn (g i) (E.U i))
-    (hf : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, f i x = E.g i j x * f j x)
-    (hg : ∀ i j, ∀ x ∈ E.U i ∩ E.U j, g i x = E.g i j x * g j x) :
-    Continuous fun x ↦ E.val f x * conj (E.val g x) := by
-  refine continuous_iff_continuousAt.2 fun x ↦ ?_
-  obtain ⟨i, hi⟩ := E.exists_mem_U x
-  have hn := (E.isOpen_U i).mem_nhds hi
-  have h : ContinuousAt (fun y ↦ f i y * conj (g i y) * (Real.exp (-E.φ i y) : ℂ)) x :=
-    (((hfc i).continuousAt hn).mul (Complex.continuous_conj.continuousAt.comp
-      ((hgc i).continuousAt hn))).mul (Complex.continuous_ofReal.continuousAt.comp
-        (((E.contMDiffOn_φ i).continuousOn.continuousAt hn).neg.rexp))
-  refine h.congr ?_
-  filter_upwards [hn] with y hy
-  exact (E.val_mul_conj_val_of_trans hf hg hy).symm
-
 variable [MeasurableSpace X] {V : Measure X}
 
 /-- A combination of smooth compatible families which is orthogonal to the sections, if there are
@@ -117,8 +99,8 @@ theorem exists_orthogonal [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V]
   have hsc : ∀ s ∈ E.sections, ∀ i, ContinuousOn (s i) (E.U i) := fun s hs i ↦
     (hs.1 i).continuousOn
   have hint : ∀ p, ∀ s ∈ E.sections, Integrable (fun x ↦ E.val (g p) x * conj (E.val s x)) V :=
-    fun p s hs ↦ (continuous_val_mul_conj_val E (hgc p) (hsc s hs) (hg p)
-      hs.2.1).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    fun p s hs ↦ (E.continuous_val_mul_conj (hg p) hs.2.1 (hgc p)
+      (hsc s hs)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   set T : (Y → ℂ) →ₗ[ℂ] (Fin (finrank ℂ E.sections) → ℂ) := LinearMap.pi fun β ↦
     ∑ p, (∫ x, E.val (g p) x * conj (E.val (b β).val x) ∂V) • LinearMap.proj p with hT
   have hTa : ∀ c β, T c β = ∫ x, (∑ p, c p * E.val (g p) x) * conj (E.val (b β).val x) ∂V := by
@@ -163,15 +145,17 @@ theorem integral_norm_sq_le_sub [CompactSpace X] [BorelSpace X] [IsFiniteMeasure
     ∫ x, ‖E.val f x‖ ^ 2 ∂V ≤ ∫ x, ‖E.val (f - s) x‖ ^ 2 ∂V := by
   have hi : ∀ h : X → ℝ, Continuous h → Integrable h V := fun h hh ↦
     hh.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace h)
-  have h1 := hi _ (continuous_norm_sq_val E hfc hf)
-  have h2 := hi _ (continuous_norm_sq_val E hsc hs)
+  have h1 : Integrable (fun x ↦ ‖E.val f x‖ ^ 2) V :=
+    hi _ ((E.continuous_norm_val ⟨hfc, hf⟩).pow 2)
+  have h2 : Integrable (fun x ↦ ‖E.val s x‖ ^ 2) V :=
+    hi _ ((E.continuous_norm_val ⟨hsc, hs⟩).pow 2)
   have h3 : Integrable (fun x ↦ E.val f x * conj (E.val s x)) V :=
-    (continuous_val_mul_conj_val E hfc hsc hf hs).integrable_of_hasCompactSupport
+    (E.continuous_val_mul_conj hf hs hfc hsc).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   have h4 : ∀ x, ‖E.val (f - s) x‖ ^ 2 = ‖E.val f x‖ ^ 2 + ‖E.val s x‖ ^ 2 -
       2 * (E.val f x * conj (E.val s x)).re := by
     intro x
-    rw [val_sub, ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq,
+    rw [HermitianLineBundle.val_sub, ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq,
       ← Complex.normSq_eq_norm_sq, Complex.normSq_sub]
   have h3r : Integrable (fun x ↦ (E.val f x * conj (E.val s x)).re) V := h3.re
   have h5 : ∫ x, (E.val f x * conj (E.val s x)).re ∂V = 0 := by
@@ -204,6 +188,8 @@ private theorem peak_weight {y : Cn n} (hy : y ∈ closedBall S.c (S.r / 2)) {z 
   rw [mem_closedBall] at hz hy ⊢
   linarith [dist_triangle z y S.c, P.δ_le, S.r_pos]
 
+/-- The product of the weight of the peak function and the weight `e^{-Ψ}` is the Gaussian
+type factor of the difference of the weights. -/
 private theorem exp_peak_weight (k : ℕ) (y z : Cn n) :
     Real.exp (2 * k * (P.h y (z - y)).re + k * L.φ S.i₀.1 (S.e.symm y)) *
       Real.exp (-S.Ψ k z) = Real.exp (-(k * (L.φ S.i₀.1 (S.e.symm z) -
@@ -212,6 +198,7 @@ private theorem exp_peak_weight (k : ℕ) (y z : Cn n) :
   rw [← Real.exp_add, S.Ψ_apply]
   ring_nf
 
+/-- A continuous function times `e^{-Ψ}` is integrable on the ball of radius `3 r`. -/
 private theorem integrableOn_mul_exp_Ψ [IsManifold 𝓘(ℝ, Cn n) ∞ X]
     (k : ℕ) {u : Cn n → ℝ} (hu : Continuous u) :
     IntegrableOn (fun z ↦ u z * Real.exp (-S.Ψ k z)) (ball S.c (3 * S.r)) := by
@@ -278,7 +265,7 @@ private theorem le_integral_peak [IsManifold 𝓘(ℝ, Cn n) ∞ X]
   ring
 
 /-- The `∂̄` of the peak function is exponentially small. -/
-private theorem integral_dbar_peak_le [IsManifold 𝓘(ℝ, Cn n) ∞ X]
+private theorem integral_dbar_peak_le
     {R : ℝ} {k : ℕ} (hk : 1 ≤ k) (hR5 : 5 ≤ R)
     (hRδ : R ≤ P.δ * Real.sqrt k) {y : Cn n} (hy : y ∈ closedBall S.c (S.r / 2)) :
     ∫ z in ball S.c (3 * S.r), ‖conjWirtingerDeriv (S.G P R k y) z‖ ^ 2 *
@@ -514,8 +501,8 @@ private theorem setIntegral_le_norm_extSection [CompactSpace X] [IsManifold 𝓘
   have h3 : ball S.c (3 * S.r) ⊆ closedBall (S.𝒜.c S.j) (4 * S.𝒜.ρ) :=
     ((ball_subset_ball (by linarith)).trans ball_subset_closedBall).trans S.ball_sub
   have htar : ball S.c (3 * S.r) ⊆ S.e.target := h3.trans (S.𝒜.closedBall_subset S.j)
-  have h := setIntegral_comp_chart_le (V := V) S.𝒜 S.j h3
-    (continuous_norm_sq_val (S.E k) (fun i ↦ (hsmG.1 i).continuousOn) hsmG.2)
+  have h := S.𝒜.setIntegral_comp_symm_le_integral (V := V) S.j isOpen_ball h3
+    (((S.E k).continuous_norm_val ⟨fun i ↦ (hsmG.1 i).continuousOn, hsmG.2⟩).pow 2)
     (fun _ ↦ sq_nonneg _)
   refine le_trans (le_of_eq (setIntegral_congr_fun measurableSet_ball fun z hz ↦ ?_)) h
   change _ = ‖(S.E k).val (extSection (S.E k) S.i₀ S.e G) (S.e.symm z)‖ ^ 2
@@ -570,7 +557,6 @@ theorem exists_le_finrank [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X]
     (div_pos (by positivity) (add_pos_of_nonneg_of_pos (mul_nonneg hC0 ha20) one_pos))
   have hR0 : 0 < R := by linarith
   refine ⟨(S.r / (8 * n * R)) ^ (2 * n), by
-    have : (0 : ℝ) < n := by exact_mod_cast hn
     positivity, ?_⟩
   have hsq : Tendsto (fun k : ℕ ↦ Real.sqrt k) atTop atTop :=
     Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop

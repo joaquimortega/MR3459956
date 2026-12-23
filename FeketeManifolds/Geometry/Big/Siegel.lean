@@ -9,8 +9,6 @@ public import FeketeManifolds.Geometry.Big.Patch
 public import FeketeManifolds.Geometry.Big.Jet
 public import FeketeManifolds.Geometry.Big.Quotient
 public import FeketeManifolds.Geometry.Sections
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
-import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
 # The Siegel lemma argument
@@ -45,6 +43,8 @@ theorem finiteDimensional_sections_of (E : HermitianLineBundle n X) :
 variable {L A : HermitianLineBundle n X} {m₀ : ℕ} {σ : A.ι → X → ℂ}
 
 omit [CompactSpace X] [IsManifold 𝓘(ℝ, Cn n) ∞ X] in
+/-- A nonzero section of a power of `A` does not vanish identically on any nonempty open subset of
+a trivializing set. -/
 private theorem sigma_ne_zero_on (hσ : σ ∈ (A.pow (m₀ + 1)).sections) (hσ0 : σ ≠ 0) (i : A.ι)
     (O : Set X) (hO : IsOpen O) (hne : O.Nonempty) (hOU : O ⊆ A.U i) : ∃ x ∈ O, σ i x ≠ 0 :=
   exists_ne_zero_of_mem_sections (A.pow (m₀ + 1)) hσ hσ0 hO hne (i := i) hOU
@@ -421,7 +421,6 @@ private theorem exists_entire_near (hn : n = m + 1) (hσ : σ ∈ (A.pow (m₀ +
   obtain ⟨K, hK0, hK⟩ := exists_division_const hn hσ hσ0 C hχs
   set D₀ : ℝ := 2 * K * G ^ (m₀ + 1) with hD₀
   have hD₀0 : 0 ≤ D₀ := by
-    have := zero_le_one.trans hG1
     positivity
   set e := P.e
   have heat : e ∈ atlas (Cn n) X := chart_mem_atlas _ _
@@ -455,7 +454,6 @@ private theorem exists_entire_near (hn : n = m + 1) (hσ : σ ∈ (A.pow (m₀ +
   have hQ1 : 1 ≤ Q := one_le_pow₀ (one_le_pow₀ hG1)
   have hQN : 0 < Q * N := mul_pos (one_pos.trans_le hQ1) hN
   have hGk : G ^ k * G ^ m₀ ≤ G ^ m₀ * Q := by
-    have := zero_le_one.trans hG1
     rw [mul_comm, hQ, ← pow_mul]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hG1 (by omega)) (by positivity)
   set F : Fin C.M → Cn n → ℂ := fun l z ↦ q l (e.symm z) * C.trans k i l (e.symm z) with hF
@@ -486,11 +484,9 @@ private theorem exists_entire_near (hn : n = m + 1) (hσ : σ ∈ (A.pow (m₀ +
     rw [this, norm_mul]
     have hg := hG i l₀ x hxB (C.D_subset_B _ hxD)
     have hgE : ‖C.gE k m₀ i l₀ x‖ ≤ G ^ m₀ * Q := by
-      have := zero_le_one.trans hG1
       rw [DiscCover.gE, norm_mul, norm_pow, norm_pow]
       exact (mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hg.1 _)
         (pow_le_pow_left₀ (norm_nonneg _) hg.2 _) (by positivity) (by positivity)).trans hGk
-    have := zero_le_one.trans hG1
     exact mul_le_mul hgE (hqs l₀ x hxD) (norm_nonneg _) (by positivity)
   have hσS : ‖σ (C.iA i) x‖ ≤ |S| := (hS x hxB).trans (le_abs_self _)
   have heq : s (C.iL i, C.iA i) x - h z * σ (C.iA i) x =

@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Geometry.Big.Spot
 public import FeketeManifolds.Geometry.Normal
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # The data of the local model for a semipositive bundle

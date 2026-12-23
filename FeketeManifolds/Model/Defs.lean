@@ -78,6 +78,28 @@ theorem continuousOn_T₀ {x : X} (hx : x ∈ P) : ContinuousOn (𝓜.T₀ x) (b
 /-- The scaled chart at the level `k`. -/
 def T (x : X) (k : ℕ) (w : Cn n) : X := 𝓜.T₀ x ((√k)⁻¹ • w)
 
+/-- The dilation of level `k` maps the ball of radius `r₀√k` to the ball of the chart. -/
+theorem inv_sqrt_smul_mem {k : ℕ} (hk : 1 ≤ k) {w : Cn n} (hw : ‖w‖ < 𝓜.r₀ * √k) :
+    (√k)⁻¹ • w ∈ ball (0 : Cn n) 𝓜.r₀ := by
+  have h : (0 : ℝ) < √k := Real.sqrt_pos.2 (by exact_mod_cast hk)
+  rw [mem_ball_zero_iff, norm_smul, norm_inv, Real.norm_of_nonneg h.le, inv_mul_lt_iff₀ h,
+    mul_comm]
+  exact hw
+
+/-- A scaled chart maps balls to measurable sets. -/
+theorem measurableSet_image_T {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {R : ℝ}
+    (hR : R ≤ 𝓜.r₀ * √k) : MeasurableSet (𝓜.T x k '' ball 0 R) := by
+  have himg : 𝓜.T x k '' ball 0 R = 𝓜.T₀ x '' ((fun w : Cn n ↦ (√k)⁻¹ • w) '' ball 0 R) := by
+    rw [image_image]
+    rfl
+  rw [himg]
+  have hsub : (fun w : Cn n ↦ (√k)⁻¹ • w) '' ball 0 R ⊆ ball 0 𝓜.r₀ := by
+    rintro _ ⟨w, hw, rfl⟩
+    exact 𝓜.inv_sqrt_smul_mem hk ((mem_ball_zero_iff.1 hw).trans_le hR)
+  have h0 : (√(k : ℝ))⁻¹ ≠ 0 := inv_ne_zero (Real.sqrt_pos.2 (by exact_mod_cast hk)).ne'
+  exact (𝓜.volume_image x hx _ hsub
+    ((measurableEmbedding_const_smul₀ h0).measurableSet_image.2 measurableSet_ball)).1
+
 /-- The frame of the level `k` in the scaled chart. -/
 def fr (x : X) (k : ℕ) (w : Cn n) : ℂ := 𝓜.fr₀ x ((√k)⁻¹ • w) ^ k
 

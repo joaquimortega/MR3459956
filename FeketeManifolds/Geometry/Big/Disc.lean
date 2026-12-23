@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Geometry.Big.Basic
 public import FeketeManifolds.Geometry.Big.Weierstrass
-import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
 # Weierstrass polydiscs on the manifold
