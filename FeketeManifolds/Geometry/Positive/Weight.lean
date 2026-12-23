@@ -148,8 +148,6 @@ theorem integral_radial_mul_holomorphic {F : Cn n → ℂ} {r R : ℝ} {β : Cn 
 
 /-! ## Derivatives of `√(1 + k |U|²)` -/
 
-set_option synthInstance.maxHeartbeats 200000 in
--- the norm on `Cn n →L[ℝ] Cn n →L[ℝ] E` is slow to synthesize
 private theorem fderiv_inner_apply_apply {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {U : Cn n → E} {z : Cn n} {k : ℝ}
     (hUd : HasFDerivAt U (fderiv ℝ U z) z) (hU1 : DifferentiableAt ℝ (fderiv ℝ U) z)
@@ -173,8 +171,6 @@ private theorem fderiv_inner_apply_apply {E : Type*} [NormedAddCommGroup E]
   rw [h4]
   ring
 
-set_option synthInstance.maxHeartbeats 200000 in
--- the norm on `Cn n →L[ℝ] Cn n →L[ℝ] ℝ` is slow to synthesize
 /-- The second derivative of `√g`, from the first derivative of `√g` near the point. -/
 private theorem fderiv_two_sqrt_apply {g : Cn n → ℝ} {D : Cn n → Cn n →L[ℝ] ℝ} {z : Cn n}
     (hgz : HasFDerivAt g (D z) z) (hg : 0 < g z) (hDD : HasFDerivAt D (fderiv ℝ D z) z)
@@ -206,8 +202,6 @@ private theorem abs_mul_norm_sq_add_inner_div_le {E : Type*} [NormedAddCommGroup
   refine (abs_real_inner_le_norm _ _).trans ((mul_le_mul hR hc (norm_nonneg _) hR0).trans_eq ?_)
   ring
 
-set_option synthInstance.maxHeartbeats 200000 in
--- the norm on `Cn n →L[ℝ] Cn n →L[ℝ] E` is slow to synthesize
 /-- The Levi form and the derivative of `√(1 + k |U|²)`, from bounds of `U` and its
 derivatives. -/
 theorem abs_hess_sqrt_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

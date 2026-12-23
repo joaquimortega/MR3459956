@@ -41,8 +41,6 @@ theorem exists_bound_fderiv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ 
     ((hf.continuousOn_fderiv_of_isOpen hU (by simp)).mono hKU)
   exact ⟨max 1 M, le_max_left _ _, fun z hz ↦ (hM z hz).trans (le_max_right _ _)⟩
 
-set_option synthInstance.maxHeartbeats 200000 in
--- the norm on `Cn n →L[ℝ] Cn n →L[ℝ] F` is slow to synthesize
 /-- The first two derivatives of a smooth function are bounded on a compact set. -/
 theorem exists_bound_fderiv_two {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : Cn n → F} {U K : Set (Cn n)} (hf : ContDiffOn ℝ ∞ f U) (hU : IsOpen U)
