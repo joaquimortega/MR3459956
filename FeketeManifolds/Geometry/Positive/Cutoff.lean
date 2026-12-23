@@ -96,6 +96,7 @@ theorem cutFun_eq_zero {M : ℝ} (hM : 0 < M) {k : ℕ} {f m : Cn n → ℂ} {z 
     (hz : M ≤ ‖√k • z‖) : cutFun M k f m z = 0 := by
   simp [cutFun, cutoff_eq_zero hM hz]
 
+/-- The norm of a dilation by `√k`. -/
 private theorem norm_sqrt_smul (k : ℕ) (z : Cn n) : ‖√k • z‖ = √k * ‖z‖ := by
   rw [norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
 
@@ -238,22 +239,6 @@ namespace LocalModel
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] {S : SectionSystem X}
   {V : Measure X} {P : Set X} (𝓜 : LocalModel S V n P)
-
-omit [BorelSpace X] in
-/-- The charts of a local model are continuous. -/
-theorem continuousOn_T₀ {x : X} (hx : x ∈ P) : ContinuousOn (𝓜.T₀ x) (ball 0 𝓜.r₀) := by
-  have h : LipschitzOnWith (Real.toNNReal 𝓜.C) (𝓜.T₀ x) (ball 0 𝓜.r₀) :=
-    LipschitzOnWith.of_dist_le_mul fun z hz z' hz' ↦ by
-      rw [Real.coe_toNNReal _ (zero_le_one.trans 𝓜.one_le_C)]
-      exact 𝓜.dist_le x hx z hz z' hz'
-  exact h.continuousOn
-
-omit [BorelSpace X] in
-/-- The charts of a local model are injective. -/
-theorem injOn_T₀ {x : X} (hx : x ∈ P) : InjOn (𝓜.T₀ x) (ball 0 𝓜.r₀) := fun z hz z' hz' h ↦ by
-  have h1 := 𝓜.le_dist x hx z hz z' hz'
-  rw [h, dist_self, mul_zero] at h1
-  exact dist_le_zero.1 h1
 
 /-- The integral over `T₀ x '' s`, in the coordinate. -/
 theorem setIntegral_image {x : X} (hx : x ∈ P) {s : Set (Cn n)} (hs : IsOpen s)

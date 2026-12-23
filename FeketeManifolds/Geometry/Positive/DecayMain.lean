@@ -51,6 +51,7 @@ omit [IsManifold 𝓘(ℝ, Cn n) ∞ X] [CompactSpace X] [IsManifold 𝓘(ℂ, C
   [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] [MeasurableSpace X] in
+/-- The `∂̄` derivatives of a function that vanishes for `‖z‖ ≥ r` are zero for `‖z‖ > r`. -/
 private theorem norm_dbar_eq_zero {h : Cn n → ℂ} {r : ℝ} (h0 : ∀ z, r ≤ ‖z‖ → h z = 0)
     {z : Cn n} (hz : r < ‖z‖) : conjWirtingerDeriv h z = 0 := by
   refine conjWirtingerDeriv_eq_zero_of_eventuallyEq ?_
@@ -92,7 +93,7 @@ omit [CompactSpace X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
 /-- The scalar product of a holomorphic section with a section given by the peak function in a
 chart is the value of the holomorphic section at the centre. -/
-private theorem integral_val_mul_conj_peak [IsFiniteMeasure V] (j : Fin D.𝒜.N) {a : Cn n}
+private theorem integral_val_mul_conj_peak (j : Fin D.𝒜.N) {a : Cn n}
     (hyb : a ∈ ball (D.𝒜.c j) D.𝒜.ρ) {k : ℕ} (hk0 : 0 < k) (hkρ : (√k)⁻¹ < D.𝒜.ρ)
     {G : (L.pow k).ι → X → ℂ} (hGs : (L.pow k).IsSmoothSection G)
     (hGval : ∀ x ∉ (fun z ↦ (D.𝒜.e j).symm (a + z)) '' closedBall (0 : Cn n) (√k)⁻¹,

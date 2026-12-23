@@ -62,6 +62,19 @@ namespace LocalModel
 
 variable {S : SectionSystem X} {V : Measure X} {n : ℕ} {P : Set X} (𝓜 : LocalModel S V n P)
 
+/-- The chart is injective. -/
+theorem injOn_T₀ {x : X} (hx : x ∈ P) : InjOn (𝓜.T₀ x) (ball 0 𝓜.r₀) := by
+  intro z hz z' hz' h
+  have := 𝓜.le_dist x hx z hz z' hz'
+  rw [h, dist_self, mul_zero] at this
+  exact dist_le_zero.1 this
+
+/-- The chart is continuous. -/
+theorem continuousOn_T₀ {x : X} (hx : x ∈ P) : ContinuousOn (𝓜.T₀ x) (ball 0 𝓜.r₀) :=
+  (LipschitzOnWith.of_dist_le_mul (K := 𝓜.C.toNNReal) fun z hz z' hz' ↦ by
+    rw [Real.coe_toNNReal _ (zero_le_one.trans 𝓜.one_le_C)]
+    exact 𝓜.dist_le x hx z hz z' hz').continuousOn
+
 /-- The scaled chart at the level `k`. -/
 def T (x : X) (k : ℕ) (w : Cn n) : X := 𝓜.T₀ x ((√k)⁻¹ • w)
 

@@ -249,6 +249,9 @@ private theorem le_levi_pow {𝒜 : GoodAtlas n X V} {a₀ : ℝ}
   refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg k))
   ring
 
+omit [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
+  [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
+  [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
 /-- **The approximation**: a smooth section `g` which is `χ f e^{kq}` in the normal coordinates,
 and a holomorphic section close to it. -/
 theorem exists_section_cutoff [IsFiniteMeasure V] (hL : L.IsPositive) :

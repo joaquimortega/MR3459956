@@ -43,19 +43,6 @@ section Basics
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] {S : SectionSystem X} {V : Measure X}
   {n : ℕ} {P : Set X} (𝓜 : LocalModel S V n P)
 
-/-- The chart is injective. -/
-theorem injOn_T₀ {x : X} (hx : x ∈ P) : InjOn (𝓜.T₀ x) (ball 0 𝓜.r₀) := by
-  intro z hz z' hz' h
-  have := 𝓜.le_dist x hx z hz z' hz'
-  rw [h, dist_self, mul_zero] at this
-  exact dist_le_zero.1 this
-
-/-- The chart is continuous. -/
-theorem continuousOn_T₀ {x : X} (hx : x ∈ P) : ContinuousOn (𝓜.T₀ x) (ball 0 𝓜.r₀) :=
-  (LipschitzOnWith.of_dist_le_mul (K := 𝓜.C.toNNReal) fun z hz z' hz' ↦ by
-    rw [Real.coe_toNNReal _ (zero_le_one.trans 𝓜.one_le_C)]
-    exact 𝓜.dist_le x hx z hz z' hz').continuousOn
-
 /-- The dilation of level `k` maps the ball of radius `r₀√k` to the ball of the chart. -/
 theorem inv_sqrt_smul_mem {k : ℕ} (hk : 1 ≤ k) {w : Cn n} (hw : ‖w‖ < 𝓜.r₀ * √k) :
     (√k)⁻¹ • w ∈ ball (0 : Cn n) 𝓜.r₀ := by

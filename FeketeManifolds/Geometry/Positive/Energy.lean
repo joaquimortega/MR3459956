@@ -292,12 +292,15 @@ private def dbarSq (E : HermitianLineBundle n X) (j : Fin 𝒜.N) (i₀ : E.ι) 
 
 omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, Cn n) ∞ X]
   [IsFiniteMeasure V] [BorelSpace X] in
+/-- The density of the `∂̄` energy is not negative. -/
 private theorem dbarSq_nonneg (E : HermitianLineBundle n X) (j : Fin 𝒜.N) (i₀ : E.ι) (f : X → ℂ)
     (C : Set X) (y : X) : 0 ≤ 𝒜.dbarSq E j i₀ f C y := by
   unfold dbarSq
   split_ifs <;> positivity
 
 omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsFiniteMeasure V] [BorelSpace X] in
+/-- The density of the `∂̄` energy of a smooth function with compact support in a chart is
+continuous. -/
 private theorem continuous_dbarSq (E : HermitianLineBundle n X) (j : Fin 𝒜.N) (i₀ : E.ι)
     {f : X → ℂ} (hfs : ContMDiff 𝓘(ℝ, Cn n) 𝓘(ℝ, ℂ) ∞ f) {C : Set X} (hCc : IsCompact C)
     (hCs : C ⊆ (𝒜.e j).source) (hCU : C ⊆ E.U i₀) (hf0 : ∀ y ∉ C, f =ᶠ[𝓝 y] 0) :
@@ -337,6 +340,8 @@ private theorem continuous_dbarSq (E : HermitianLineBundle n X) (j : Fin 𝒜.N)
     exact continuousAt_const.congr heq.symm
 
 omit [CompactSpace X] [IsFiniteMeasure V] [BorelSpace X] in
+/-- The `∂̄` energy density of the extended family, in any chart of the atlas, is bounded by the
+density in the chart that contains the support. -/
 private theorem norm_dbar_extendFrame_sq_le (E : HermitianLineBundle n X) (i : Fin 𝒜.N → E.ι)
     (himg : ∀ j, (𝒜.e j).symm '' closedBall (𝒜.c j) (4 * 𝒜.ρ) ⊆ E.U (i j)) {T : ℝ}
     (hT : ∀ j l, ∀ w ∈ closedBall (𝒜.c l) (3 * 𝒜.ρ),
@@ -435,6 +440,7 @@ private theorem norm_dbar_extendFrame_sq_le (E : HermitianLineBundle n X) (i : F
 
 omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, Cn n) ∞ X]
   [IsFiniteMeasure V] in
+/-- The integral of the `∂̄` energy density of a patch, computed in the coordinate of the patch. -/
 private theorem integral_dbarSq_le (E : HermitianLineBundle n X) (i₀ : E.ι) {B : ℝ}
     (p : Patch 𝒜 B) (himg : (𝒜.e p.j).symm '' closedBall (𝒜.c p.j) (4 * 𝒜.ρ) ⊆ E.U i₀)
     {h : Cn n → ℂ} (hh : ContDiff ℝ ∞ h) {M : ℝ} (hM : M < p.r) (h0 : ∀ z, M < ‖z‖ → h z = 0)

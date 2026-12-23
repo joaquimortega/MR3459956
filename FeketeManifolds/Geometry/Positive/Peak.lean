@@ -71,6 +71,7 @@ omit [BorelSpace X] [IsManifold 𝓘(ℝ, Cn n) ∞ X]
   [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
+/-- A point `w` with `‖w‖ < M < r₀√k` comes from a point of the ball of the chart. -/
 private theorem mem_ball_of_scaled {k : ℕ} (hk : 0 < √(k : ℝ)) {M : ℝ}
     (hM : M < P.𝓜.r₀ * √k) {w : Cn n} (hw : ‖w‖ < M) :
     (√(k : ℝ))⁻¹ • w ∈ ball (0 : Cn n) P.𝓜.r₀ ∧ √(k : ℝ) • (√(k : ℝ))⁻¹ • w = w := by
@@ -183,6 +184,7 @@ omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [IsManifold 𝓘(ℂ, C
   [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
+/-- The integral over the annulus is at most the integral over the ball. -/
 private theorem annulusInt_le {M : ℝ} (hM : 0 < M) {f : Cn n → ℂ}
     (hf : ContinuousOn f (closedBall 0 M)) :
     annulusInt M f ≤ ∫ w in ball (0 : Cn n) M, ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2) := by
@@ -202,6 +204,9 @@ private theorem annulusInt_le {M : ℝ} (hM : 0 < M) {f : Cn n → ℂ}
   exact setIntegral_mono_set hi (Eventually.of_forall fun _ ↦ by positivity)
     (Eventually.of_forall sdiff_subset)
 
+omit [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
+  [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
+  [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
 /-- **Lemma 16** in the local model. -/
 theorem hasApprox [IsFiniteMeasure V] (hL : L.IsPositive) : P.𝓜.HasApprox := by
   obtain ⟨Cχ, hCχ, hχ⟩ := exists_fderiv_cutoff_le n
@@ -425,7 +430,7 @@ omit [IsManifold 𝓘(ℝ, Cn n) ∞ X]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
 /-- The norm of the cut-off section of the peak. -/
-private theorem exists_integral_peak_le [IsFiniteMeasure V] : ∃ m : ℝ, 0 ≤ m ∧
+private theorem exists_integral_peak_le : ∃ m : ℝ, 0 ≤ m ∧
     ∀ (x : X) (k : ℕ) (M : ℝ), 1 ≤ √(k : ℝ) → M ^ 3 ≤ √k → M < P.𝓜.r₀ * √k →
       ∀ g : (L.pow k).ι → X → ℂ,
         (∀ z ∈ ball (0 : Cn n) P.𝓜.r₀, g (P.𝓒.i x) (P.𝓜.T₀ x z) =
@@ -739,6 +744,9 @@ private theorem exists_value_le [IsFiniteMeasure V] : ∃ B : ℝ, 0 ≤ B ∧
     ((mul_le_mul_of_nonneg_left hF1 hCs.le).trans_eq ?_))
   ring
 
+omit [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
+  [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
+  [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
 /-- Peak sections of the local model. -/
 theorem hasPeak [IsFiniteMeasure V] (hL : L.IsPositive) : P.𝓜.HasPeak := by
   obtain ⟨Ca, hCa, k₁, hk₁, happ⟩ := P.exists_section_cutoff hL

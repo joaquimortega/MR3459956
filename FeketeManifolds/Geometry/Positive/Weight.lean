@@ -148,6 +148,7 @@ theorem integral_radial_mul_holomorphic {F : Cn n → ℂ} {r R : ℝ} {β : Cn 
 
 /-! ## Derivatives of `√(1 + k |U|²)` -/
 
+/-- The second derivative of `k |U|²`, on the diagonal. -/
 private theorem fderiv_inner_apply_apply {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {U : Cn n → E} {z : Cn n} {k : ℝ}
     (hUd : HasFDerivAt U (fderiv ℝ U z) z) (hU1 : DifferentiableAt ℝ (fderiv ℝ U) z)
@@ -188,6 +189,7 @@ private theorem fderiv_two_sqrt_apply {g : Cn n → ℝ} {D : Cn n → Cn n →L
   rw [hfD.fderiv_eq, (hcd.fun_smul hDD).fderiv]
   simp
 
+/-- The bound of the first term of the second derivative of `√(1 + k |U|²)`. -/
 private theorem abs_mul_norm_sq_add_inner_div_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {k L L₂ R s t : ℝ} {a b c : E} (hk : 0 ≤ k) (hs : 1 ≤ s)
     (hR : ‖b‖ ≤ R) (ha : ‖a‖ ≤ L * t) (hc : ‖c‖ ≤ L₂ * t * t) :

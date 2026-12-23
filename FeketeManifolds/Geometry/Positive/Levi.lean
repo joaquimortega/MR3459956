@@ -84,11 +84,8 @@ theorem levi_weight_eq [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, 
 
 /-- **Positivity is uniform**: the Levi form of the weights of a positive bundle is bounded below
 in the charts of the atlas. -/
-theorem IsPositive.exists_levi_lower [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X]
-    [IsManifold 𝓘(ℝ, Cn n) ∞ X]
-    [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
-    [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
-    [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] (hE : E.IsPositive)
+theorem IsPositive.exists_levi_lower [IsManifold 𝓘(ℂ, Cn n) ∞ X]
+    [IsManifold 𝓘(ℝ, Cn n) ∞ X] (hE : E.IsPositive)
     {i : Fin 𝒜.N → E.ι} (hi : ∀ j, (𝒜.e j).symm '' closedBall (𝒜.c j) (4 * 𝒜.ρ) ⊆ E.U (i j)) :
     ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ (i' : E.ι) (j : Fin 𝒜.N), ∀ z ∈ closedBall (𝒜.c j) (4 * 𝒜.ρ),
       (𝒜.e j).symm z ∈ E.U i' → ∀ v, a₀ * ‖v‖ ^ 2 ≤ levi (E.φ i' ∘ (𝒜.e j).symm) z v := by
