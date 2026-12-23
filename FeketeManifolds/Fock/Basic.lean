@@ -7,6 +7,7 @@ module
 
 public import FeketeManifolds.Fock.Defs
 import TauCeti.Analysis.Complex.HolomorphicFunctions.Montel.Basic
+import AnalysisToolkit.Sequences.Separated
 
 /-!
 # Basic estimates in the Bargmann–Fock space, and weak limits of separated sets
@@ -81,8 +82,35 @@ theorem fockSq_fockShift (a : Cn n) (f : Cn n → ℂ) : fockSq (fockShift a f) 
 
 /-! ## Mean values -/
 
+/-- Multiplication by a complex number of modulus one, as a real linear isometry. -/
+@[expose] noncomputable def rotation {a : ℂ} (ha : ‖a‖ = 1) : Cn n ≃ₗᵢ[ℝ] Cn n where
+  toFun w := a • w
+  invFun w := a⁻¹ • w
+  left_inv w := by
+    have : a ≠ 0 := norm_ne_zero_iff.1 (ha ▸ one_ne_zero)
+    simp [this]
+  right_inv w := by
+    have : a ≠ 0 := norm_ne_zero_iff.1 (ha ▸ one_ne_zero)
+    simp [this]
+  map_add' := smul_add a
+  map_smul' t w := smul_comm a t w
+  norm_map' w := by
+    change ‖a • w‖ = ‖w‖
+    rw [norm_smul, ha, one_mul]
+
+/-- The integral over a ball centred at `0` is invariant under the rotations. -/
+theorem setIntegral_ball_rotation {a : ℂ} (ha : ‖a‖ = 1) (f : Cn n → ℂ) (r : ℝ) :
+    ∫ w in ball (0 : Cn n) r, f (a • w) = ∫ w in ball (0 : Cn n) r, f w := by
+  have h := (rotation (n := n) ha).measurePreserving
+  have hpre : (rotation (n := n) ha) ⁻¹' ball 0 r = ball 0 r := by
+    ext w
+    simp [rotation, norm_smul, ha]
+  have := h.setIntegral_preimage_emb
+    (rotation (n := n) ha).toHomeomorph.measurableEmbedding f (ball 0 r)
+  rwa [hpre] at this
+
 /-- The mean value property on balls, by invariance of the measure under rotations. -/
-private theorem setIntegral_ball_eq_smul {F : Cn n → ℂ} {r s : ℝ} (hsr : s < r)
+theorem setIntegral_ball_eq_smul {F : Cn n → ℂ} {r s : ℝ} (hsr : s < r)
     (hF : DifferentiableOn ℂ F (ball 0 r)) :
     ∫ w in ball (0 : Cn n) s, F w = volume.real (ball (0 : Cn n) s) • F 0 := by
   have hsub : closedBall (0 : Cn n) s ⊆ ball 0 r := closedBall_subset_ball hsr
@@ -90,22 +118,8 @@ private theorem setIntegral_ball_eq_smul {F : Cn n → ℂ} {r s : ℝ} (hsr : s
       circleMap 0 1 θ • w ∈ closedBall (0 : Cn n) s := fun θ w hw ↦ by
     simpa [norm_smul] using hw
   have hrot : ∀ θ : ℝ,
-      ∫ w in ball (0 : Cn n) s, F (circleMap 0 1 θ • w) = ∫ w in ball (0 : Cn n) s, F w := by
-    intro θ
-    have hc : ‖circleMap 0 1 θ‖ = 1 := by simp
-    let e : Cn n ≃ₗᵢ[ℝ] Cn n :=
-      { LinearEquiv.smulOfNeZero ℂ (Cn n) (circleMap 0 1 θ)
-          (by rw [← norm_ne_zero_iff, hc]; exact one_ne_zero) |>.restrictScalars ℝ with
-        norm_map' := fun w ↦ by
-          change ‖circleMap 0 1 θ • w‖ = ‖w‖
-          rw [norm_smul, hc, one_mul] }
-    have h := e.measurePreserving.setIntegral_preimage_emb
-      e.toHomeomorph.measurableEmbedding F (ball 0 s)
-    have hpre : e ⁻¹' ball 0 s = ball 0 s := by
-      ext w
-      simp
-    rw [hpre] at h
-    exact h
+      ∫ w in ball (0 : Cn n) s, F (circleMap 0 1 θ • w) = ∫ w in ball (0 : Cn n) s, F w :=
+    fun θ ↦ setIntegral_ball_rotation (by simp) F s
   have hint : Integrable (Function.uncurry fun (θ : ℝ) (w : Cn n) ↦ F (circleMap 0 1 θ • w))
       ((volume.restrict (Ioc 0 (2 * Real.pi))).prod (volume.restrict (ball 0 s))) := by
     have hcont : ContinuousOn (fun q : ℝ × Cn n ↦ F (circleMap 0 1 q.1 • q.2))
@@ -197,26 +211,12 @@ theorem exists_norm_sq_le_setLIntegral {r : ℝ} (hr : 0 < r) :
 
 /-- In a separated set the points in a bounded region are finitely many. -/
 theorem IsSep.finite_inter_closedBall {δ : ℝ} (hδ : 0 < δ) {Γ : Set (Cn n)} (h : IsSep δ Γ)
-    (M : ℝ) : (Γ ∩ closedBall 0 M).Finite := by
-  obtain ⟨t, -, ht, hcov⟩ := finite_cover_balls_of_compact (isCompact_closedBall (0 : Cn n) M)
-    (half_pos hδ)
-  have h1 : ∀ x : Cn n, (Γ ∩ ball x (δ / 2)).Subsingleton := by
-    intro x a ha b hb
-    by_contra hab
-    have := h a ha.1 b hb.1 hab
-    have := dist_triangle_right a b x
-    have := mem_ball.1 ha.2
-    have := mem_ball.1 hb.2
-    linarith
-  refine (ht.biUnion fun x _ ↦ (h1 x).finite).subset fun a ha ↦ ?_
-  obtain ⟨x, hx, hax⟩ := mem_iUnion₂.1 (hcov ha.2)
-  exact mem_iUnion₂.2 ⟨x, hx, ha.1, hax⟩
+    (M : ℝ) : (Γ ∩ closedBall 0 M).Finite :=
+  AnalysisToolkit.IsSeparatedFor.finite_inter ⟨δ, hδ, h⟩ (isCompact_closedBall _ _).totallyBounded
 
 /-- A separated set is countable. -/
-theorem IsSep.countable {δ : ℝ} (hδ : 0 < δ) {Γ : Set (Cn n)} (h : IsSep δ Γ) : Γ.Countable := by
-  have : Γ ⊆ ⋃ k : ℕ, Γ ∩ closedBall 0 k := fun a ha ↦
-    mem_iUnion.2 ⟨⌈‖a‖⌉₊, ha, mem_closedBall_zero_iff.2 (Nat.le_ceil _)⟩
-  exact (countable_iUnion fun k : ℕ ↦ (h.finite_inter_closedBall hδ k).countable).mono this
+theorem IsSep.countable {δ : ℝ} (hδ : 0 < δ) {Γ : Set (Cn n)} (h : IsSep δ Γ) : Γ.Countable :=
+  AnalysisToolkit.IsSeparatedFor.countable ⟨δ, hδ, h⟩
 
 /-- Plancherel–Pólya inequality on a set: the balls of radius `δ / 2` are disjoint. -/
 theorem exists_fockSum_le {δ : ℝ} (hδ : 0 < δ) :
@@ -266,6 +266,7 @@ theorem exists_norm_le_exp_of_fockSq {f : Cn n → ℂ} (hf : Differentiable ℂ
 
 /-! ## The reproducing formula -/
 
+/-- For `a ≥ 0`, the integral of `2 s e^{-s²}` over `(a, ∞)` is `e^{-a²}`. -/
 private theorem integral_Ioi_two_mul_exp_neg_sq {a : ℝ} (ha : 0 ≤ a) :
     ∫ s in Ioi a, 2 * s * Real.exp (-s ^ 2) = Real.exp (-a ^ 2) := by
   have hd : ∀ s ∈ Ici a, HasDerivAt (fun t : ℝ ↦ -Real.exp (-t ^ 2))
@@ -354,6 +355,7 @@ theorem integrable_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
   rw [Complex.norm_exp]
   simp [← Complex.ofReal_pow]
 
+/-- A function of `BF²` is integrable against the Gaussian weight `e^{-|w|²}`. -/
 private theorem integrable_mul_exp_neg_sq {G : Cn n → ℂ} (hG : Differentiable ℂ G)
     (hG2 : fockSq G ≠ ⊤) : Integrable fun w ↦ G w * Real.exp (-‖w‖ ^ 2) := by
   obtain ⟨B, -, hB⟩ := exists_norm_le_exp_of_fockSq hG hG2
@@ -366,15 +368,19 @@ private theorem integrable_mul_exp_neg_sq {G : Cn n → ℂ} (hG : Differentiabl
   congr 2
   ring
 
-/-- The integral of the Gaussian weight. -/
-theorem integral_exp_neg_sq_norm : ∫ w : Cn n, Real.exp (-‖w‖ ^ 2) = Real.pi ^ n := by
-  have h := GaussianFourier.integral_rexp_neg_mul_sq_norm (V := Cn n) one_pos
+/-- The integrals of the Gaussians on `ℂⁿ`. -/
+theorem integral_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
+    ∫ w : Cn n, Real.exp (-b * ‖w‖ ^ 2) = (Real.pi / b) ^ n := by
+  rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hb]
   have hdim : Module.finrank ℝ (Cn n) = 2 * n := by
     rw [finrank_real_of_complex, finrank_euclideanSpace_fin]
-  simp only [neg_one_mul, div_one, hdim] at h
-  rw [h]
+  rw [hdim]
   push_cast
   rw [mul_div_cancel_left₀ _ two_ne_zero, Real.rpow_natCast]
+
+/-- The integral of the Gaussian weight. -/
+theorem integral_exp_neg_sq_norm : ∫ w : Cn n, Real.exp (-‖w‖ ^ 2) = Real.pi ^ n := by
+  simpa using integral_exp_neg_mul_sq_norm (n := n) one_pos
 
 /-- The reproducing kernel of `BF²` is `π⁻ⁿ e^{⟨z, w⟩}`. The inner product of Mathlib is conjugate
 linear in the first variable. -/

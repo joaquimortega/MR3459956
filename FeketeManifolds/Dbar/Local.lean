@@ -7,9 +7,6 @@ module
 
 public import FeketeManifolds.Defs
 public import FockHypersurfaces.Hormander
-import FockHypersurfaces.Levi
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Local approximation of smooth functions by holomorphic functions
@@ -23,8 +20,8 @@ weight.
 
 The ball is not translated to the origin: the auxiliary weight is `θ₂ ψ + R κ (‖z - c‖²)`.
 The holomorphic function `h` is entire. The `ε` of `exists_holomorphic_near` stands inside the
-integral over the ball of radius `3ρ` (this is how the binder parses), so it is multiplied by the
-volume of the ball; since `ε > 0` is arbitrary this is equivalent.
+integral over the ball of radius `3ρ`, so it is multiplied by the volume of the ball; since
+`ε > 0` is arbitrary this is equivalent.
 -/
 
 public section

@@ -398,7 +398,6 @@ theorem isInterpolationFor_of_lagrange (hS : S.IsRegular V n) {β : X → ℝ}
   have hfmem : f ∈ S.H k := (S.H k).sum_mem fun a ha ↦ (S.H k).smul_mem _ (hQmem a ha)
   have hQle : ∀ a ∈ Λ, ∀ x, ‖Q a x‖ ≤ M / (A * (d : ℝ) ^ (2 * n)) * (‖K x a‖ * ‖K' x a‖) := by
     intro a ha x
-    have : 0 ≤ M := (norm_nonneg _).trans (hle a ha x)
     simp only [hQ, norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (hN0 a).le]
     have h1 : (N a)⁻¹ ≤ (A * (d : ℝ) ^ (2 * n))⁻¹ := inv_anti₀ (by positivity) (hlow a)
     calc (N a)⁻¹ * (‖l a x‖ * ‖K x a‖ * ‖K' x a‖)

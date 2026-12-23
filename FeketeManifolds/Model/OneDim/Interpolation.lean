@@ -68,7 +68,6 @@ private lemma encard_ball_le (𝓜 : LocalModel S V 1 univ) (x : X) {k k' : ℕ}
   set Γ := 𝓜.pull x k' Λ ∩ ball 0 M
   have hfin : (Γ ∩ ball z ρ).Finite :=
     ((𝓜.finite_pull (mem_univ x) k' _).inter_of_left _).inter_of_left _
-  have : 0 ≤ ρ := (mul_pos hq0 (mul_pos hq0 hR)).le.trans hqr
   have hreal : ((Γ ∩ ball z ρ).ncard : ℝ) ≤ (1 - c / 2) * ρ ^ 2 := by
     by_cases hz : ‖z‖ ≤ M + ρ₀
     swap
@@ -164,7 +163,6 @@ private lemma exists_fock_lagrange (𝓜 : LocalModel S V 1 univ) (hiso : 𝓜.I
     fun M hM ↦ ?_⟩
   set η := (1 - q) * (r * (√𝓜.C)⁻¹) / 2 with hη
   have hη0 : 0 < η := by
-    have : 0 < 1 - q := by linarith
     positivity
   obtain ⟨k₁, hk₁, hcount⟩ := hsp (t * (M + ρ₀)) η (by positivity) hη0
   refine ⟨k₁, hk₁, fun k hk k' hk' hkt ↦ ?_⟩
@@ -440,8 +438,6 @@ theorem isInterpolationArray_of_sparse (𝓜 : LocalModel S V 1 univ) (hV : Volu
     exact (Nat.le_ceil _).trans (by exact_mod_cast hn)
   have h1 := hlarge k₁ hkd
   have h2 := hlarge k₂ hke
-  have : (0 : ℝ) ≤ k₁ := Nat.cast_nonneg _
-  have : (0 : ℝ) ≤ k₂ := Nat.cast_nonneg _
   have heε : ε₁ / 2 * k ≤ e := by linarith
   have hek₁ : k₁ ≤ e := Nat.le_floor (by linarith)
   have hek₂ : k₂ ≤ e := Nat.le_floor (by linarith)

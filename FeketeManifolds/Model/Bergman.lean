@@ -37,23 +37,6 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
   {β : X → ℝ}
   {P : Set X}
 
-/-! ### Gaussian integrals on `ℂⁿ` -/
-
-private lemma integral_gauss {b : ℝ} (hb : 0 < b) :
-    ∫ w : Cn n, Real.exp (-b * ‖w‖ ^ 2) = (Real.pi / b) ^ n := by
-  rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hb]
-  have h : finrank ℝ (Cn n) = 2 * n := by
-    rw [finrank_real_of_complex, finrank_euclideanSpace_fin]
-  rw [h]
-  push_cast
-  rw [mul_div_cancel_left₀ _ two_ne_zero, Real.rpow_natCast]
-
-private lemma integrable_gauss {b : ℝ} (hb : 0 < b) :
-    Integrable fun w : Cn n ↦ Real.exp (-b * ‖w‖ ^ 2) := by
-  refine Integrable.of_integral_ne_zero ?_
-  rw [integral_gauss hb]
-  exact (pow_pos (div_pos Real.pi_pos hb) n).ne'
-
 /-- Invariance of `ℂⁿ` under rotations: the mean value property with a radial weight. -/
 private lemma setIntegral_radial {F : Cn n → ℂ} {R R' : ℝ} (hRR : R < R')
     (hF : DifferentiableOn ℂ F (ball 0 R')) {g : ℝ → ℝ} (hg : Continuous g) :
@@ -64,20 +47,8 @@ private lemma setIntegral_radial {F : Cn n → ℂ} {R R' : ℝ} (hRR : R < R')
     hF.continuousOn.mono (closedBall_subset_ball hRR)
   have hrot (θ : ℝ) : ∫ w, F (circleMap 0 1 θ • w) * (g ‖w‖ : ℂ) ∂μ
       = ∫ w, F w * (g ‖w‖ : ℂ) ∂μ := by
-    let e : Cn n ≃ₗᵢ[ℝ] Cn n :=
-      { LinearEquiv.smulOfNeZero ℂ (Cn n) (circleMap 0 1 θ)
-          (circleMap_ne_center one_ne_zero) |>.restrictScalars ℝ with
-        norm_map' := fun w ↦ by
-          change ‖circleMap 0 1 θ • w‖ = ‖w‖
-          rw [norm_smul, norm_circleMap_zero, abs_one, one_mul] }
-    have he : ∀ w, e w = circleMap 0 1 θ • w := fun _ ↦ rfl
-    have h1 := e.measurePreserving.setIntegral_preimage_emb
-      e.toHomeomorph.measurableEmbedding (fun w ↦ F w * (g ‖w‖ : ℂ)) (ball 0 R)
-    have h2 : e ⁻¹' ball 0 R = ball 0 R := by
-      ext w
-      simp
-    rw [h2] at h1
-    simpa only [he, norm_smul, norm_circleMap_zero, abs_one, one_mul] using h1
+    simpa [norm_smul] using setIntegral_ball_rotation (a := circleMap 0 1 θ) (by simp)
+      (fun w ↦ F w * (g ‖w‖ : ℂ)) R
   have hcircle (w : Cn n) (hw : w ∈ ball (0 : Cn n) R) :
       ∫ θ in (0)..2 * Real.pi, F (circleMap 0 1 θ • w) = (2 * Real.pi) • F 0 := by
     have hd : DiffContOnCl ℂ (fun t : ℂ ↦ F (t • w)) (ball 0 |(1 : ℝ)|) := by
@@ -154,9 +125,7 @@ private lemma weight_le {C r q : ℝ} (hC : 0 ≤ C) (hr : 0 ≤ r) (hq : 1 ≤ 
         Real.exp (-r ^ 2) ≤
       Real.exp (-1 * r ^ 2) +
         625 * (C ^ 2 + 2 * C * (1 + C ^ 2)) / q * Real.exp (-(1 / 2) * r ^ 2) := by
-  have : 0 < q := lt_of_lt_of_le one_pos hq
   set E := min (C * r ^ 3 / q) (r ^ 2 / 8)
-  have : 0 ≤ E := le_min (by positivity) (by positivity)
   have h1 : Real.exp (2 * E) ≤ 1 + 2 * (C * r ^ 3 / q) * Real.exp (r ^ 2 / 4) := by
     have h : Real.exp (2 * E) - 1 ≤ 2 * E * Real.exp (2 * E) := by
       have := Real.add_one_le_exp (-(2 * E))
@@ -224,11 +193,13 @@ private lemma weight_le {C r q : ℝ} (hC : 0 ≤ C) (hr : 0 ≤ r) (hq : 1 ≤ 
 namespace LocalModel
 
 omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
+/-- The constant `D x` of the local model lies between `C⁻¹` and `C`. -/
 private lemma D_mem (𝓜 : LocalModel S V n univ) (x : X) : 𝓜.C⁻¹ ≤ 𝓜.D x ∧ 𝓜.D x ≤ 𝓜.C := by
   have h := 𝓜.J_mem x (mem_univ x) 0 (mem_ball_self 𝓜.r₀_pos)
   exact ⟨h.1, h.2.1⟩
 
 omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
+/-- The constant `D x` of the local model is positive. -/
 private lemma D_pos (𝓜 : LocalModel S V n univ) (x : X) : 0 < 𝓜.D x :=
   lt_of_lt_of_le (inv_pos.2 (lt_of_lt_of_le one_pos 𝓜.one_le_C)) (D_mem 𝓜 x).1
 
@@ -263,10 +234,9 @@ private lemma setIntegral_weight_le {C q D R : ℝ} (hC : 0 ≤ C) (hq : 1 ≤ q
         Real.exp (-‖w‖ ^ 2) / D) :
     ∫ w in ball (0 : Cn n) R, g w ^ 2 ≤ ((∫ w in ball (0 : Cn n) R, Real.exp (-1 * ‖w‖ ^ 2)) +
       625 * (C ^ 2 + 2 * C * (1 + C ^ 2)) * (2 * Real.pi) ^ n / q) / D := by
-  have : 0 < q := lt_of_lt_of_le one_pos hq
   set B := 625 * (C ^ 2 + 2 * C * (1 + C ^ 2))
-  have hi1 := (integrable_gauss (n := n) one_pos).integrableOn (s := ball 0 R)
-  have hi2 := (integrable_gauss (n := n) (b := 1 / 2) (by norm_num)).const_mul (B / q)
+  have hi1 := (integrable_exp_neg_mul_sq_norm (n := n) one_pos).integrableOn (s := ball 0 R)
+  have hi2 := (integrable_exp_neg_mul_sq_norm (n := n) (b := 1 / 2) (by norm_num)).const_mul (B / q)
   have hle : ∫ w in ball (0 : Cn n) R, g w ^ 2 ≤ ∫ w in ball (0 : Cn n) R,
       (Real.exp (-1 * ‖w‖ ^ 2) + B / q * Real.exp (-(1 / 2) * ‖w‖ ^ 2)) / D := by
     refine setIntegral_mono_on hgi ((hi1.add hi2.integrableOn).div_const D)
@@ -276,7 +246,7 @@ private lemma setIntegral_weight_le {C q D R : ℝ} (hC : 0 ≤ C) (hq : 1 ≤ q
   rw [integral_div, integral_add hi1 hi2.integrableOn]
   refine div_le_div_of_nonneg_right (add_le_add le_rfl ?_) hD.le
   refine (setIntegral_le_integral hi2 (ae_of_all _ fun w ↦ by positivity)).trans (le_of_eq ?_)
-  rw [integral_const_mul, integral_gauss (by norm_num : (0 : ℝ) < 1 / 2)]
+  rw [integral_const_mul, integral_exp_neg_mul_sq_norm (by norm_num : (0 : ℝ) < 1 / 2)]
   ring
 
 omit [V.IsOpenPosMeasure] [IsFiniteMeasure V] [BorelSpace X] [CompactSpace X] in
@@ -410,19 +380,21 @@ private lemma setIntegral_gauss_ge {R : ℝ} (hR : 0 ≤ R) :
     Real.pi ^ n - (2 * Real.pi) ^ n * Real.exp (-R ^ 2 / 2) ≤
       ∫ w in ball (0 : Cn n) R, Real.exp (-1 * ‖w‖ ^ 2) := by
   have h1 := integral_add_compl (measurableSet_ball (x := (0 : Cn n)) (ε := R))
-    (integrable_gauss (n := n) one_pos)
-  rw [integral_gauss one_pos, div_one] at h1
-  have hi := (integrable_gauss (n := n) (b := 1 / 2) (by norm_num)).const_mul
+    (integrable_exp_neg_mul_sq_norm (n := n) one_pos)
+  rw [integral_exp_neg_mul_sq_norm one_pos, div_one] at h1
+  have hi := (integrable_exp_neg_mul_sq_norm (n := n) (b := 1 / 2) (by norm_num)).const_mul
     (Real.exp (-R ^ 2 / 2))
   have h2 : ∫ w in (ball (0 : Cn n) R)ᶜ, Real.exp (-1 * ‖w‖ ^ 2) ≤
       (2 * Real.pi) ^ n * Real.exp (-R ^ 2 / 2) := by
-    refine (setIntegral_mono_on (integrable_gauss one_pos).integrableOn hi.integrableOn
+    refine (setIntegral_mono_on (integrable_exp_neg_mul_sq_norm one_pos).integrableOn
+      hi.integrableOn
       measurableSet_ball.compl fun w hw ↦ ?_).trans
       ((setIntegral_le_integral hi (ae_of_all _ fun w ↦ by positivity)).trans (le_of_eq ?_))
     · rw [mem_compl_iff, mem_ball_zero_iff, not_lt] at hw
       rw [← Real.exp_add, Real.exp_le_exp]
       nlinarith [pow_le_pow_left₀ hR hw 2]
-    · rw [integral_const_mul, integral_gauss (by norm_num : (0 : ℝ) < 1 / 2), mul_comm]
+    · rw [integral_const_mul, integral_exp_neg_mul_sq_norm (by norm_num : (0 : ℝ) < 1 / 2),
+        mul_comm]
       ring
   linarith
 
@@ -435,8 +407,6 @@ private lemma gauss_ratio_le {P B T q I : ℝ} (hP : 0 < P) (hB : 0 ≤ B) (hT :
   have hI0 : 0 < I := lt_of_lt_of_le (by positivity) hI2
   set a := 2 * B / P with ha
   set b := 2 * T / P with hb
-  have : 0 ≤ a := by positivity
-  have : 0 ≤ b := by positivity
   have h1 : 1 + B / q / I ≤ 1 + a / q := by
     have : B / q / I ≤ B / q / (P / 2) :=
       div_le_div_of_nonneg_left (by positivity) (by positivity) hI2
@@ -452,8 +422,6 @@ private lemma gauss_ratio_le {P B T q I : ℝ} (hP : 0 < P) (hB : 0 ≤ B) (hT :
     have h7 : (P - T / q) * (1 + b / q) ≤ (1 + b / q) * I := by
       rw [mul_comm]
       exact mul_le_mul_of_nonneg_left hIge (by positivity)
-    have : (P - T / q) * (1 + b / q) = P + (T / q) * (1 - b / q) := by
-      linear_combination h5
     nlinarith [mul_nonneg h6 (sub_nonneg.2 h4)]
   have h3 : (1 + a / q) * (1 + b / q) ≤ 1 + (a + b + a * b) / q := by
     have h4 : a * b / q ^ 2 ≤ a * b / q :=
@@ -476,19 +444,16 @@ private lemma kernel_le (𝓜 : LocalModel S V n univ) :
   have hr := 𝓜.r₀_pos
   have hC0 : 0 < 𝓜.C := lt_of_lt_of_le one_pos 𝓜.one_le_C
   set T := (2 * Real.pi) ^ n * (8 / 𝓜.r₀ ^ 2) with hT
-  have hT0 : 0 < T := by have := Real.pi_pos; positivity
+  have hT0 : 0 < T := by positivity
   set B := 625 * (𝓜.C ^ 2 + 2 * 𝓜.C * (1 + 𝓜.C ^ 2)) * (2 * Real.pi) ^ n
-  have hB0 : 0 < B := by have := Real.pi_pos; positivity
+  have hB0 : 0 < B := by positivity
   set a := 2 * B / P
   set b := 2 * T / P
-  have : 0 < a := by positivity
-  have : 0 < b := by positivity
   refine ⟨a + b + a * b, by positivity, ⌈b ^ 2⌉₊ + 1, by omega, fun k hk x ↦ ?_⟩
   have hk1 : 1 ≤ k := by omega
   have hq : 1 ≤ √(k : ℝ) := Real.one_le_sqrt.2 (by exact_mod_cast hk1)
   set q := √(k : ℝ) with hqdef
   have hq0 : 0 < q := lt_of_lt_of_le one_pos hq
-  have : q ^ 2 = k := Real.sq_sqrt (Nat.cast_nonneg k)
   have hbq : b ≤ q := by
     refine Real.le_sqrt_of_sq_le ((Nat.le_ceil _).trans ?_)
     exact_mod_cast (show ⌈b ^ 2⌉₊ ≤ k by omega)
@@ -532,7 +497,6 @@ private lemma kernel_le (𝓜 : LocalModel S V n univ) :
   rw [hB'] at h
   have hfin : (I + B / q) / I ^ 2 ≤ (1 + (a + b + a * b) / q) / P :=
     gauss_ratio_le hP0 hB0.le hT0.le hq hbq hIge hI2
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
   have hrhs : 1 / (P * 𝓜.D x) * (k : ℝ) ^ n * (1 + (a + b + a * b) / q) =
       (k : ℝ) ^ n / 𝓜.D x * ((1 + (a + b + a * b) / q) / P) := by ring
   rw [hrhs]
@@ -559,11 +523,9 @@ theorem abs_kernel_sub_le (𝓜 : LocalModel S V n univ) (hM : 𝓜.HasPeak) :
   obtain ⟨E, hE, k₁, hk₁, hup⟩ := kernel_le 𝓜
   obtain ⟨Cp, hCp, k₂, _, hpeak⟩ := hM
   have hC0 : 0 < 𝓜.C := lt_of_lt_of_le one_pos 𝓜.one_le_C
-  have : 0 < Real.pi ^ n := pow_pos Real.pi_pos n
   refine ⟨𝓜.C / Real.pi ^ n * (E + Cp), by positivity, max k₁ k₂, le_max_of_le_left hk₁,
     fun k hk x ↦ ?_⟩
   have hk1 : 1 ≤ k := le_trans hk₁ (le_trans (le_max_left _ _) hk)
-  have : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk1)
   have hk0 : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
   have hD := D_pos 𝓜 x
   have hu := hup k (le_trans (le_max_left _ _) hk) x
@@ -590,7 +552,6 @@ theorem abs_kernel_sub_le (𝓜 : LocalModel S V n univ) (hM : 𝓜.HasPeak) :
       refine h4.trans (le_of_eq ?_)
       rw [hβ]
       field_simp
-    have : 0 ≤ Cp / √k := by positivity
     rcases le_total (Cp / √k) 1 with h6 | h6
     · refine (mul_le_mul_of_nonneg_right h3 (sub_nonneg.2 h6)).trans ?_
       have : 0 ≤ K * (Cp / √k) ^ 2 := mul_nonneg (norm_nonneg _) (sq_nonneg _)
@@ -679,38 +640,6 @@ theorem isPositive (𝓜 : LocalModel S V n univ) (hM : 𝓜.HasPeak)
   · linarith [h1.2]
   · linarith [h1.1]
 
-omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
-/-- The size of the frame of level `k` on bounded sets. -/
-private lemma norm_fr_eq (𝓜 : LocalModel S V n univ) (x : X) {k : ℕ} (hk : 1 ≤ k) {w : Cn n}
-    (hw : ‖w‖ < 𝓜.r₀ * √k) : ∃ ε : ℝ, |ε| ≤ 𝓜.C * ‖w‖ ^ 3 / √k ∧ |ε| ≤ ‖w‖ ^ 2 / 8 ∧
-      ‖𝓜.fr x k w‖ = Real.exp (‖w‖ ^ 2 / 2 + ε) := by
-  have hq0 : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
-  have hqq : √(k : ℝ) ^ 2 = k := Real.sq_sqrt (Nat.cast_nonneg k)
-  have hn : ‖(√(k : ℝ))⁻¹ • w‖ = ‖w‖ / √k := by
-    rw [norm_smul, norm_inv, Real.norm_of_nonneg hq0.le, inv_mul_eq_div]
-  have hz : (√(k : ℝ))⁻¹ • w ∈ ball (0 : Cn n) 𝓜.r₀ := by
-    rw [mem_ball_zero_iff, hn, div_lt_iff₀ hq0]
-    exact hw
-  obtain ⟨ε, h1, h2, h3⟩ := 𝓜.norm_fr x (mem_univ x) _ hz
-  rw [hn] at h1 h2 h3
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hk1 : (k : ℝ) ≠ 0 := by positivity
-  refine ⟨k * ε, ?_, ?_, ?_⟩
-  · rw [abs_mul, abs_of_nonneg hk0]
-    refine (mul_le_mul_of_nonneg_left h2 hk0).trans (le_of_eq ?_)
-    have : √(k : ℝ) ^ 3 = k * √k := by rw [pow_succ, hqq]
-    rw [div_pow, this]
-    field_simp
-  · rw [abs_mul, abs_of_nonneg hk0]
-    refine (mul_le_mul_of_nonneg_left h3 hk0).trans (le_of_eq ?_)
-    rw [div_pow, hqq]
-    field_simp
-  · unfold LocalModel.fr
-    rw [norm_pow, h1, ← Real.exp_natCast_mul]
-    congr 1
-    rw [div_pow, hqq]
-    field_simp
-
 /-- The kernel of level `k` in the scaled coordinates at `x`, normalized. -/
 private noncomputable def scaledKernel (𝓜 : LocalModel S V n univ) (x : X) (k : ℕ)
     (w w' : Cn n) : ℂ :=
@@ -718,6 +647,7 @@ private noncomputable def scaledKernel (𝓜 : LocalModel S V n univ) (x : X) (k
     kernel V (S.H k) (𝓜.T x k w) (𝓜.T x k w') * conj (𝓜.fr x k w'))
 
 omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
+/-- The modulus of the scaled kernel in terms of the frames and of the Bergman kernel. -/
 private lemma norm_scaledKernel (𝓜 : LocalModel S V n univ) (x : X) (k : ℕ) (w w' : Cn n) :
     ‖scaledKernel 𝓜 x k w w'‖ = Real.pi ^ n * 𝓜.D x / (k : ℝ) ^ n *
       (‖𝓜.fr x k w‖ * ‖kernel V (S.H k) (𝓜.T x k w) (𝓜.T x k w')‖ * ‖𝓜.fr x k w'‖) := by
@@ -742,15 +672,13 @@ private lemma norm_scaledKernel_le (𝓜 : LocalModel S V n univ) (M : ℝ) :
       ‖w‖ < 𝓜.r₀ * √k → ‖w'‖ < 𝓜.r₀ * √k → ‖scaledKernel 𝓜 x k w w'‖ ≤ A := by
   obtain ⟨E, hE, k₀, hk₀, h⟩ := kernel_le 𝓜
   have hC0 : 0 < 𝓜.C := lt_of_lt_of_le one_pos 𝓜.one_le_C
-  have : 0 < Real.pi ^ n := pow_pos Real.pi_pos n
   set F := Real.exp (M ^ 2 / 2 + M ^ 2 / 8) with hF
   refine ⟨F * F * (𝓜.C * 𝓜.C * (1 + E)), k₀, hk₀, fun k hk x w w' hw hw' hwr hwr' ↦ ?_⟩
   have hk1 : 1 ≤ k := le_trans hk₀ hk
   have hq : 1 ≤ √(k : ℝ) := Real.one_le_sqrt.2 (by exact_mod_cast hk1)
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
   have hD := D_pos 𝓜 x
   have hfr (u : Cn n) (hu : ‖u‖ ≤ M) (hur : ‖u‖ < 𝓜.r₀ * √k) : ‖𝓜.fr x k u‖ ≤ F := by
-    obtain ⟨ε, -, h2, h3⟩ := norm_fr_eq 𝓜 x hk1 hur
+    obtain ⟨ε, -, h2, h3⟩ := 𝓜.exists_norm_fr (mem_univ x) hk1 hur
     rw [h3, hF, Real.exp_le_exp]
     have h4 := pow_le_pow_left₀ (norm_nonneg u) hu 2
     linarith [le_abs_self ε]
@@ -785,6 +713,7 @@ private lemma norm_scaledKernel_le (𝓜 : LocalModel S V n univ) (M : ℝ) :
   gcongr
   exact (D_mem 𝓜 x).2
 
+/-- If the levels `κ j` tend to infinity, so do their square roots. -/
 private lemma tendsto_sqrt_level {l : Filter ℕ} {κ : ℕ → ℕ} (hκ : Tendsto κ l atTop) :
     Tendsto (fun j ↦ √(κ j : ℝ)) l atTop :=
   Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hκ)
@@ -846,7 +775,6 @@ private lemma tendsto_kernel_ratio (𝓜 : LocalModel S V n univ) (hM : 𝓜.Has
     {l : Filter ℕ} (κ : ℕ → ℕ) (hκ : Tendsto κ l atTop) (y : ℕ → X) :
     Tendsto (fun j ↦ ‖kernel V (S.H (κ j)) (y j) (y j)‖ /
       (1 / (Real.pi ^ n * 𝓜.D (y j)) * (κ j : ℝ) ^ n)) l (𝓝 1) := by
-  have : 0 < 𝓜.C := lt_of_lt_of_le one_pos 𝓜.one_le_C
   have hP0 : 0 < Real.pi ^ n := pow_pos Real.pi_pos n
   have hinv : Tendsto (fun j ↦ (√(κ j : ℝ))⁻¹) l (𝓝 0) :=
     tendsto_inv_atTop_zero.comp (tendsto_sqrt_level hκ)
@@ -858,7 +786,6 @@ private lemma tendsto_kernel_ratio (𝓜 : LocalModel S V n univ) (hM : 𝓜.Has
   filter_upwards [hκ.eventually_ge_atTop k₀] with j hj
   have hk1 : 1 ≤ κ j := le_trans hk₀ hj
   have hk0 : (0 : ℝ) < (κ j : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
-  have : 0 < √(κ j : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk1)
   have hDy := D_pos 𝓜 (y j)
   have h1 := h (κ j) hj (y j)
   set β := 1 / (Real.pi ^ n * 𝓜.D (y j)) with hβ
@@ -888,7 +815,7 @@ private lemma tendsto_norm_fr_sq (𝓜 : LocalModel S V n univ) {l : Filter ℕ}
       |ε| ≤ 𝓜.C * ‖u j‖ ^ 3 / √(κ j : ℝ) ∧
         ‖𝓜.fr (x j) (κ j) (u j)‖ ^ 2 = Real.exp (‖u j‖ ^ 2 + 2 * ε) := by
     by_cases hj : 1 ≤ κ j ∧ ‖u j‖ < 𝓜.r₀ * √(κ j : ℝ)
-    · obtain ⟨ε, h3, -, h4⟩ := norm_fr_eq 𝓜 (x j) hj.1 hj.2
+    · obtain ⟨ε, h3, -, h4⟩ := 𝓜.exists_norm_fr (mem_univ (x j)) hj.1 hj.2
       refine ⟨ε, fun _ ↦ ⟨h3, ?_⟩⟩
       rw [h4, ← Real.exp_natCast_mul]
       congr 1
@@ -926,7 +853,6 @@ private lemma tendsto_scaledKernel_diag (𝓜 : LocalModel S V n univ) (hM : �
   rw [mul_one, mul_one] at hall
   refine hall.congr' ?_
   filter_upwards [hκ.eventually_ge_atTop 1] with j hj
-  have : (0 : ℝ) < (κ j : ℝ) ^ n := pow_pos (by exact_mod_cast hj) n
   have hD := D_pos 𝓜 (x j)
   have hDy := D_pos 𝓜 (𝓜.T (x j) (κ j) (u j))
   rw [Function.comp, scaledKernel, mul_right_comm (𝓜.fr (x j) (κ j) (u j)), Complex.mul_conj',

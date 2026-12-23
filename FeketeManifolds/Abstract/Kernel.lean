@@ -27,6 +27,7 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
   {V : Measure X} [IsFiniteMeasure V] [V.IsOpenPosMeasure] {H : Submodule ℂ (X → ℂ)}
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- The modulus of a section is continuous. -/
 theorem IsSectionSpace.continuous_norm (hH : IsSectionSpace H) {s : X → ℂ} (hs : s ∈ H) :
     Continuous fun x ↦ ‖s x‖ := by
   have h : (fun x ↦ ‖s x‖) = fun x ↦ √(s x * conj (s x)).re := by
@@ -35,28 +36,40 @@ theorem IsSectionSpace.continuous_norm (hH : IsSectionSpace H) {s : X → ℂ} (
   rw [h]
   exact (Complex.continuous_re.comp (hH.continuous_mul_conj s hs s hs)).sqrt
 
-omit [V.IsOpenPosMeasure] in
-private theorem integrable_mul_conj (hH : IsSectionSpace H) {s t : X → ℂ} (hs : s ∈ H)
-    (ht : t ∈ H) : Integrable (fun x ↦ s x * conj (t x)) V :=
+omit [V.IsOpenPosMeasure] [IsFiniteMeasure V] in
+/-- The product of a section and a conjugate section is integrable for every finite measure. -/
+theorem IsSectionSpace.integrable_mul_conj (hH : IsSectionSpace H) (μ : Measure X)
+    [IsFiniteMeasure μ] {s t : X → ℂ} (hs : s ∈ H) (ht : t ∈ H) :
+    Integrable (fun x ↦ s x * conj (t x)) μ :=
   (hH.continuous_mul_conj s hs t ht).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
+omit [V.IsOpenPosMeasure] [IsFiniteMeasure V] in
+/-- The square of the modulus of a section is integrable for every finite measure. -/
+theorem IsSectionSpace.integrable_norm_sq (hH : IsSectionSpace H) (μ : Measure X)
+    [IsFiniteMeasure μ] {s : X → ℂ} (hs : s ∈ H) : Integrable (fun x ↦ ‖s x‖ ^ 2) μ :=
+  ((hH.continuous_norm hs).pow 2).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+
 omit [MetricSpace X] [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
+/-- The scalar product `ip` is Hermitian: conjugating it exchanges its arguments. -/
 private theorem conj_ip (s t : X → ℂ) : conj (ip V s t) = ip V t s := by
   rw [ip, ip, ← integral_conj]
   exact integral_congr_ae (.of_forall fun x ↦ by simp [mul_comm])
 
 omit [MetricSpace X] [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
-private theorem ip_self (s : X → ℂ) : ip V s s = ((∫ x, ‖s x‖ ^ 2 ∂V : ℝ) : ℂ) := by
+/-- The scalar product of a function with itself is the integral of the square of its modulus. -/
+theorem ip_self (μ : Measure X) (s : X → ℂ) : ip μ s s = ((∫ x, ‖s x‖ ^ 2 ∂μ : ℝ) : ℂ) := by
   rw [ip, ← integral_complex_ofReal]
   exact integral_congr_ae (.of_forall fun x ↦ by simp [Complex.mul_conj'])
 
 omit [V.IsOpenPosMeasure] in
+/-- The scalar product `ip` is linear over finite sums in its first argument. -/
 private theorem ip_sum_left (hH : IsSectionSpace H) {ι : Type*} (u : Finset ι) (c : ι → ℂ)
     (f : ι → H) {t : X → ℂ} (ht : t ∈ H) :
     ip V ((∑ i ∈ u, c i • f i : H) : X → ℂ) t = ∑ i ∈ u, c i * ip V (f i) t := by
   simp only [ip, ← integral_const_mul]
-  rw [← integral_finsetSum _ fun i _ ↦ (integrable_mul_conj hH (f i).property ht).const_mul (c i)]
+  rw [← integral_finsetSum _ fun i _ ↦ (hH.integrable_mul_conj V (f i).property ht).const_mul (c i)]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
   simp [Finset.sum_mul, mul_assoc]
 
@@ -69,6 +82,8 @@ private theorem ip_eq_repr (hH : IsSectionSpace H) {b : Basis (Fin (finrank ℂ 
   simp [hb _ j]
 
 omit [V.IsOpenPosMeasure] in
+/-- A section is the sum of its coefficients in an orthonormal basis times the basis
+elements, at every point. -/
 private theorem expansion (hH : IsSectionSpace H) {b : Basis (Fin (finrank ℂ H)) ℂ H}
     (hb : IsONB V H b) {s : X → ℂ} (hs : s ∈ H) (x : X) :
     s x = ∑ j, ip V s (b j) * (b j : X → ℂ) x := by
@@ -78,6 +93,7 @@ private theorem expansion (hH : IsSectionSpace H) {b : Basis (Fin (finrank ℂ H
   rw [← h]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [← ip_eq_repr hH hb ⟨s, hs⟩ j]
 
+/-- A space of sections has an orthonormal basis. -/
 theorem exists_isONB (hH : IsSectionSpace H) : ∃ b, IsONB V H b := by
   have := hH.finiteDimensional
   let core : InnerProductSpace.Core ℂ H :=
@@ -90,8 +106,8 @@ theorem exists_isONB (hH : IsSectionSpace H) : ∃ b, IsONB V H b := by
       add_left := fun s t u ↦ by
         change ip V u ((s : X → ℂ) + t) = ip V u s + ip V u t
         simp only [ip]
-        rw [← integral_add (integrable_mul_conj hH u.property s.property)
-          (integrable_mul_conj hH u.property t.property)]
+        rw [← integral_add (hH.integrable_mul_conj V u.property s.property)
+          (hH.integrable_mul_conj V u.property t.property)]
         exact integral_congr_ae (.of_forall fun x ↦ by simp [mul_add])
       smul_left := fun s t c ↦ by
         change ip V t (c • (s : X → ℂ)) = conj c * ip V t s
@@ -194,7 +210,7 @@ theorem reproducing (hH : IsSectionSpace H) {s : X → ℂ} (hs : s ∈ H) (x : 
     rw [kernel_eq_sum hH hb, Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ ↦ by ring
   simp_rw [h]
-  rw [integral_finsetSum _ fun j _ ↦ (integrable_mul_conj hH hs (b j).property).const_mul _,
+  rw [integral_finsetSum _ fun j _ ↦ (hH.integrable_mul_conj V hs (b j).property).const_mul _,
     expansion hH hb hs x]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [integral_const_mul, mul_comm, ip]
@@ -222,6 +238,7 @@ theorem integral_norm_kernel_sq (hH : IsSectionSpace H) (x : X) :
   rw [integral_complex_ofReal, kernel_self x] at h
   exact_mod_cast h
 
+/-- The modulus of the Bergman kernel is continuous on `X × X`. -/
 theorem continuous_norm_kernel (hH : IsSectionSpace H) :
     Continuous fun p : X × X ↦ ‖kernel V H p.1 p.2‖ := by
   obtain ⟨b, hb⟩ := exists_isONB (V := V) hH
@@ -244,6 +261,8 @@ theorem continuous_norm_kernel (hH : IsSectionSpace H) :
   exact (hc.comp continuous_fst).mul (Complex.continuous_conj.comp (hc.comp continuous_snd))
 
 omit [V.IsOpenPosMeasure] in
+/-- The Bergman function is the sum of the squared moduli of the elements of an orthonormal
+basis. -/
 private theorem norm_kernel_self_eq_sum (hH : IsSectionSpace H)
     {b : Basis (Fin (finrank ℂ H)) ℂ H} (hb : IsONB V H b) (x : X) :
     ‖kernel V H x x‖ = ∑ j, ‖(b j : X → ℂ) x‖ ^ 2 := by
@@ -262,8 +281,7 @@ theorem integral_norm_kernel_self (hH : IsSectionSpace H) :
   simp_rw [norm_kernel_self_eq_sum hH hb]
   rw [integral_finsetSum]
   · simp [h1]
-  · exact fun j _ ↦ ((hH.continuous_norm (b j).property).pow 2).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
+  · exact fun j _ ↦ hH.integrable_norm_sq V (b j).property
 
 /-- `|s(x)|² ≤ Π(x, x) ‖s‖²`. -/
 theorem norm_sq_le_kernel (hH : IsSectionSpace H) {s : X → ℂ} (hs : s ∈ H) (x : X) :
@@ -296,7 +314,6 @@ theorem SectionSystem.IsRegular.sum_le {S : SectionSystem X} {n : ℕ} (hS : S.I
     (((S.isSectionSpace k).continuous_norm hs).rpow_const
       fun _ ↦ Or.inr (by linarith)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  have : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hdisj : (Λ : Set X).PairwiseDisjoint fun x ↦ ball x (δ / 2 / √k) := by
     intro x hx y hy hxy
     refine ball_disjoint_ball ?_

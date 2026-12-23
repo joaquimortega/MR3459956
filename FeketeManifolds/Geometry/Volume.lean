@@ -23,8 +23,7 @@ estimates for the volume of balls and shells, among them (37).
   `BeurlingLandau/Manifold/Bridge.lean`, with the change from the basis `Module.finBasis` to the
   orthonormal basis `realVec`; the estimates are in `Geometry/Volume/Balls.lean`.
 * The shells are estimated as in that project (the exponential map read in a trivialization of the
-  tangent bundle, and the area formula), not with Hausdorff measures as in
-  `blueprint/B_geometry.md`.
+  tangent bundle, and the area formula).
 -/
 
 public section
@@ -216,7 +215,6 @@ theorem IsVolume.volumeBounds (hn : 1 ≤ n) (hV : IsVolume n V) : VolumeBounds 
       rw [ball_zero, sdiff_empty, zero_add] at h
       rwa [mul_assoc, ← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ 2 * n)] at h
   set D := diam (univ : Set X)
-  have hD : 0 ≤ D := diam_nonneg
   set ρ := r₀ / 2 with hρ
   have hρ0 : 0 < ρ := half_pos hr₀
   have hlow (x : X) (r : ℝ) (hr : 0 < r) (hr' : r < r₀) :
@@ -224,7 +222,6 @@ theorem IsVolume.volumeBounds (hn : 1 ≤ n) (hV : IsVolume n V) : VolumeBounds 
     have h := (abs_le.1 (hsmall r hr hr' x)).1
     linarith
   set q := min 1 (ρ / (D + 1))
-  have : 0 < q := lt_min one_pos (div_pos hρ0 (by linarith))
   refine ⟨c₀ / 2 * q ^ (2 * n), by positivity, fun x r hr hrD ↦ ?_⟩
   rcases hr.eq_or_lt with rfl | hr
   · rw [zero_pow (by omega), mul_zero]

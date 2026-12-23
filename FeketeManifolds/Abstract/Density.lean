@@ -38,7 +38,6 @@ namespace DensityAux
 
 /-- The critical density is positive. -/
 theorem crit_pos (n : ℕ) : 0 < criticalDensity n := by
-  have := Real.pi_pos
   rw [criticalDensity]; positivity
 
 omit [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
@@ -139,10 +138,8 @@ theorem exists_abs_integral_kernel_sub_le (hn : 1 ≤ n) (hV : VolumeBounds V (2
   obtain ⟨C, hC, k₀, hk₀, has⟩ := hP.asymptotics
   obtain ⟨Cv, hCv, hball⟩ := hV.ball_le
   set D := diam (univ : Set X)
-  have : 0 ≤ D := diam_nonneg
   refine ⟨C * Cv * D + 1, by positivity, k₀, hk₀, fun k hk z r hr hrd ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₀.trans hk
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk1) n
   set Ω := ball z (r / √k)
   have hcont : Continuous fun x ↦ ‖kernel V (S.H k) x x‖ :=
     (continuous_norm_kernel (S.isSectionSpace k)).comp (continuous_id.prodMk continuous_id)
@@ -208,14 +205,13 @@ theorem density_sampling (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n)) (hS : S.Is
           criticalDensity n - K * max 1 B / r ≤
             ((Λ : Set X) ∩ ball z (r / √k)).ncard / ((k : ℝ) ^ n * ν.real (ball z (r / √k))) := by
   obtain ⟨K₀, hK₀, hland⟩ := landau_sampling hS hδ hδ1
-  obtain ⟨C₁, hC₁, k₁, hk₁, hdec⟩ := integral_kernel_sq_compl_le hn hV hP
+  obtain ⟨C₁, -, k₁, hk₁, hdec⟩ := integral_kernel_sq_compl_le hn hV hP
   obtain ⟨C₂, hC₂, hshell⟩ := encard_shell_le hn hV hδ hδ1
   obtain ⟨E, hE, k₂, -, hint⟩ := exists_abs_integral_kernel_sub_le hn hV hP hν
   obtain ⟨a, ha, hlow⟩ := exists_le_crit_mul_ball hV hP hν
   have hc := crit_pos n
   set c := criticalDensity n
-  set T := K₀ * C₁ + C₂ + E with hT
-  have : 0 < T := by positivity
+  set T := K₀ * C₁ + C₂ + E
   refine ⟨max c (T * c / a), lt_max_of_lt_left hc, max k₁ k₂, le_max_of_le_left hk₁,
     fun k hk Λ A B hsep hsamp z r hr hrd ↦ ?_⟩
   set K := max c (T * c / a)
@@ -248,15 +244,12 @@ theorem density_sampling (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n)) (hS : S.Is
   rw [← Nat.cast_le (α := ℝ), Nat.cast_add] at hsplit
   set N : ℝ := (((Λ : Set X) ∩ Ω).ncard : ℝ)
   set p := r ^ (2 * n - 1) with hp
-  have : 0 ≤ p := by positivity
   have key : c * (k : ℝ) ^ n * ν.real Ω - T * max 1 B * p ≤ N := by
     have h6 := (abs_le.1 h4).1
     have h7 : K₀ * max 1 B * ∫ x in Ω, ∫ y in Ωᶜ, ‖kernel V (S.H k) x y‖ ^ 2 ∂V ∂V ≤
         K₀ * max 1 B * (C₁ * p) := by gcongr
     have h8 : C₂ * p + E * p ≤ max 1 B * (C₂ * p + E * p) :=
       le_mul_of_one_le_left (by positivity) hB
-    have : T * max 1 B * p = K₀ * max 1 B * (C₁ * p) + max 1 B * (C₂ * p + E * p) := by
-      rw [hT]; ring
     linarith
   have hrp : r ^ (2 * n) = r * p := by rw [hp, ← pow_succ']; congr 1; omega
   rw [le_div_iff₀ (mul_pos hk0 hν0)]
@@ -293,7 +286,7 @@ theorem density_interpolation (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n)) (hS :
   obtain ⟨a, ha, hlow⟩ := exists_le_crit_mul_ball hV hP hν
   have hc := crit_pos n
   set c := criticalDensity n
-  set T := K₀ * C₁ + C₂ + E with hT
+  set T := K₀ * C₁ + C₂ + E
   have hT0 : 0 < T := by positivity
   refine ⟨T * c / a, by positivity, max k₁ k₂, le_max_of_le_left hk₁,
     fun k hk Λ C hsep hinterp z r hr1 hrd ↦ ?_⟩
@@ -321,15 +314,12 @@ theorem density_interpolation (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n)) (hS :
   rw [← Nat.cast_le (α := ℝ), Nat.cast_add] at hsplit
   set N : ℝ := (((Λ : Set X) ∩ Ω).ncard : ℝ)
   set p := r ^ (2 * n - 1) with hp
-  have : 0 ≤ p := by positivity
   have key : N ≤ c * (k : ℝ) ^ n * ν.real Ω + T * max 1 C * p := by
     have h6 := (abs_le.1 h4).2
     have h7 : K₀ * max 1 C * ∫ x in Ω, ∫ y in Ωᶜ, ‖kernel V (S.H k) x y‖ ^ 2 ∂V ∂V ≤
         K₀ * max 1 C * (C₁ * p) := by gcongr
     have h8 : C₂ * p + E * p ≤ max 1 C * (C₂ * p + E * p) :=
       le_mul_of_one_le_left (by positivity) hC
-    have : T * max 1 C * p = K₀ * max 1 C * (C₁ * p) + max 1 C * (C₂ * p + E * p) := by
-      rw [hT]; ring
     linarith
   have hrp : r ^ (2 * n) = r * p := by rw [hp, ← pow_succ']; congr 1; omega
   rw [div_le_iff₀ (mul_pos hk0 hν0)]

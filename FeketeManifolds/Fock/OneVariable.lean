@@ -193,7 +193,6 @@ private theorem false_of_dense {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0
     have h1 : (1 + c) * (R ^ 2 / 2 - 2 * r * R) ≤
         (1 + c) * ((R ^ 2 - r ^ 2) / 2 - 2 * r * (R - r)) :=
       mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg r]) (by linarith)
-    have h2 : 0 ≤ R ^ 2 := sq_nonneg _
     rw [hint] at hcount
     rw [hK]
     nlinarith
@@ -206,14 +205,17 @@ private theorem false_of_dense {F : ℂ → ℂ} (hF : Differentiable ℂ F) (h0
 /-- The point of `ℂ¹` with coordinate `t`. -/
 private noncomputable def pt (t : ℂ) : Cn 1 := WithLp.toLp 2 ![t]
 
+/-- A point of `ℂ¹` is the point given by its coordinate. -/
 private theorem pt_apply_zero (x : Cn 1) : pt (x 0) = x := by
   ext i
   rw [Subsingleton.elim i 0]
   rfl
 
+/-- The norm of the point of `ℂ¹` with coordinate `t` is `‖t‖`. -/
 private theorem norm_pt (t : ℂ) : ‖pt t‖ = ‖t‖ := by
   simp [pt, EuclideanSpace.norm_eq]
 
+/-- The distance in `ℂ¹` is the distance of the coordinates. -/
 private theorem dist_eq_dist_apply (x y : Cn 1) : dist x y = dist (x 0) (y 0) := by
   simp [EuclideanSpace.dist_eq, Real.sqrt_sq dist_nonneg]
 

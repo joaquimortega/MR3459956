@@ -29,10 +29,12 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [Borel
   {S : SectionSystem X} {n : ℕ} {β : X → ℝ}
 
 omit [V.IsOpenPosMeasure] in
+/-- A continuous real function on the compact space is integrable. -/
 private theorem integrable_of_continuous {f : X → ℝ} (hf : Continuous f) : Integrable f V :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- The function `y ↦ e^{-a s d(x, y)}` is continuous. -/
 private theorem continuous_exp_dist (a s : ℝ) (x : X) :
     Continuous fun y ↦ Real.exp (-a * s * dist x y) :=
   Real.continuous_exp.comp (continuous_const.mul (continuous_const.dist continuous_id))
@@ -107,13 +109,11 @@ private theorem exists_volume_shell_le (hn : 1 ≤ n) (hV : VolumeBounds V (2 * 
   have hkpow : (√(k : ℝ)) ^ (2 * n) = (k : ℝ) ^ n := by
     rw [pow_mul, Real.sq_sqrt (Nat.cast_nonneg k)]
   have hrpow : (1 : ℝ) ≤ r ^ (2 * n - 1) := one_le_pow₀ hr
-  have : (0 : ℝ) ≤ j := Nat.cast_nonneg j
   rcases le_or_gt 0 (r - j - 1) with h | h
   · have hs := hshell z ((r - j - 1) / √k) (1 / √k) (by positivity) (by positivity)
     have e : (r - j - 1) / √k + 1 / √k = (r - j) / √k := by ring
     rw [e] at hs
     refine hs.trans ?_
-    have : 0 ≤ (r - j) / √k := div_nonneg (by linarith) hk0.le
     have h1 : ((r - j) / √k) ^ (2 * n - 1) ≤ (r / √k) ^ (2 * n - 1) := by
       gcongr
       linarith
@@ -153,7 +153,6 @@ private theorem exists_integral_exp_boundary_le (hn : 1 ≤ n) (hV : VolumeBound
   obtain ⟨Cv, hCv, hball⟩ := hV.ball_le
   obtain ⟨E, hE, hshell⟩ := exists_volume_shell_le hn hV
   have hq : Real.exp (-a) < 1 := Real.exp_lt_one_iff.2 (by linarith)
-  have : 0 < 1 - Real.exp (-a) := by linarith
   refine ⟨Cv + E * (1 - Real.exp (-a))⁻¹, by positivity, fun k hk z r hr ↦ ?_⟩
   have hk0 : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hcont : Continuous fun x ↦ Real.exp (-a * (r - √k * dist x z)) :=
@@ -278,7 +277,6 @@ theorem integral_kernel_sq_compl_le (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
   refine ⟨C ^ 2 * M * E, by positivity, k₀, hk₀, fun k hk z r hr ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₀.trans hk
   have hk0 : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk1)
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hinner : ∀ x, ∫ y in (ball z (r / √k))ᶜ, ‖kernel V (S.H k) x y‖ ^ 2 ∂V ≤
       C ^ 2 * M * (k : ℝ) ^ n * Real.exp (-c * (r - √k * dist x z)) := by
     intro x
@@ -313,7 +311,6 @@ theorem integral_kernel_le (hV : VolumeBounds V (2 * n)) (hP : S.IsPositive V n 
   obtain ⟨M, hM, hexp⟩ := exists_integral_exp_le hV hc
   refine ⟨C * M, by positivity, k₀, hk₀, fun k hk x ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₀.trans hk
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hf : Continuous fun y ↦ ‖kernel V (S.H k) x y‖ :=
     (continuous_norm_kernel (V := V) (S.isSectionSpace k)).comp
       (continuous_const.prodMk continuous_id)
@@ -335,7 +332,6 @@ theorem integral_kernel_compl_le (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
   refine ⟨C * M * E, by positivity, k₀, hk₀, fun k hk z r hr ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₀.trans hk
   have hk0 : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk1)
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hinner : ∀ x, ∫ y in (ball z (r / √k))ᶜ, ‖kernel V (S.H k) x y‖ ∂V ≤
       C * M * Real.exp (-(c / 2) * (r - √k * dist x z)) := by
     intro x
@@ -368,8 +364,6 @@ theorem integral_dist_mul_kernel_le (hV : VolumeBounds V (2 * n)) (hP : S.IsPosi
   obtain ⟨M, hM, hexp⟩ := exists_integral_exp_le hV (half_pos hc)
   refine ⟨C * M * (2 / c), by positivity, k₀, hk₀, fun k hk x ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₀.trans hk
-  have : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk1)
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hf : Continuous fun y ↦ dist x y * ‖kernel V (S.H k) x y‖ :=
     (continuous_const.dist continuous_id).mul
       ((continuous_norm_kernel (V := V) (S.isSectionSpace k)).comp
@@ -414,7 +408,6 @@ private theorem exists_volume_thick_shell_le (hn : 1 ≤ n) (hV : VolumeBounds V
   obtain ⟨Cs, hCs, hshell⟩ := hV.shell_le
   set E : ℝ := 3 ^ (2 * n) * (4 * Cs + 2 * Cv) with hEdef
   refine ⟨E, by positivity, fun k hk z r hr ↦ ?_⟩
-  have : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hkpow : (√(k : ℝ)) ^ (2 * n) = (k : ℝ) ^ n := by
     rw [pow_mul, Real.sq_sqrt (Nat.cast_nonneg k)]
   have h3 : r + 2 * δ ≤ 3 * r := by linarith

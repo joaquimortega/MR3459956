@@ -7,6 +7,7 @@ module
 
 public import FeketeManifolds.Dbar.Local
 public import FeketeManifolds.Geometry.Atlas
+public import FeketeManifolds.Fock.Basic
 
 /-!
 # Preliminaries for the gluing theorem
@@ -27,60 +28,13 @@ variable {n : ℕ}
 
 /-! ## Entire functions -/
 
-/-- Multiplication by a complex number of modulus one, as a real linear isometry. -/
-def rotation {a : ℂ} (ha : ‖a‖ = 1) : Cn n ≃ₗᵢ[ℝ] Cn n where
-  toFun w := a • w
-  invFun w := a⁻¹ • w
-  left_inv w := by
-    have : a ≠ 0 := norm_ne_zero_iff.1 (ha ▸ one_ne_zero)
-    simp [this]
-  right_inv w := by
-    have : a ≠ 0 := norm_ne_zero_iff.1 (ha ▸ one_ne_zero)
-    simp [this]
-  map_add' := smul_add a
-  map_smul' t w := smul_comm a t w
-  norm_map' w := by
-    change ‖a • w‖ = ‖w‖
-    rw [norm_smul, ha, one_mul]
-
-/-- The integral over a ball centred at `0` is invariant under the rotations. -/
-theorem setIntegral_ball_rotation {a : ℂ} (ha : ‖a‖ = 1) (f : Cn n → ℂ) (r : ℝ) :
-    ∫ w in ball (0 : Cn n) r, f (a • w) = ∫ w in ball (0 : Cn n) r, f w := by
-  have h := (rotation (n := n) ha).measurePreserving
-  have hpre : (rotation (n := n) ha) ⁻¹' ball 0 r = ball 0 r := by
-    ext w
-    simp [rotation, norm_smul, ha]
-  have := h.setIntegral_preimage_emb
-    (rotation (n := n) ha).toHomeomorph.measurableEmbedding f (ball 0 r)
-  rwa [hpre] at this
-
 /-- The mean value property of entire functions on balls of `ℂⁿ`. -/
 theorem setIntegral_ball_zero_of_differentiable {f : Cn n → ℂ} (hf : Differentiable ℂ f)
     (z : Cn n) (r : ℝ) :
     ∫ w in ball (0 : Cn n) r, f (z + w) = volume.real (ball (0 : Cn n) r) • f z := by
-  set F : ℝ → Cn n → ℂ := fun t w ↦ f (z + circleMap 0 1 t • w)
-  have hFc : Continuous (Function.uncurry F) :=
-    hf.continuous.comp (continuous_const.add
-      (((continuous_circleMap 0 1).comp continuous_fst).smul continuous_snd))
-  have hint : Integrable (Function.uncurry F)
-      ((volume.restrict (uIoc 0 (2 * Real.pi))).prod (volume.restrict (ball (0 : Cn n) r))) := by
-    rw [Measure.prod_restrict]
-    refine (ContinuousOn.integrableOn_compact (isCompact_uIcc.prod (isCompact_closedBall 0 r))
-      hFc.continuousOn).mono_set (prod_mono uIoc_subset_uIcc ball_subset_closedBall)
-  have hcircle : ∀ w : Cn n, ∫ t in (0)..(2 * Real.pi), F t w = (2 * Real.pi) • f z := fun w ↦ by
-    have hg : Differentiable ℂ fun l : ℂ ↦ f (z + l • w) :=
-      hf.comp ((differentiable_id.smul_const w).const_add z)
-    have h := hg.diffContOnCl.circleAverage (c := 0) (R := 1)
-    rw [Real.circleAverage_def, zero_smul, add_zero] at h
-    rw [← h, smul_inv_smul₀ (by positivity)]
-  have hrot : ∀ t : ℝ, ∫ w in ball (0 : Cn n) r, F t w = ∫ w in ball (0 : Cn n) r, f (z + w) :=
-    fun t ↦ setIntegral_ball_rotation (a := circleMap 0 1 t) (by simp)
-      (fun w ↦ f (z + w)) r
-  have h := MeasureTheory.intervalIntegral_integral_swap (f := F) (a := 0) (b := 2 * Real.pi)
-    (μ := volume.restrict (ball (0 : Cn n) r)) hint
-  simp only [hrot, hcircle, intervalIntegral.integral_const, setIntegral_const, sub_zero] at h
-  rw [smul_comm] at h
-  exact smul_right_injective ℂ (by positivity : (2 * Real.pi) ≠ 0) h
+  have h := setIntegral_ball_eq_smul (lt_add_one r)
+    (hf.comp (differentiable_id.const_add z)).differentiableOn
+  simpa using h
 
 /-- The mean value inequality for the square of an entire function. -/
 theorem norm_sq_le_setIntegral_ball {f : Cn n → ℂ} (hf : Differentiable ℂ f) (z : Cn n) {r : ℝ}

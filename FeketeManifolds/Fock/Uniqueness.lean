@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Fock.Basic
 import FockHypersurfaces.Hormander
-import FockHypersurfaces.Levi
 
 /-!
 # Uniqueness in the Bargmann–Fock space
@@ -46,7 +45,6 @@ theorem exists_sum_exp_le {δ c : ℝ} (hδ : 0 < δ) (hc : 0 < c) :
   have hg : Integrable fun w : Cn n ↦ Real.exp (-(c / 2) * ‖w‖ ^ 2) :=
     integrable_exp_neg_mul_sq_norm (half_pos hc)
   set I := ∫ w : Cn n, Real.exp (-(c / 2) * ‖w‖ ^ 2)
-  have : 0 ≤ I := integral_nonneg fun _ ↦ Real.exp_nonneg _
   refine ⟨Real.exp (c * (δ / 2) ^ 2) * I / V, by positivity, fun Γ hΓ T hT z ↦ ?_⟩
   have hgz : Integrable fun w : Cn n ↦ Real.exp (-(c / 2) * ‖z - w‖ ^ 2) := hg.comp_sub_left z
   have h1 : ∀ σ : Cn n, V * Real.exp (-c * ‖z - σ‖ ^ 2) ≤
@@ -166,7 +164,6 @@ private theorem eq_zero_of_iterate {m e : ℝ → ℝ} {A B : ℝ} {k : ℕ} (hA
   refine le_antisymm (ge_of_tendsto hlim ?_) (hm0 R)
   filter_upwards [eventually_ge_atTop (max R 1)] with S hS
   have hS1 : 1 ≤ S := (le_max_right _ _).trans hS
-  have : 0 < S := one_pos.trans_le hS1
   refine (hmono ((le_max_left _ _).trans hS)).trans ((hstep (k + 1) S hS1).trans ?_)
   refine add_le_add ?_ le_rfl
   have h3 := hgrow (3 ^ (k + 1) * S)
@@ -298,9 +295,9 @@ private theorem exists_dbar_correction {ψ : Cn n → ℝ} {f : Cn n → ℂ} (h
   · rw [inv_one, one_mul] at hub
     exact hub.trans (integral_mono hgint hG hgle)
 
-private theorem norm_sub_sq_le_two (a b : ℂ) : ‖a - b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
-  have := pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le a b) 2
-  nlinarith [sq_nonneg (‖a‖ - ‖b‖)]
+/-- The inequality `|a - b|² ≤ 2|a|² + 2|b|²`. -/
+private theorem norm_sub_sq_le_two (a b : ℂ) : ‖a - b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 :=
+  (pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le a b) 2).trans (add_sq_le.trans_eq (by ring))
 
 /-- The values of the corrected function `ψ f - u` at the points of `Γ`, where `f` vanishes, are
 controlled by the mass of `f`. -/
@@ -320,7 +317,6 @@ private theorem fockSum_correction_le {Γ : Set (Cn n)} {δ r C R K m : ℝ} (h�
     (hub : ∫ z, ‖u z‖ ^ 2 * Real.exp (-‖z‖ ^ 2) ≤ (K / R) ^ 2 * m) :
     fockSum Γ (fun z ↦ (ψ z : ℂ) * f z - u z) ≤
       ENNReal.ofReal (C * (4 * (K / R) ^ 2 * m)) := by
-  have : 0 < R := one_pos.trans_le hR
   set w : Cn n → ℝ := fun z ↦ ‖f z‖ ^ 2 * Real.exp (-‖z‖ ^ 2)
   have hw0 : ∀ z, 0 ≤ w z := fun z ↦ by positivity
   set W := (ball (0 : Cn n) (3 * R)).indicator w with hW
@@ -358,7 +354,6 @@ private theorem fockSum_correction_le {Γ : Set (Cn n)} {δ r C R K m : ℝ} (h�
           (hzσ.le.trans hr1))
       · have h2 : 2 * R ≤ ‖σ‖ := by
           have := norm_le_norm_add_norm_sub' z σ
-          have := hzσ.trans_le hr1
           linarith
         rw [hψ0 z (by linarith), hψ0 σ h2]
         simpa using mul_nonneg hk0 (hW0 z)
@@ -392,7 +387,6 @@ private theorem exists_setIntegral_le {Γ : Set (Cn n)} (hΓ : IsFockSampling Γ
   have hfc := hf.continuous
   have hwc : Continuous w := by fun_prop
   set m := ∫ z in ball (0 : Cn n) (3 * R), w z
-  have : 0 ≤ m := integral_nonneg hw0
   set W := (ball (0 : Cn n) (3 * R)).indicator w with hW
   have hWi : Integrable W := (integrable_indicator_iff measurableSet_ball).2
     ((hwc.continuousOn.integrableOn_compact (isCompact_closedBall _ _)).mono_set
@@ -524,6 +518,8 @@ theorem IsFockSampling.eq_zero {Γ : Set (Cn n)} (hΓ : IsFockSampling Γ) {δ :
 private noncomputable def fockKernel (σ z : Cn n) : ℂ :=
   Complex.exp (inner ℂ σ z - ((‖σ‖ ^ 2 / 2 : ℝ) : ℂ))
 
+/-- The weighted squared modulus of the normalized kernel at `σ` is the Gaussian
+`e^{-|z - σ|²}`. -/
 private theorem norm_fockKernel_sq (σ z : Cn n) :
     ‖fockKernel σ z‖ ^ 2 * Real.exp (-‖z‖ ^ 2) = Real.exp (-‖z - σ‖ ^ 2) := by
   have h : ‖z - σ‖ ^ 2 = ‖z‖ ^ 2 - 2 * (inner ℂ σ z).re + ‖σ‖ ^ 2 := by
@@ -536,6 +532,7 @@ private theorem norm_fockKernel_sq (σ z : Cn n) :
   push_cast
   ring
 
+/-- The weighted modulus of the normalized kernel at `σ` is `e^{-|z - σ|² / 2}`. -/
 private theorem norm_fockKernel_mul (σ z : Cn n) :
     ‖fockKernel σ z‖ * Real.exp (-‖z‖ ^ 2 / 2) = Real.exp (-‖z - σ‖ ^ 2 / 2) := by
   have h := congrArg Real.sqrt (norm_fockKernel_sq σ z)
@@ -597,7 +594,7 @@ private theorem integral_mul_conj_sum_kernel {g : Cn n → ℂ} (hg : Differenti
 
 /-- The coefficients of a finite combination of normalized kernels at points of an interpolation
 sequence are controlled by its norm. -/
-private theorem exists_sum_norm_sq_le {Γ : Set (Cn n)} (hΓ : IsFockInterpolation Γ) :
+private theorem exists_sum_norm_sq_coeff_le {Γ : Set (Cn n)} (hΓ : IsFockInterpolation Γ) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (b : Cn n → ℂ) (T : Finset (Cn n)), ↑T ⊆ Γ →
       Integrable (fun z ↦ ‖∑ σ ∈ T, b σ * fockKernel σ z‖ ^ 2 * Real.exp (-‖z‖ ^ 2)) →
       ∑ σ ∈ T, ‖b σ‖ ^ 2 ≤
@@ -627,9 +624,6 @@ private theorem exists_sum_norm_sq_le {Γ : Set (Cn n)} (hΓ : IsFockInterpolati
   have hg2 : fockSq g ≠ ⊤ :=
     ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (hsum ▸ ENNReal.ofReal_ne_top)) hgn
   have hgc := hg.continuous
-  have : Continuous F := by
-    refine continuous_finsetSum _ fun σ _ ↦ continuous_const.mul ?_
-    exact (((innerSL ℂ σ).continuous.sub continuous_const)).cexp
   have hgi : Integrable fun z ↦ ‖g z‖ ^ 2 * Real.exp (-‖z‖ ^ 2) := by
     refine ⟨Continuous.aestronglyMeasurable (by fun_prop), ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (.of_forall fun z ↦ by positivity)]
@@ -719,7 +713,7 @@ private theorem sq_sum_norm_mul_exp_le {S : ℝ} {U : Finset (Cn n)} (a : Cn n �
   exact h1.trans (mul_le_mul_of_nonneg_right h4 (Finset.sum_nonneg fun _ _ ↦ by positivity))
 
 /-- The far part of the series in Schur's test. -/
-private theorem sum_far_le {δ S M R : ℝ} {Γ : Set (Cn n)} {a : Cn n → ℂ} (hs : IsSep δ Γ)
+private theorem sum_far_schur_le {δ S M R : ℝ} {Γ : Set (Cn n)} {a : Cn n → ℂ} (hs : IsSep δ Γ)
     (hM0 : 0 ≤ M)
     (hsum : ∀ Γ : Set (Cn n), IsSep δ Γ → ∀ T : Finset (Cn n), ↑T ⊆ Γ → ∀ z,
       ∑ σ ∈ T, Real.exp (-(1 / 4) * ‖z - σ‖ ^ 2) ≤ S)
@@ -834,8 +828,6 @@ private theorem norm_sq_sum_cutoff_le {δ S M R K : ℝ} {Γ : Set (Cn n)} {a : 
   set A1 := K / R * ∑ σ ∈ U, ‖z - σ‖ * ‖a σ‖ * Real.exp (-‖z - σ‖ ^ 2 / 2) with hA1
   set A2 := (ball (0 : Cn n) (2 * R)).indicator
     (fun _ ↦ M * Real.exp (-R ^ 2 / 4) * S) z with hA2
-  have : 0 ≤ A1 := mul_nonneg (div_nonneg hK hR0.le)
-    (Finset.sum_nonneg fun _ _ ↦ by positivity)
   -- the partial sums of the series of absolute values
   have hpart : ∀ T' : Finset Γ, ∑ σ ∈ T', t σ ≤ A1 + A2 := by
     intro T'
@@ -855,7 +847,7 @@ private theorem norm_sq_sum_cutoff_le {δ S M R K : ℝ} {Γ : Set (Cn n)} {a : 
         ring
       · obtain ⟨τ, hτ, rfl⟩ := Finset.mem_map.1 hσ
         exact hUm _ τ.property (Finset.mem_filter.1 hτ).2
-    · exact sum_far_le hs hM0 hsum ha hR hψ01 hψ0 z T'
+    · exact sum_far_schur_le hs hM0 hsum ha hR hψ01 hψ0 z T'
   have ht0 : ∀ σ, 0 ≤ t σ := fun σ ↦ by positivity
   have htsum : Summable t := summable_of_sum_le ht0 hpart
   -- the identity
@@ -912,12 +904,9 @@ private theorem exists_integral_cutoff_le {δ : ℝ} (hδ : 0 < δ) :
   classical
   obtain ⟨S, hS, hsum⟩ := exists_sum_exp_le (n := n) hδ (c := 1 / 4) (by norm_num)
   set I := ∫ w : Cn n, Real.exp (-(1 / 2) * ‖w‖ ^ 2) with hI
-  have : 0 ≤ I := integral_nonneg fun _ ↦ Real.exp_nonneg _
   set V := volume.real (ball (0 : Cn n) 1)
-  have : 0 ≤ V := measureReal_nonneg
   refine ⟨8 * S * I, 2 * S ^ 2 * 2 ^ (2 * n) * V, by positivity, by positivity,
     fun Γ a M hs hM0 ha h0 R hR ψ hψ01 hψ0 K hK hψlip T U hT hTm hU hUm ↦ ?_⟩
-  have : 0 < R := one_pos.trans_le hR
   set F : Cn n → ℂ := fun z ↦ ∑ σ ∈ T, (ψ σ : ℂ) * a σ * fockKernel (σ : Cn n) z
   set g : Cn n → Cn n → ℝ := fun σ z ↦ Real.exp (-‖z - σ‖ ^ 2 / 2) with hg
   set P1 : Cn n → ℝ := fun z ↦ (K / R) ^ 2 * (4 * S) * ∑ σ ∈ U, ‖a σ‖ ^ 2 * g σ z with hP1
@@ -977,7 +966,7 @@ theorem IsFockInterpolation.eq_zero {Γ : Set (Cn n)} (hΓ : IsFockInterpolation
     ∀ σ ∈ Γ, a σ = 0 := by
   classical
   obtain ⟨δ, hδ, hs⟩ := hΓ.exists_isSep
-  obtain ⟨D, hD, hdual⟩ := exists_sum_norm_sq_le hΓ
+  obtain ⟨D, hD, hdual⟩ := exists_sum_norm_sq_coeff_le hΓ
   obtain ⟨P, Q, hP, -, hschur⟩ := exists_integral_cutoff_le (n := n) hδ
   obtain ⟨K, hK, hcut⟩ := exists_cutoff (n := n)
   obtain ⟨B, -, hcard⟩ := exists_card_le (n := n) hδ

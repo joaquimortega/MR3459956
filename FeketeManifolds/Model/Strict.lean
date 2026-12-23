@@ -218,7 +218,6 @@ private lemma norm_sum_sub_sum_le (𝓜 : LocalModel S V n univ) {x : X} {k : �
     ‖∑ b ∈ Λ, a b * F b - ∑ w ∈ P, (χ w : ℂ) * (a (𝓜.T x k w) * F (𝓜.T x k w))‖ ≤
       ∑ b ∈ Λ, E b := by
   classical
-  have : 0 < 𝓜.C := zero_lt_one.trans_le 𝓜.one_le_C
   have hsk : (0 : ℝ) < √k := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hmaps : ∀ w ∈ P, 𝓜.T x k w ∈ Λ := fun w hw ↦ (hP w hw).2
   have hinj : Set.InjOn (𝓜.T x k) P := by
@@ -297,7 +296,7 @@ private lemma tendsto_cutoffTerm (𝓜 : LocalModel S V n univ) (hM : 𝓜.HasPe
     have h2 := h1.add ((hwσ.inner (𝕜 := ℂ) (tendsto_const_nhds (x := z))).cexp)
     rw [zero_add] at h2
     exact h2.congr fun j ↦ sub_add_cancel _ _
-  have hfr := 𝓜.tendsto_norm_fr (fun j ↦ mem_univ (x j)) hk'1 hk'T hwσ
+  have hfr := 𝓜.tendsto_norm_fr (fun j ↦ mem_univ (x j)) hk'T hwσ
   have hχt : Tendsto (fun j ↦ (χ (w j) : ℂ)) l (𝓝 (χ σ)) :=
     (Complex.continuous_ofReal.tendsto _).comp ((hχ.tendsto _).comp hwσ)
   have hinv := (Complex.continuous_ofReal.tendsto _).comp (hfr.inv₀ (Real.exp_pos _).ne')
@@ -745,14 +744,8 @@ theorem lt_lowerDensity (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
   have hd₀ : d₀ ≤ d := by
     have : (d₀ : ℝ) ≤ d := by linarith
     exact_mod_cast this
-  have : d ≤ k := by
-    have h2 : ε' * k ≤ 1 * k := by
-      gcongr
-      exact (min_le_right _ _).trans (by norm_num)
-    exact_mod_cast hdle.trans (h2.trans_eq (one_mul _))
   have hsep' : IsSeparatedAt δ (k + d) (Λ k) := fun a ha b hb hab ↦ by
     refine le_trans ?_ (hsep k hk1 a ha b hb hab)
-    have : (0 : ℝ) < √k := Real.sqrt_pos.2 hk0
     gcongr
     · exact min_le_left _ _
     · exact Nat.le_add_right _ _
@@ -835,7 +828,6 @@ theorem upperDensity_lt (𝓜 : LocalModel S V n univ) (hn : 1 ≤ n)
   have hk'c : (k' : ℝ) = k - d - d := by rw [hk', Nat.cast_sub (by omega), hκc]
   have hk'low : (1 - ε) * k ≤ k' := by
     have e : ε * k = 4 * (ε' * k) := by rw [hε'd]; ring
-    have : 0 ≤ ε' * k := by positivity
     linarith
   have hk3' : k₃ ≤ k' := by
     have : (k₃ : ℝ) ≤ k' := by linarith

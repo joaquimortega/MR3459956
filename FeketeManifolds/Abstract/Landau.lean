@@ -34,36 +34,21 @@ namespace FM
 variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
   {V : Measure X} [IsFiniteMeasure V] [V.IsOpenPosMeasure] {H : Submodule ℂ (X → ℂ)}
 
-omit [V.IsOpenPosMeasure] [IsFiniteMeasure V] in
-private theorem integrable_mul_conj (hH : IsSectionSpace H) (μ : Measure X) [IsFiniteMeasure μ]
-    {s t : X → ℂ} (hs : s ∈ H) (ht : t ∈ H) : Integrable (fun x ↦ s x * conj (t x)) μ :=
-  (hH.continuous_mul_conj s hs t ht).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
-
-private theorem integrable_norm_sq (hH : IsSectionSpace H) (μ : Measure X) [IsFiniteMeasure μ]
-    {s : X → ℂ} (hs : s ∈ H) : Integrable (fun x ↦ ‖s x‖ ^ 2) μ :=
-  ((hH.continuous_norm hs).pow 2).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
-
 omit [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- The value at a point of a linear combination of sections is the combination of the values. -/
 private theorem coe_sum_smul {ι : Type*} [Fintype ι] (b : ι → H) (c : ι → ℂ) (x : X) :
     ((∑ i, c i • b i : H) : X → ℂ) x = ∑ i, c i * (b i : X → ℂ) x := by
   simp [Finset.sum_apply]
 
-omit [MetricSpace X] [CompactSpace X] [BorelSpace X] in
-private theorem ip_self (μ : Measure X) (s : X → ℂ) :
-    ip μ s s = ((∫ x, ‖s x‖ ^ 2 ∂μ : ℝ) : ℂ) := by
-  rw [ip, ← integral_complex_ofReal]
-  exact integral_congr_ae (.of_forall fun x ↦ by simp [Complex.mul_conj'])
-
 omit [V.IsOpenPosMeasure] [IsFiniteMeasure V] in
+/-- The scalar product of two linear combinations, expanded as a double sum. -/
 private theorem ip_sum_sum (hH : IsSectionSpace H) (μ : Measure X) [IsFiniteMeasure μ]
     {ι : Type*} [Fintype ι] (b : ι → H) (c d : ι → ℂ) :
     ip μ (∑ p, c p • b p : H) (∑ q, d q • b q : H) =
       ∑ p, ∑ q, c p * conj (d q) * ip μ (b p) (b q) := by
   have hint (p q : ι) : Integrable
       (fun x ↦ c p * conj (d q) * ((b p : X → ℂ) x * conj ((b q : X → ℂ) x))) μ :=
-    (integrable_mul_conj hH μ (b p).property (b q).property).const_mul _
+    (hH.integrable_mul_conj μ (b p).property (b q).property).const_mul _
   have h (x : X) : ((∑ p, c p • b p : H) : X → ℂ) x *
       conj (((∑ q, d q • b q : H) : X → ℂ) x) =
         ∑ p, ∑ q, c p * conj (d q) * ((b p : X → ℂ) x * conj ((b q : X → ℂ) x)) := by
@@ -166,7 +151,7 @@ theorem exists_eigenbasis (hH : IsSectionSpace H) (Ω : Set X) :
     rw [← ip_self, hb', ite_eq_left rfl, Complex.ofReal_one]
   rw [← hi, ← h1]
   exact ⟨integral_nonneg fun x ↦ sq_nonneg _,
-    setIntegral_le_integral (integrable_norm_sq hH V (b' i).property)
+    setIntegral_le_integral (hH.integrable_norm_sq V (b' i).property)
       (.of_forall fun x ↦ sq_nonneg _)⟩
 
 /-- Formula (28). -/
@@ -180,7 +165,7 @@ theorem sum_concentrationEigenvalue (hH : IsSectionSpace H) (Ω : Set X) :
       exact Finset.sum_congr rfl fun i _ ↦ Complex.mul_conj' _
     rw [h, Complex.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ sq_nonneg _)]
   simp only [hK]
-  rw [integral_finsetSum _ fun i _ ↦ integrable_norm_sq hH _ (b i).property]
+  rw [integral_finsetSum _ fun i _ ↦ hH.integrable_norm_sq _ (b i).property]
   refine Finset.sum_congr rfl fun i _ ↦ Complex.ofReal_injective ?_
   rw [← ip_self, hd, ite_eq_left rfl]
 
@@ -192,7 +177,7 @@ private theorem integral_integral_norm_kernel_sq (hH : IsSectionSpace H)
       ∑ i, ∑ j, ip (V.restrict A) (b i) (b j) * conj (ip (V.restrict B) (b i) (b j)) := by
   let f (i j : Fin (finrank ℂ H)) (x : X) : ℂ := (b i : X → ℂ) x * conj ((b j : X → ℂ) x)
   have hf (μ : Measure X) [IsFiniteMeasure μ] (i j) : Integrable (f i j) μ :=
-    integrable_mul_conj hH μ (b i).property (b j).property
+    hH.integrable_mul_conj μ (b i).property (b j).property
   have hfc (i j) : Integrable (fun y ↦ conj (f i j y)) (V.restrict B) :=
     Complex.conjCLE.toContinuousLinearMap.integrable_comp (hf _ i j)
   have hpt (x y : X) : ((‖kernel V H x y‖ ^ 2 : ℝ) : ℂ) = ∑ i, ∑ j, f i j x * conj (f i j y) := by
@@ -237,7 +222,7 @@ private theorem integral_integral_compl (hH : IsSectionSpace H) {Ω : Set X}
   have hc (i j) : ip (V.restrict Ωᶜ) (b i) (b j) =
       if i = j then ((1 - concentrationEigenvalue V H Ω i : ℝ) : ℂ) else 0 := by
     have h : ip (V.restrict Ω) (b i) (b j) + ip (V.restrict Ωᶜ) (b i) (b j) = ip V (b i) (b j) :=
-      integral_add_compl hΩ (integrable_mul_conj hH V (b i).property (b j).property)
+      integral_add_compl hΩ (hH.integrable_mul_conj V (b i).property (b j).property)
     rw [hd, hb] at h
     split_ifs at h ⊢ with hij
     · push_cast
@@ -251,6 +236,7 @@ private theorem integral_integral_compl (hH : IsSectionSpace H) {Ω : Set X}
 
 omit [MetricSpace X] [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V]
   [V.IsOpenPosMeasure] in
+/-- The number of eigenvalues larger than `γ` is the sum of the corresponding indicators. -/
 private theorem eigenvalueCount_eq_sum (Ω : Set X) (γ : ℝ) :
     (eigenvalueCount V H Ω γ : ℝ) =
       ∑ i, if γ < concentrationEigenvalue V H Ω i then 1 else 0 := by
@@ -302,13 +288,14 @@ variable {S : SectionSystem X} {n : ℕ}
 omit [V.IsOpenPosMeasure] in
 /-- The sub-mean value property at `p = 2`, summed over separated points whose balls of radius
 `(δ / 2) / √k` lie in `U`. -/
-private theorem exists_sum_norm_sq_le (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+private theorem exists_sum_norm_sq_le_setIntegral (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ)
+    (hδ1 : δ ≤ 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 1 ≤ k → ∀ Λ : Finset X, IsSeparatedAt δ k Λ → ∀ U : Set X,
       (∀ x ∈ Λ, ball x (δ / 2 / √k) ⊆ U) → ∀ s ∈ S.H k,
         ∑ x ∈ Λ, ‖s x‖ ^ 2 ≤ C * (k : ℝ) ^ n * ∫ x in U, ‖s x‖ ^ 2 ∂V := by
   obtain ⟨C, hC, h⟩ := hS.submean 2 one_le_two
   refine ⟨C * (2 / δ) ^ (2 * n), by positivity, fun k hk Λ hΛ U hU s hs ↦ ?_⟩
-  have hint := integrable_norm_sq (S.isSectionSpace k) V hs
+  have hint := (S.isSectionSpace k).integrable_norm_sq V hs
   have hpow : (√(k : ℝ) / (δ / 2)) ^ (2 * n) = (k : ℝ) ^ n * (2 / δ) ^ (2 * n) := by
     rw [div_div_eq_mul_div, mul_div_assoc, mul_pow, pow_mul, Real.sq_sqrt (Nat.cast_nonneg k)]
   have hdisj : (Λ : Set X).Pairwise (Function.onFun Disjoint fun x ↦ ball x (δ / 2 / √k)) := by
@@ -334,6 +321,7 @@ private theorem exists_sum_norm_sq_le (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0
         rw [hpow]; ring
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- A linear map from `ℂ^ι` to `ℂ^κ` with `#κ < #ι` has a nonzero vector in its kernel. -/
 private theorem exists_ne_zero_map_eq_zero {ι κ : Type*} [Fintype ι] [Fintype κ]
     (f : (ι → ℂ) →ₗ[ℂ] (κ → ℂ)) (h : Fintype.card κ < Fintype.card ι) :
     ∃ c, c ≠ 0 ∧ f c = 0 := by
@@ -348,7 +336,7 @@ theorem eigenvalueCount_le_card (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ)
         1 / (1 - γ) ≤ K * max 1 B ∧ ∀ z : X, ∀ r : ℝ, 0 < r →
           (eigenvalueCount V (S.H k) (ball z (r / √k)) γ : ℕ∞) ≤
             ((Λ : Set X) ∩ ball z ((r + δ) / √k)).encard := by
-  obtain ⟨C₀, hC₀, hsm⟩ := exists_sum_norm_sq_le hS hδ hδ1
+  obtain ⟨C₀, hC₀, hsm⟩ := exists_sum_norm_sq_le_setIntegral hS hδ hδ1
   refine ⟨max C₀ 2, lt_max_of_lt_left hC₀, fun k hk Λ A B hΛ hsamp ↦ ?_⟩
   have hH := S.isSectionSpace k
   have hB : (1 : ℝ) ≤ max 1 B := le_max_left _ _
@@ -414,8 +402,6 @@ theorem eigenvalueCount_le_card (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ)
         _ < δ / 2 / √k + r / √k := add_lt_add hy hyΩ
         _ = (r + δ / 2) / √k := by ring) s s.property
   rw [← hfar] at hest
-  have : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk) _
-  have : 0 ≤ ∫ x in Ωᶜ, ‖(s : X → ℂ) x‖ ^ 2 ∂V := integral_nonneg fun _ ↦ sq_nonneg _
   have hmain : ∫ x, ‖(s : X → ℂ) x‖ ^ 2 ∂V ≤
       (max C₀ 2 * max 1 B) * ∫ x in Ωᶜ, ‖(s : X → ℂ) x‖ ^ 2 ∂V := by
     calc ∫ x, ‖(s : X → ℂ) x‖ ^ 2 ∂V
@@ -429,7 +415,7 @@ theorem eigenvalueCount_le_card (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ)
           gcongr
           exact le_max_left _ _
   have hsplit := integral_add_compl (μ := V) (s := Ω) measurableSet_ball
-    (integrable_norm_sq hH V s.property)
+    (hH.integrable_norm_sq V s.property)
   rw [← div_le_iff₀' hKB0, div_eq_inv_mul, ← one_div] at hmain
   have hle : ∫ x in Ω, ‖(s : X → ℂ) x‖ ^ 2 ∂V ≤ γ * ∫ x, ‖(s : X → ℂ) x‖ ^ 2 ∂V := by
     rw [hγ, sub_mul, one_mul]
@@ -447,7 +433,6 @@ private theorem exists_interpolation_map (hH : IsSectionSpace H)
       (∀ v (x : Λ), ((∑ i, g v i • b i : H) : X → ℂ) x = v x) ∧
       ∀ v, ‖g v‖ ^ 2 ≤ max 1 C / K * ∑ x, ‖v x‖ ^ 2 := by
   classical
-  have := hH.finiteDimensional
   let E : EuclideanSpace ℂ (Fin (finrank ℂ H)) →ₗ[ℂ] (Λ → ℂ) :=
     LinearMap.pi fun x ↦ ∑ i, ((b i : X → ℂ) x) • (EuclideanSpace.proj i).toLinearMap
   have hE (c) (x : Λ) : E c x = ((∑ i, c i • b i : H) : X → ℂ) x := by
@@ -512,7 +497,7 @@ theorem card_le_eigenvalueCount (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ)
         1 / γ ≤ K * max 1 C ∧ ∀ z : X, ∀ r : ℝ, 0 < r →
           ((Λ : Set X) ∩ ball z ((r - δ) / √k)).encard ≤
             (eigenvalueCount V (S.H k) (ball z (r / √k)) γ : ℕ∞) := by
-  obtain ⟨C₀, hC₀, hsm⟩ := exists_sum_norm_sq_le hS hδ hδ1
+  obtain ⟨C₀, hC₀, hsm⟩ := exists_sum_norm_sq_le_setIntegral hS hδ hδ1
   refine ⟨2 * max 1 C₀, by positivity, fun k hk Λ C hΛ hint ↦ ?_⟩
   have hH := S.isSectionSpace k
   have hC1 : (1 : ℝ) ≤ max 1 C := le_max_left _ _
@@ -579,7 +564,6 @@ theorem card_le_eigenvalueCount (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ)
         gcongr
         linarith
       exact (dist_triangle y x z).trans_lt ((add_lt_add hy hxz).trans_le hr)) s s.property
-  have : 0 ≤ ∫ x in Ω, ‖(s : X → ℂ) x‖ ^ 2 ∂V := integral_nonneg fun _ ↦ sq_nonneg _
   have hmain : ‖c‖ ^ 2 ≤ max 1 C₀ * max 1 C * ∫ x in Ω, ‖(s : X → ℂ) x‖ ^ 2 ∂V := by
     calc ‖c‖ ^ 2 ≤ max 1 C / (k : ℝ) ^ n * ∑ x, ‖ext u x‖ ^ 2 := hgn _
       _ ≤ max 1 C / (k : ℝ) ^ n * (C₀ * (k : ℝ) ^ n * ∫ x in Ω, ‖(s : X → ℂ) x‖ ^ 2 ∂V) := by
@@ -608,9 +592,6 @@ theorem landau_sampling (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ) (hδ1 :
   obtain ⟨γ, -, hγ1, hγK, hcount⟩ := h k hk Λ A B hΛ hsamp
   have h9 := le_eigenvalueCount (V := V) (S.isSectionSpace k)
     (measurableSet_ball (x := z) (ε := r / √k)) hγ1
-  have : 0 ≤ ∫ x in ball z (r / √k), ∫ y in (ball z (r / √k))ᶜ,
-      ‖kernel V (S.H k) x y‖ ^ 2 ∂V ∂V :=
-    integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
   have hfin : ((Λ : Set X) ∩ ball z ((r + δ) / √k)).Finite := Λ.finite_toSet.inter_of_left _
   have hn := hcount z r hr
   rw [← hfin.cast_ncard_eq, Nat.cast_le] at hn
@@ -630,9 +611,6 @@ theorem landau_interpolation (hS : S.IsRegular V n) {δ : ℝ} (hδ : 0 < δ) (h
   obtain ⟨γ, hγ0, -, hγK, hcount⟩ := h k hk Λ C hΛ hint
   have h9 := eigenvalueCount_le (V := V) (S.isSectionSpace k)
     (measurableSet_ball (x := z) (ε := r / √k)) hγ0
-  have : 0 ≤ ∫ x in ball z (r / √k), ∫ y in (ball z (r / √k))ᶜ,
-      ‖kernel V (S.H k) x y‖ ^ 2 ∂V ∂V :=
-    integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
   have hfin : ((Λ : Set X) ∩ ball z ((r - δ) / √k)).Finite := Λ.finite_toSet.inter_of_left _
   have hn := hcount z r hr
   rw [← hfin.cast_ncard_eq, Nat.cast_le] at hn

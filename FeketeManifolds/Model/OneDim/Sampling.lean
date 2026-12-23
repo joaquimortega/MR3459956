@@ -8,6 +8,7 @@ module
 public import FeketeManifolds.Fock.OneVariable
 public import FeketeManifolds.Model.Limits
 import FeketeManifolds.Model.TwoLevels
+import AnalysisToolkit.Sequences.Separated
 public import FeketeManifolds.Model.OneDim.Density
 
 /-!
@@ -27,8 +28,7 @@ namespace FM
 /-- A separated set has finitely many points in a ball with any centre. -/
 private lemma finite_inter_ball {n : ℕ} {δ : ℝ} (hδ : 0 < δ) {Γ : Set (Cn n)}
     (h : IsSep δ Γ) (z : Cn n) (R : ℝ) : (Γ ∩ closedBall z R).Finite :=
-  (h.finite_inter_closedBall hδ (R + ‖z‖)).subset
-    (inter_subset_inter_right _ (closedBall_subset_closedBall' (by rw [dist_zero_right])))
+  AnalysisToolkit.IsSeparatedFor.finite_inter ⟨δ, hδ, h⟩ (isCompact_closedBall _ _).totallyBounded
 
 /-- A lower bound for the number of points in all the slightly larger balls holds in the ball. -/
 private lemma le_ncard_closedBall {n : ℕ} {δ : ℝ} (hδ : 0 < δ) {Γ : Set (Cn n)}
@@ -88,7 +88,7 @@ omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
 /-- The limit of sections that are small on `Λ` vanishes on the weak limit of the sets `Σ`. -/
 private lemma eq_zero_of_mem_limit (𝓜 : LocalModel S V 1 univ) {Λ : ℕ → Finset X}
     {l : Filter ℕ} [l.NeBot] (hl : l ≤ atTop) {κ κ' : ℕ → ℕ} {y : ℕ → X} {s : ℕ → X → ℂ}
-    (hκ : ∀ j, j + 1 ≤ κ j) (hκ' : ∀ j, 1 ≤ κ' j)
+    (hκ' : ∀ j, 1 ≤ κ' j)
     (ht : Tendsto (fun j ↦ √((κ' j : ℝ) / κ j)) l (𝓝 1)) (hκt : Tendsto κ' l atTop)
     (hsmall : ∀ j, ∀ p ∈ Λ (κ j), ‖s j p‖ ≤ 1 / (j + 1))
     {f : Cn 1 → ℂ} (hf : Differentiable ℂ f)
@@ -96,7 +96,6 @@ private lemma eq_zero_of_mem_limit (𝓜 : LocalModel S V 1 univ) {Λ : ℕ → 
     {Γ₀ : Set (Cn 1)} {δ : ℝ} (hδ : 0 < δ) (h0 : IsSep δ Γ₀)
     (hw : TendstoWeakly (fun j ↦ 𝓜.pull (y j) (κ j) (Λ (κ j))) l Γ₀) {σ : Cn 1} (hσ : σ ∈ Γ₀) :
     f σ = 0 := by
-  have : ∀ j, 1 ≤ κ j := fun j ↦ (Nat.le_add_left 1 j).trans (hκ j)
   have hmin : ∀ j, ∃ b : Cn 1, (𝓜.pull (y j) (κ j) (Λ (κ j))).Nonempty →
       b ∈ 𝓜.pull (y j) (κ j) (Λ (κ j)) ∧
         ∀ b' ∈ 𝓜.pull (y j) (κ j) (Λ (κ j)), dist b σ ≤ dist b' σ := fun j ↦ by
@@ -245,7 +244,7 @@ private lemma false_of_sequence (𝓜 : LocalModel S V 1 univ) (hiso : 𝓜.IsIs
     rw [Real.sqrt_one] at h3
     exact h3.mono_left hl
   have hzero : ∀ σ ∈ Γ₀, f σ = 0 := fun σ hσ ↦
-    𝓜.eq_zero_of_mem_limit hl hκ hκ'1 ht hκt hsmall hf hlim hδC h0 hw hσ
+    𝓜.eq_zero_of_mem_limit hl hκ'1 ht hκt hsmall hf hlim hδC h0 hw hσ
   have hf' : f = 0 := eq_zero_of_dense (div_pos hr hα0) hc
     (𝓜.dense_limit hl hκ hd hα0 haα hδC hsepΓ h0 hw) hf (C := 1)
     (fun z ↦ (hfb z).trans_eq (one_mul _).symm) hzero

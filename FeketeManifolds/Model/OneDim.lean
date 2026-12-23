@@ -85,7 +85,6 @@ theorem LocalModel.isSamplingArray_of_density (𝓜 : LocalModel S V 1 univ)
     fun s hs m hm hsm x ↦ hsup k hkk₁ (k + d) (Nat.le_add_right _ _) hle s hs m hm hsm x
   have hratio : (k : ℝ) / d ≤ 2 / e := by
     rw [div_le_div_iff₀ hd0 he0]
-    have : (0 : ℝ) ≤ d₀ := Nat.cast_nonneg _
     linarith
   intro s hs
   refine ⟨(h1 s hs).1, (h1 s hs).2.trans ?_⟩

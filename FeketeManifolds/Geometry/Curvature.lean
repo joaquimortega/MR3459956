@@ -9,6 +9,8 @@ public import FeketeManifolds.Geometry.Atlas
 
 import TauCeti.Analysis.Complex.LeviForm.Basic
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import TauCeti.LinearAlgebra.Complex.Determinant
+import TauCeti.MeasureTheory.Measure.Glue
 
 /-!
 # Curvature (Sections 2.1 and 6.1)
@@ -32,12 +34,16 @@ open scoped ContDiff ENNReal Topology Manifold ComplexConjugate ComplexOrder
 
 namespace FM
 
+/-- The smoothness order `2` is at most the order `∞`. -/
 private theorem two_le_smooth : (2 : ℕ∞ω) ≤ ((⊤ : ℕ∞) : ℕ∞ω) := WithTop.coe_le_coe.2 le_top
 
+/-- The Levi form `levi` is the real part of the diagonal of `TauCeti.leviForm`. -/
 private theorem levi_eq_re_leviForm {n : ℕ} (u : Cn n → ℝ) (z v : Cn n) :
     levi u z v = (TauCeti.leviForm u z v v).re := by
   simp [levi, hess]
 
+/-- A function of several variables that is complex differentiable near a point is analytic
+there. -/
 private theorem analyticAt_of_eventually_differentiableAt {n : ℕ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {F : Cn n → E} {z : Cn n}
     (hF : ∀ᶠ w in 𝓝 z, DifferentiableAt ℂ F w) : AnalyticAt ℂ F z := by
@@ -73,10 +79,13 @@ private theorem complexHessian_eq_leviForm {n : ℕ} {u : Cn n → ℝ} {z : Cn 
   · simp [complexHessian, hess, hs (EuclideanSpace.single j 1),
       hs (Complex.I • EuclideanSpace.single j 1)]
 
+/-- A vector of `ℂⁿ` is the combination of the coordinate vectors with its coordinates as
+coefficients. -/
 private theorem sum_single_eq {n : ℕ} (v : Cn n) :
     ∑ j, v j • EuclideanSpace.single j (1 : ℂ) = v := by
   simpa using (EuclideanSpace.basisFun (Fin n) ℂ).sum_repr v
 
+/-- The Levi form on two linear combinations of coordinate vectors, expanded as a double sum. -/
 private theorem leviForm_sum_sum {n : ℕ} {u : Cn n → ℝ} {z : Cn n} (a b : Fin n → ℂ) :
     TauCeti.leviForm u z (∑ k, a k • EuclideanSpace.single k 1)
         (∑ j, b j • EuclideanSpace.single j 1) =
@@ -132,9 +141,8 @@ theorem det_complexHessian_comp {n : ℕ} {u : Cn n → ℝ} {F : Cn n → Cn n}
 theorem det_fderiv_real_eq_normSq {n : ℕ} {F : Cn n → Cn n} {z : Cn n}
     (hF : DifferentiableAt ℂ F z) :
     (fderiv ℝ F z).det = Complex.normSq (LinearMap.det (fderiv ℂ F z : Cn n →ₗ[ℂ] Cn n)) := by
-  rw [hF.fderiv_restrictScalars ℝ, ContinuousLinearMap.det,
-    ContinuousLinearMap.coe_restrictScalars, LinearMap.det_restrictScalars,
-    Algebra.norm_complex_apply]
+  rw [hF.fderiv_restrictScalars ℝ]
+  exact LinearMap.det_restrictScalars_eq_normSq (fderiv ℂ F z : Cn n →ₗ[ℂ] Cn n)
 
 section Charts
 
@@ -286,34 +294,16 @@ theorem existsUnique_measure_of_isOpen_cover {X J : Type*} [TopologicalSpace X] 
     ∃! ν : Measure X, ∀ j s, MeasurableSet s → s ⊆ W j → ν s = μ j s := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover W hW
     fun x _ ↦ mem_iUnion.2 (hcov x)
-  set f : Fin t.card → J := fun p ↦ (t.equivFin.symm p).val with hf
-  set B : Fin t.card → Set X := disjointed fun p ↦ W (f p) with hB
-  have hBm : ∀ p, MeasurableSet (B p) := fun p ↦ by
-    rw [hB, disjointed_eq_inter_compl]
-    exact (hW _).measurableSet.inter
-      (MeasurableSet.iInter fun q ↦ MeasurableSet.iInter fun _ ↦ (hW _).measurableSet.compl)
-  have hBsub : ∀ p, B p ⊆ W (f p) := fun p ↦ disjointed_subset _ p
-  have hU : ⋃ p, B p = univ := by
-    rw [hB, iUnion_disjointed, eq_univ_iff_forall]
-    intro x
-    obtain ⟨j, hj, hx⟩ := mem_iUnion₂.1 (ht (mem_univ x))
-    exact mem_iUnion.2 ⟨t.equivFin ⟨j, hj⟩, by simpa [hf] using hx⟩
-  have hsplit : ∀ (ν : Measure X) (s : Set X), MeasurableSet s → ν s = ∑' p, ν (s ∩ B p) := by
-    intro ν s hs
-    rw [← measure_iUnion (fun p q hpq ↦ ((disjoint_disjointed _ hpq).mono inter_subset_right
-      inter_subset_right)) fun p ↦ hs.inter (hBm p), ← inter_iUnion, hU, inter_univ]
-  set ν := Measure.sum fun p ↦ (μ (f p)).restrict (B p) with hν
-  have hνs : ∀ s, MeasurableSet s → ν s = ∑' p, μ (f p) (s ∩ B p) := fun s hs ↦ by
-    rw [hν, Measure.sum_apply _ hs]
-    exact tsum_congr fun p ↦ Measure.restrict_apply hs
-  have hex : ∀ j s, MeasurableSet s → s ⊆ W j → ν s = μ j s := by
-    intro j s hs hsj
-    rw [hνs s hs, hsplit (μ j) s hs]
-    exact tsum_congr fun p ↦ h _ _ _ (hs.inter (hBm p)) (inter_subset_right.trans (hBsub p))
-      (inter_subset_left.trans hsj)
-  refine ⟨ν, hex, fun ν' hν' ↦ Measure.ext fun s hs ↦ ?_⟩
-  rw [hνs s hs, hsplit ν' s hs]
-  exact tsum_congr fun p ↦ hν' _ _ (hs.inter (hBm p)) (inter_subset_right.trans (hBsub p))
+  have hglue := TauCeti.existsUnique_restrict_eq (μ := μ) (fun j ↦ (hW j).measurableSet)
+    t.countable_toSet (univ_subset_iff.1 ht) fun i _ j ↦ Measure.ext fun s hs ↦ by
+      rw [Measure.restrict_apply hs, Measure.restrict_apply hs]
+      exact h i j _ (hs.inter ((hW i).inter (hW j)).measurableSet)
+        (inter_subset_right.trans inter_subset_left) (inter_subset_right.trans inter_subset_right)
+  refine (existsUnique_congr fun {ν} ↦ ?_).1 hglue
+  refine ⟨fun H j s _ hsj ↦ ?_, fun H j ↦ Measure.ext fun s hs ↦ ?_⟩
+  · rw [← Measure.restrict_eq_self ν hsj, H j, Measure.restrict_eq_self _ hsj]
+  · rw [Measure.restrict_apply hs, Measure.restrict_apply hs]
+    exact H j _ (hs.inter (hW j).measurableSet) inter_subset_right
 
 section Densities
 
@@ -352,12 +342,16 @@ private noncomputable def chartMeasure (e : OpenPartialHomeomorph X (Cn n)) (f :
   ((volume.restrict e.target).withDensity f).map e.symm
 
 omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [ChartedSpace (Cn n) X] in
+/-- The inverse of a chart is almost everywhere measurable for a measure with a density on the
+target of the chart. -/
 private theorem aemeasurable_chart_symm (f : Cn n → ℝ≥0∞) :
     AEMeasurable e.symm ((volume.restrict e.target).withDensity f) :=
   (e.continuousOn_symm.aemeasurable e.open_target.measurableSet).mono_ac
     (withDensity_absolutelyContinuous _ _)
 
 omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [ChartedSpace (Cn n) X] in
+/-- The chart measure of a set contained in the source of the chart is the integral of the
+density over its image. -/
 private theorem chartMeasure_apply (f : Cn n → ℝ≥0∞) {s : Set X} (hs : MeasurableSet s)
     (h : s ⊆ e.source) : chartMeasure e f s = ∫⁻ z in e '' s, f z := by
   rw [chartMeasure, Measure.map_apply_of_aemeasurable (aemeasurable_chart_symm f) hs,
@@ -527,6 +521,8 @@ private noncomputable def curvatureDensity (L : HermitianLineBundle n X) (a : X)
 omit [CompactSpace X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [MeasurableSpace X] [BorelSpace X] in
+/-- The transformation rule of the curvature density under a change of chart: it is multiplied
+by the squared modulus of the complex Jacobian determinant. -/
 private theorem curvatureDensity_change (L : HermitianLineBundle n X) {a b x : X} {i j : L.ι}
     (ha : x ∈ (chartAt (Cn n) a).source) (hb : x ∈ (chartAt (Cn n) b).source) (hi : x ∈ L.U i)
     (hj : x ∈ L.U j) : curvatureDensity L a i (chartAt (Cn n) a x) =
@@ -611,6 +607,7 @@ omit [CompactSpace X] [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [MeasurableSpace X] [BorelSpace X]
   [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, Cn n) ∞ X] in
+/-- The curvature density in a chart is measurable. -/
 private theorem measurable_curvatureDensity (L : HermitianLineBundle n X) (a : X) (i : L.ι) :
     Measurable (curvatureDensity L a i) := by
   set u := L.φ i ∘ (chartAt (Cn n) a).symm

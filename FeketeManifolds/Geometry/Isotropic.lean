@@ -22,8 +22,8 @@ continuous at `0`, uniformly in `x` (`Isotropic/Uniform.lean`), the density of t
 
 ## Implementation notes
 
-* The argument is the one of `blueprint/B_geometry.md`, B10. The lower bound of the distance lifts
-  a short path through `T₀ x`, and the lift is `C¹` by the inverse function theorem.
+* The lower bound of the distance lifts a short path through `T₀ x`, and the lift is `C¹` by the
+  inverse function theorem.
 * The uniform bound for the derivative of the factor is Schwarz's lemma for the derivative of the
   coordinate of `T₀ x` in a chart of a good atlas (in place of Cauchy's estimate).
 -/

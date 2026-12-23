@@ -342,7 +342,7 @@ private theorem exists_volume_annulus_inter_le [MeasurableSpace E] [BorelSpace E
   -- the exponential map read in the charts
   set G : E × E → E := fun q ↦ ψ (F (φ.symm q.1, q.2)) with hG
   set W : Set (E × E) := (φ.target ∩ φ.symm ⁻¹' e.baseSet) ×ˢ univ ∩
-    (fun q ↦ F (φ.symm q.1, q.2)) ⁻¹' ψ.source with hW
+    (fun q ↦ F (φ.symm q.1, q.2)) ⁻¹' ψ.source
   set V : Set (E × E) := (φ.target ∩ φ.symm ⁻¹' e.baseSet) ×ˢ univ
   have hVo : IsOpen V :=
     ((continuousOn_extChartAt_symm z₀).isOpen_inter_preimage (isOpen_extChartAt_target z₀)

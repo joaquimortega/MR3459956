@@ -316,7 +316,6 @@ theorem fekete_equidistribution (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
   have hc := DensityAux.crit_pos n
   set c := criticalDensity n
   set D := diam (univ : Set X)
-  have : 0 ≤ D := diam_nonneg
   cases isEmpty_or_nonempty X
   · exact ⟨1, one_pos, 1, le_rfl, fun _ _ _ _ x ↦ isEmptyElim x⟩
   have hνX : 0 < ν.real univ :=
@@ -324,8 +323,6 @@ theorem fekete_equidistribution (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
       (measureReal_mono (subset_univ _))
   set α := C₅ / a₀ with hα
   set β' := C₄ / (c * ν.real univ) with hβ'
-  have : 0 < α := by positivity
-  have : 0 < β' := by positivity
   refine ⟨2 * (α + β' * D) + 1, by positivity, max k₅ (max k₄ (⌈(2 * β') ^ 2⌉₊)),
     le_max_of_le_left hk₅, fun k hk F hF x r hr ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₅.trans ((le_max_left _ _).trans hk)
@@ -485,7 +482,7 @@ private theorem eventually_abs_fekete_ratio_sub_le (hn : 1 ≤ n) (hV : VolumeBo
   have hRr' : R ≤ r * √k := (div_le_iff₀ hsk).1 hRr
   have hKk : K ≤ k := DensityAux.le_of_mul_sqrt_lt hD.le (by linarith) hRr' hrD
   obtain ⟨hk5, hkσ, hkt⟩ := hK k hKk
-  set k' := ⌊ρ * k⌋₊ with hk'
+  set k' := ⌊ρ * k⌋₊
   set t := ((k' : ℝ) / k) ^ n with ht
   have hk'1 : 1 ≤ k' := hk₅.trans hk5
   have hk'0 : (0 : ℝ) < k' := by exact_mod_cast hk'1
@@ -498,15 +495,15 @@ private theorem eventually_abs_fekete_ratio_sub_le (hn : 1 ≤ n) (hV : VolumeBo
     calc R * σ ≤ r * √k * σ := by gcongr
       _ = r * (σ * √k) := by ring
       _ ≤ r * √k' := by gcongr
-  set R' := r * √k' with hR'def
+  set R' := r * √k'
   have hR'1 : 1 ≤ R' := le_trans ((div_le_iff₀ hσ0).1 hR2) hR'
   have hR'0 : 0 < R' := by positivity
   have h7 := h40 k' hk5 (F k') (hF k') x R' hR'1 (by rwa [hrr])
   have h8 := hlow k' hk'1 x R' hR'0.le (by rwa [hrr])
   rw [hrr] at h7 h8
-  set ν₀ := ν.real (ball x r) with hν₀
+  set ν₀ := ν.real (ball x r)
   have hν₀0 : 0 < ν₀ := DensityAux.real_ball_pos hP hν x hr
-  set a : ℝ := (((F k' : Set X) ∩ ball x r).ncard : ℝ) with ha
+  set a : ℝ := (((F k' : Set X) ∩ ball x r).ncard : ℝ)
   have hden : 0 < (k' : ℝ) ^ n * ν₀ := mul_pos (pow_pos hk'0 n) hν₀0
   have h9 : |a / ((k' : ℝ) ^ n * ν₀) - c| ≤ α / R' := by
     rw [div_sub' hden.ne', abs_div, abs_of_pos hden, div_le_iff₀ hden,
@@ -615,7 +612,6 @@ theorem fekete_arrays (hS : S.IsRegular V n) (hP : S.IsPositive V n β) {F : ℕ
   · obtain ⟨A, C, hA, hC, d₀, h⟩ := isSamplingFor_fekete hS hP ε
     refine ⟨max 1 ⌈(d₀ + 2) / ε⌉₊, A, C * (2 / ε) ^ (2 * n), hA, by positivity, fun k hk ↦ ?_⟩
     have hk1 : 1 ≤ k := (le_max_left _ _).trans hk
-    have : (0 : ℝ) < k := by exact_mod_cast hk1
     have hεk : (d₀ + 2 : ℝ) ≤ ε * k := by
       have h1 := (Nat.le_ceil ((d₀ + 2) / ε)).trans
         (Nat.cast_le.2 ((le_max_right _ _).trans hk))

@@ -269,7 +269,6 @@ private lemma exists_volume_ball_bounds (hiso : 𝓜.IsIsotropic a) {r s : ℝ} 
   have hC : 0 < 𝓜.C := one_pos.trans_le 𝓜.one_le_C
   have hsC : 0 < √𝓜.C := Real.sqrt_pos.2 hC
   set B := r * √𝓜.C with hB
-  have : 0 ≤ B := mul_nonneg hr.le hsC.le
   obtain ⟨k₂, hk₂, hbal⟩ := 𝓜.exists_isotropic_balls hiso rfl hr le_rfl
     (mul_pos hs (inv_pos.2 hsC))
   obtain ⟨k₃, -, hk₃⟩ := 𝓜.exists_lt_mul_sqrt (B + 2 * s)
@@ -427,9 +426,7 @@ theorem exists_abs_nu_sub_le (hP : S.IsPositive V 1 β) (hiso : 𝓜.IsIsotropic
     {r : ℝ} (hr : 0 < r) {η : ℝ} (hη : 0 < η) :
     ∃ k₁ : ℕ, 1 ≤ k₁ ∧ ∀ k ≥ k₁, ∀ x,
       |criticalDensity 1 * (k * ν.real (ball x (r / √(k : ℝ)))) - (r / a x) ^ 2| ≤ η := by
-  have hcrit : 0 < criticalDensity 1 := by
-    unfold criticalDensity
-    positivity
+  have hcrit : 0 < criticalDensity 1 := DensityAux.crit_pos 1
   have hDi : (fun x ↦ (𝓜.D x)⁻¹) = fun x ↦ Real.pi * β x := by
     funext x
     rw [hβ, pow_one, one_div, mul_inv, mul_inv_cancel_left₀ Real.pi_ne_zero]
@@ -481,9 +478,7 @@ theorem exists_dense_coord (hP : S.IsPositive V 1 β) (hiso : 𝓜.IsIsotropic a
     ∃ c : ℝ, 0 < c ∧ ∀ M η : ℝ, 0 ≤ M → 0 < η → ∃ k₁ : ℕ, 1 ≤ k₁ ∧ ∀ k ≥ k₁, ∀ y : X,
       ∀ z : Cn 1, ‖z‖ ≤ M → (1 + c) * (r / a y) ^ 2 ≤
         ((𝓜.pull y k (Λ k) ∩ closedBall z (r / a y + η)).ncard : ℝ) := by
-  have hcrit : 0 < criticalDensity 1 := by
-    unfold criticalDensity
-    positivity
+  have hcrit : 0 < criticalDensity 1 := DensityAux.crit_pos 1
   have hC : 0 < 𝓜.C := one_pos.trans_le 𝓜.one_le_C
   have hsC : 0 < √𝓜.C := Real.sqrt_pos.2 hC
   set crit := criticalDensity 1
@@ -538,7 +533,7 @@ theorem exists_dense_coord (hP : S.IsPositive V 1 β) (hiso : 𝓜.IsIsotropic a
   -- the count
   have hd := h k hk0' x
   set N : ℝ := ((((Λ k : Set X) ∩ ball x (r / √k)).ncard : ℕ) : ℝ)
-  set m := (k : ℝ) * ν.real (ball x (r / √k)) with hm
+  set m := (k : ℝ) * ν.real (ball x (r / √k))
   have hm0 : 0 < m := by
     refine lt_of_le_of_ne (mul_nonneg (Nat.cast_nonneg k) measureReal_nonneg) fun h0 ↦ ?_
     rw [← h0, div_zero] at hd
@@ -569,9 +564,7 @@ theorem exists_sparse_coord (hP : S.IsPositive V 1 β) (hiso : 𝓜.IsIsotropic 
     ∃ c : ℝ, 0 < c ∧ c < 1 ∧ ∀ M η : ℝ, 0 ≤ M → 0 < η → ∃ k₁ : ℕ, 1 ≤ k₁ ∧ ∀ k ≥ k₁, ∀ y : X,
       ∀ z : Cn 1, ‖z‖ ≤ M → ((𝓜.pull y k (Λ k) ∩ ball z (r / a y - η)).ncard : ℝ) ≤
         (1 - c) * (r / a y) ^ 2 := by
-  have hcrit : 0 < criticalDensity 1 := by
-    unfold criticalDensity
-    positivity
+  have hcrit : 0 < criticalDensity 1 := DensityAux.crit_pos 1
   have hC : 0 < 𝓜.C := one_pos.trans_le 𝓜.one_le_C
   have hsC : 0 < √𝓜.C := Real.sqrt_pos.2 hC
   set crit := criticalDensity 1
@@ -625,7 +618,7 @@ theorem exists_sparse_coord (hP : S.IsPositive V 1 β) (hiso : 𝓜.IsIsotropic 
   refine (Nat.cast_le.2 hcard).trans ?_
   have hd := h k hk0' x
   set N : ℝ := ((((Λ k : Set X) ∩ ball x (r / √k)).ncard : ℕ) : ℝ)
-  set m := (k : ℝ) * ν.real (ball x (r / √k)) with hm
+  set m := (k : ℝ) * ν.real (ball x (r / √k))
   have h1 := abs_le.1 (hν2 k hk2 x)
   have h2 := abs_le.1 (hτg x y hxy)
   have hg : gmin ≤ (r / a y) ^ 2 :=

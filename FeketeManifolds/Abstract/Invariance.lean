@@ -165,7 +165,6 @@ private theorem le_pow_mul_measureReal_preimage_ball {Y : Type*} [MetricSpace Y]
     (hle : ∀ x r, 0 ≤ r → r ≤ diam (univ : Set X) → cv * r ^ m ≤ V.real (ball x r))
     (y : Y) {ρ : ℝ} (hρ : 0 < ρ) (hρD : ρ / c / √k ≤ diam (univ : Set X)) :
     cv / (b * c ^ m) * ρ ^ m ≤ (k : ℝ) ^ n * ν.real (e ⁻¹' ball y (ρ / √k)) := by
-  have : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hK : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk) n
   set A := e ⁻¹' ball y (ρ / √k)
   have hsub : ball (e.symm y) (ρ / c / √k) ⊆ A := fun w hw ↦ by
@@ -241,7 +240,6 @@ private theorem ncard_preimage_ball_le {Y : Type*} [MetricSpace Y] {m n k : ℕ}
       Cv * (c + δ / 2) ^ m / (w * (δ / 2) ^ m) * ρ ^ m := by
   have hsk : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hK : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk) n
-  have : 0 < ρ := by linarith
   have hT : e ⁻¹' ball y (ρ / √k) ⊆ ball (e.symm y) (c * ρ / √k) := fun z hz ↦ by
     refine mem_ball.2 ?_
     have h3 := h2 z (e.symm y)
@@ -350,6 +348,17 @@ private theorem mem_Icc_of_abs_sub_le {v ω η t : ℝ} (h : |v - ω * t| ≤ η
   have := abs_le.1 h
   constructor <;> linarith [this.1, this.2]
 
+/-- The choice of the small error `η` and of the radius `R` in the proof of the invariance. -/
+private theorem exists_error_radius {p ε a Cs Ch t : ℝ} (hp : 0 < p) (hε : 0 < ε) (ha : 0 < a)
+    (hCs : 0 ≤ Cs) : ∃ η R : ℝ, 0 < η ∧ η ≤ 1 / 2 ∧ η * (2 * p + Cs / a) ≤ ε / 2 ∧
+      t + 1 ≤ R ∧ 2 * Ch * t / (η * a) ≤ R := by
+  set η := min (1 / 2) (ε / 2 / (2 * p + Cs / a))
+  have h0 : 0 < 2 * p + Cs / a := by positivity
+  refine ⟨η, max (t + 1) (2 * Ch * t / (η * a)), lt_min (by norm_num) (by positivity),
+    min_le_left _ _, ?_, le_max_left _ _, le_max_right _ _⟩
+  rw [← le_div_iff₀ h0]
+  exact min_le_right _ _
+
 /-- The invariance of (48) under a change of metric, in the form (49). The function `v` is the
 volume of the Euclidean balls, and `ν` and `V` are comparable. -/
 theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace X]
@@ -385,15 +394,8 @@ theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace 
   have ha : 0 < a := by positivity
   set Cs := Cv * (c + δ / 2) ^ m / (ω / 2 * (δ / 2) ^ m) 
   have hCs : 0 < Cs := by positivity
-  set η := min (1 / 2) (ε / 2 / (2 * (q + ε) + Cs / a))
-  have hη : 0 < η := lt_min (by norm_num) (by positivity)
-  have hη2 : η ≤ 1 / 2 := min_le_left _ _
-  have hηε : η * (2 * (q + ε) + Cs / a) ≤ ε / 2 := by
-    rw [← le_div_iff₀ (by positivity)]; exact min_le_right _ _
-  set R := max (c * r + 1) (2 * Ch * c * r / (η * a))
-  have hR1 : c * r + 1 ≤ R := le_max_left _ _
-  have hR2 : 2 * Ch * c * r / (η * a) ≤ R := le_max_right _ _
-  clear_value R η
+  obtain ⟨η, R, hη, hη2, hηε, hR1, hR2⟩ :=
+    exists_error_radius (Ch := Ch) (t := c * r) (add_pos hq hε) hε ha hCs.le
   set ρ := R + c * r with hρdef
   have hcr : 0 < c * r := mul_pos hc hr
   have hρ1 : 1 ≤ ρ := by linarith only [hR1, hcr, hρdef]
@@ -431,7 +433,7 @@ theorem density_condition_invariant {X Y : Type*} [MetricSpace X] [CompactSpace 
   have hshl : (k : ℝ) ^ n * ν.real Ap - (k : ℝ) ^ n * ν.real Am ≤
       η * ((k : ℝ) ^ n * ν.real Ap) := by
     have h7 : 2 * Ch * (c * r) ≤ η * a * ρ := by
-      have h8 : 2 * Ch * c * r / (η * a) ≤ ρ := hR2.trans (by linarith only [hcr, hρdef])
+      have h8 : 2 * Ch * (c * r) / (η * a) ≤ ρ := hR2.trans (by linarith only [hcr, hρdef])
       rw [div_le_iff₀ (mul_pos hη ha)] at h8
       linarith only [h8]
     have h3 := pow_mul_measureReal_shell_le (ν := ν) hm hn hk1 hem hsh y (d := c * r)

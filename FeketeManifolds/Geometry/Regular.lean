@@ -8,6 +8,7 @@ module
 public import FeketeManifolds.Geometry.Atlas
 public import FeketeManifolds.Geometry.Sections
 import AnalysisToolkit.Complex.LocalEstimates
+import FeketeManifolds.Fock.Basic
 import FeketeManifolds.Geometry.Volume
 
 /-!
@@ -25,21 +26,9 @@ namespace FM
 balls about the origin. -/
 private theorem setIntegral_ball_comp_smul {n : ℕ} (g : Cn n → ℝ) {u : ℂ} (hu : ‖u‖ = 1)
     (t : ℝ) : ∫ w in ball (0 : Cn n) t, g (u • w) = ∫ w in ball (0 : Cn n) t, g w := by
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    simp at hu
-  let e : Cn n ≃ₗᵢ[ℝ] Cn n :=
-    { toLinearEquiv := (LinearEquiv.smulOfNeZero ℂ (Cn n) u hu0).restrictScalars ℝ
-      norm_map' := fun w ↦ by
-        change ‖u • w‖ = ‖w‖
-        rw [norm_smul, hu, one_mul] }
-  have he : ∀ w, e w = u • w := fun _ ↦ rfl
-  have hpre : e ⁻¹' ball 0 t = ball 0 t := by
-    ext w
-    rw [mem_preimage, mem_ball_zero_iff, mem_ball_zero_iff, he, norm_smul, hu, one_mul]
-  have h := e.measurePreserving.setIntegral_preimage_emb
-    e.toHomeomorph.measurableEmbedding g (ball 0 t)
-  rwa [hpre] at h
+  have h := setIntegral_ball_rotation hu (fun w ↦ (g w : ℂ)) t
+  rw [integral_complex_ofReal, integral_complex_ofReal] at h
+  exact_mod_cast h
 
 /-- The sub-mean value property of `‖F‖ ^ p` on balls of `ℂⁿ`. -/
 private theorem norm_rpow_mul_volume_le {n : ℕ} {F : Cn n → ℂ} {r t p : ℝ}
@@ -409,7 +398,7 @@ omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, C
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] in
 /-- In a chart of a good atlas, the integral over a Euclidean ball is controlled by the integral
 over its image in `X`. -/
-private theorem setIntegral_comp_symm_le [CompactSpace X] (𝒜 : GoodAtlas n X V) (j : Fin 𝒜.N)
+private theorem setIntegral_comp_symm_le (𝒜 : GoodAtlas n X V) (j : Fin 𝒜.N)
     {g : X → ℝ} (hg : Continuous g) (hg0 : ∀ x, 0 ≤ g x) {a : Cn n} {t : ℝ}
     (hat : ball a t ⊆ closedBall (𝒜.c j) (4 * 𝒜.ρ)) :
     ∫ z in ball a t, g ((𝒜.e j).symm z) ≤

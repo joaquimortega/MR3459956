@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import FeketeManifolds.Abstract.Defs
-public import TauCeti.Analysis.Complex.Wirtinger.WholeSpace
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 

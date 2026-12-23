@@ -5,8 +5,8 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import FockHypersurfaces.Levi
 public import FockHypersurfaces.Norms
+import AnalysisToolkit.Sequences.Separated
 import TauCeti.Analysis.PDE.FundamentalSolution.Planar.DistributionalLaplacian
 
 /-!
@@ -28,55 +28,25 @@ namespace FH
 
 variable {n : ℕ} {σ : ℂ → ℂ} {Γ : Set ℂ}
 
-/-- A uniformly separated set is closed, and every point has a neighbourhood meeting it at most
-at this point. -/
-theorem IsSeparated.eventually_notMem {δ : ℝ} {Γ : Set ℂ} (hΓ : IsSeparated δ Γ) (z : ℂ) :
-    ∀ᶠ w in 𝓝[≠] z, w ∉ Γ := by
-  by_cases h : ∃ γ ∈ Γ, dist γ z < δ / 2
-  · obtain ⟨γ, hγ, hγz⟩ := h
-    have h1 : ∀ᶠ w in 𝓝[≠] z, w ≠ γ := by
-      rcases eq_or_ne γ z with rfl | hne
-      · exact eventually_mem_nhdsWithin
-      · exact eventually_nhdsWithin_of_eventually_nhds (eventually_ne_nhds hne.symm)
-    have h2 : ∀ᶠ w in 𝓝[≠] z, dist w z < δ / 2 :=
-      eventually_nhdsWithin_of_eventually_nhds (ball_mem_nhds z (half_pos hΓ.1))
-    filter_upwards [h1, h2] with w hw1 hw2 hw
-    have h3 := hΓ.2 w hw γ hγ hw1
-    have h4 := dist_triangle_right w γ z
-    linarith
-  · have h2 : ∀ᶠ w in 𝓝[≠] z, dist w z < δ / 2 :=
-      eventually_nhdsWithin_of_eventually_nhds (ball_mem_nhds z (half_pos hΓ.1))
-    filter_upwards [h2] with w hw hwΓ
-    exact h ⟨w, hwΓ, hw⟩
-
 /-- A separated set is closed. -/
-theorem IsSeparated.isClosed {δ : ℝ} {Γ : Set ℂ} (hΓ : IsSeparated δ Γ) : IsClosed Γ := by
-  refine isOpen_compl_iff.1 (isOpen_iff_mem_nhds.2 fun z hz ↦ ?_)
-  have h := eventually_nhdsWithin_iff.1 (hΓ.eventually_notMem z)
-  filter_upwards [h] with w hw
-  rcases eq_or_ne w z with rfl | hne
-  · exact hz
-  · exact hw hne
+theorem IsSeparated.isClosed {δ : ℝ} {Γ : Set ℂ} (hΓ : IsSeparated δ Γ) : IsClosed Γ :=
+  AnalysisToolkit.IsSeparatedFor.isClosed ⟨δ, hΓ⟩
 
 /-- A uniformly separated set meets every compact set in a finite set. -/
 theorem IsSeparated.finite_inter {δ : ℝ} {Γ K : Set ℂ} (hΓ : IsSeparated δ Γ) (hK : IsCompact K) :
-    (Γ ∩ K).Finite := by
-  by_contra h
-  obtain ⟨z, -, hz⟩ := Set.Infinite.exists_accPt_of_subset_isCompact h hK inter_subset_right
-  rw [accPt_iff_frequently_nhdsNE] at hz
-  exact hz ((hΓ.eventually_notMem z).mono fun w hw h ↦ hw h.1)
+    (Γ ∩ K).Finite :=
+  AnalysisToolkit.IsSeparatedFor.finite_inter ⟨δ, hΓ⟩ hK.totallyBounded
 
 /-- A separated set in the plane is countable. -/
-theorem IsSeparated.countable {δ : ℝ} {Γ : Set ℂ} (hΓ : IsSeparated δ Γ) : Γ.Countable := by
-  have : Γ = ⋃ k : ℕ, Γ ∩ closedBall 0 k := by
-    rw [← inter_iUnion, iUnion_closedBall_nat, inter_univ]
-  rw [this]
-  exact countable_iUnion fun k ↦ (hΓ.finite_inter (isCompact_closedBall _ _)).countable
+theorem IsSeparated.countable {δ : ℝ} {Γ : Set ℂ} (hΓ : IsSeparated δ Γ) : Γ.Countable :=
+  AnalysisToolkit.IsSeparatedFor.countable ⟨δ, hΓ⟩
 
+/-- An entire function of the first coordinate is entire on `ℂⁿ⁺¹`. -/
 private theorem differentiable_coord (hσ : Differentiable ℂ σ) :
     Differentiable ℂ (fun x : Cn (n + 1) ↦ σ (x 0)) :=
   hσ.comp (EuclideanSpace.proj (𝕜 := ℂ) (0 : Fin (n + 1))).differentiable
 
+/-- The derivative of `x ↦ σ(x₀)` in the direction `v` is `v₀ σ'(x₀)`. -/
 private theorem fderiv_coord_apply (hσ : Differentiable ℂ σ) (x v : Cn (n + 1)) :
     fderiv ℂ (fun x : Cn (n + 1) ↦ σ (x 0)) x v = v 0 * deriv σ (x 0) := by
   have h : HasFDerivAt (fun x : Cn (n + 1) ↦ σ (x 0))
@@ -127,10 +97,12 @@ theorem isUniformlyFlat_coord {δ : ℝ} (hΓ : IsSeparated δ Γ) (hσ : Differ
     simpa using congrArg (fun x : Cn (n + 1) ↦ x i) h
   rwa [hperp w₁ ν₁ hν₁ i hi, hperp w₂ ν₂ hν₂ i hi, add_zero, add_zero] at h4
 
+/-- The identification of `ℂ` with `ℂ¹` as a real linear isometry. -/
 private def cnOne : ℂ ≃ₗᵢ[ℝ] Cn 1 :=
   { (OrthonormalBasis.singleton (Fin 1) ℂ).repr.toLinearEquiv.restrictScalars ℝ with
     norm_map' := (OrthonormalBasis.singleton (Fin 1) ℂ).repr.norm_map }
 
+/-- The isometry `cnOne` sends `z` to the vector with coordinate `z`. -/
 private theorem cnOne_apply (z : ℂ) : cnOne z = !₂[z] := by
   ext i
   rw [Subsingleton.elim i 0]
@@ -214,6 +186,8 @@ private theorem laplacian_comp_single {χ : Cn n → ℝ} (hχ : ContDiff ℝ 2 
   rw [show L I = I • L 1 from hI, levi]
   ring
 
+/-- The restriction of a compactly supported function to a complex line parallel to a
+coordinate axis has compact support. -/
 private theorem hasCompactSupport_comp_single {χ : Cn n → ℝ} (hχ : HasCompactSupport χ)
     (a : Cn n) (i : Fin n) :
     HasCompactSupport (fun w : ℂ ↦ χ (a + EuclideanSpace.single i w)) := by
@@ -230,7 +204,6 @@ private theorem laplacian_support {g : ℂ → ℝ} (hg2 : ContDiff ℝ 2 g)
       Function.support (Laplacian.laplacian g) ⊆ tsupport g := by
   have hΔ : Continuous (Laplacian.laplacian g) := by
     rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
-    have := hg2.continuous_iteratedFDeriv (m := 2) le_rfl
     fun_prop
   have hsub : Function.support (Laplacian.laplacian g) ⊆ tsupport g := fun z hz0 ↦ by
     by_contra hzg
@@ -436,7 +409,7 @@ theorem leviMass_eq_lintegral {u : Cn n → ℝ} (hu : ContDiff ℝ 2 u) (h0 : �
   · simp [ball_eq_empty.2 hr]
   set e : ℕ → ℝ := fun k ↦ r - r / ((k : ℝ) + 2)
   have he0 (k : ℕ) : 0 < e k := by
-    have : r / ((k : ℝ) + 2) < r := div_lt_self hr (by have := k.cast_nonneg (α := ℝ); linarith)
+    have : r / ((k : ℝ) + 2) < r := div_lt_self hr (by linarith)
     exact sub_pos.2 this
   have her (k : ℕ) : e k < r := sub_lt_self _ (by positivity)
   have hmono : Monotone e := fun a b hab ↦ by

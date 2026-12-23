@@ -7,7 +7,6 @@ module
 
 public import FeketeManifolds.Defs
 
-import Mathlib.Analysis.InnerProductSpace.Spectrum
 import TauCeti.Analysis.Complex.LeviForm.Basic
 
 /-!

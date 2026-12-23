@@ -387,6 +387,8 @@ omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, C
   [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The points `e x + A x z` with `‖A x z‖ ≤ ρ` lie in the closed ball of radius `2ρ` of the
+corresponding chart of the atlas. -/
 private theorem mem_closedBall_of_norm_le {x : X} (hx : x ∈ K) {z : Cn n}
     (hz : ‖𝓒.A x z‖ ≤ 𝒜.ρ) :
     𝒜.e (𝓒.j x) x + 𝓒.A x z ∈ closedBall (𝒜.c (𝓒.j x)) (2 * 𝒜.ρ) := by
@@ -500,6 +502,8 @@ omit [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, C
   [RiemannianBundle (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, Cn n) ∞ (Cn n) (fun x : X ↦ TangentSpace 𝓘(ℝ, Cn n) x)]
   [IsRiemannianManifold 𝓘(ℝ, Cn n) X] [BorelSpace X] in
+/-- The point with coordinates `z`, `‖A x z‖ ≤ ρ`, lies in both trivializing open sets used
+at it. -/
 private theorem chart_mem {x : X} (hx : x ∈ K) {z : Cn n} (hz : ‖𝓒.A x z‖ ≤ 𝒜.ρ) :
     𝓒.chart x z ∈ L.U (𝓒.i x) ∧ 𝓒.chart x z ∈ L.U (L.idx (𝓒.chart x z)) :=
   ⟨𝓒.image_subset x hx (mem_image_of_mem _ (closedBall_subset_closedBall

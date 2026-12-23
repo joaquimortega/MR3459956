@@ -36,12 +36,15 @@ variable {n : ℕ} {X : Type*} [MetricSpace X] [CompactSpace X]
   [ChartedSpace (Cn n) X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [MeasurableSpace X]
   {V : Measure X} {L : HermitianLineBundle n X}
 
+/-- Sampling arrays of a line bundle are the sampling arrays of its system of sections. -/
 private lemma isSamplingArray_iff (Λ : ℕ → Finset X) :
     L.IsSamplingArray V Λ ↔ L.system.IsSamplingArray V n Λ := by
   simp only [HermitianLineBundle.IsSamplingArray, SectionSystem.IsSamplingArray,
     L.isSamplingSet_iff]
   rfl
 
+/-- Interpolation arrays of a line bundle are the interpolation arrays of its system of
+sections. -/
 private lemma isInterpolationArray_iff (Λ : ℕ → Finset X) :
     L.IsInterpolationArray V Λ ↔ L.system.IsInterpolationArray V n Λ := by
   simp only [HermitianLineBundle.IsInterpolationArray, SectionSystem.IsInterpolationArray,
@@ -49,11 +52,13 @@ private lemma isInterpolationArray_iff (Λ : ℕ → Finset X) :
   rfl
 
 omit [MeasurableSpace X] in
+/-- A Fekete set of `Lᵏ` is a Fekete set of the space of sections of level `k` of the system. -/
 private lemma isFeketeSet_of_isFekete {k : ℕ} {F : Finset X} (hF : (L.pow k).IsFekete F) :
     IsFeketeSet (L.system.H k) F :=
   ((L.pow k).isFekete_iff F).1 hF
 
 omit [MeasurableSpace X] in
+/-- The space of level `k` of the system has the dimension of the space of sections of `Lᵏ`. -/
 private lemma finrank_system (k : ℕ) :
     finrank ℂ (L.system.H k) = finrank ℂ (L.pow k).sections := by
   have hinj : Function.Injective ((L.pow k).valₗ.domRestrict (L.pow k).sections) := fun s t h ↦
@@ -69,22 +74,15 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [Nonempty X] [MeasurableSp
   [BorelSpace X] {V ν : Measure X} [IsFiniteMeasure V] [V.IsOpenPosMeasure]
   {S : SectionSystem X} {n : ℕ} {β : X → ℝ}
 
-omit [CompactSpace X] [Nonempty X] [MeasurableSpace X] [BorelSpace X] [IsFiniteMeasure V]
-  [V.IsOpenPosMeasure] in
-private lemma criticalDensity_pos (n : ℕ) : 0 < criticalDensity n := by
-  unfold criticalDensity
-  positivity
-
 omit [Nonempty X] [V.IsOpenPosMeasure] in
+/-- The curvature measure `ν` is finite. -/
 private lemma isFiniteMeasure_curvature (hP : S.IsPositive V n β)
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) :
-    IsFiniteMeasure ν := by
-  rw [hν]
-  exact isFiniteMeasure_withDensity_ofReal
-    ((hP.continuous.div_const _).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)).hasFiniteIntegral
+    IsFiniteMeasure ν :=
+  ⟨(DensityAux.measure_ne_top hP hν univ).lt_top⟩
 
 omit [CompactSpace X] [Nonempty X] [IsFiniteMeasure V] in
+/-- The curvature measure `ν` charges every nonempty open set. -/
 private lemma isOpenPosMeasure_curvature (hP : S.IsPositive V n β)
     (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) :
     ν.IsOpenPosMeasure := by
@@ -92,32 +90,8 @@ private lemma isOpenPosMeasure_curvature (hP : S.IsPositive V n β)
     rw [hν]
     refine withDensity_absolutelyContinuous'
       (hP.continuous.div_const _).measurable.ennreal_ofReal.aemeasurable (ae_of_all _ fun x ↦ ?_)
-    exact (ENNReal.ofReal_pos.2 (div_pos (hP.pos x) (criticalDensity_pos n))).ne'
+    exact (ENNReal.ofReal_pos.2 (div_pos (hP.pos x) (DensityAux.crit_pos n))).ne'
   exact hac.isOpenPosMeasure
-
-omit [Nonempty X] in
-private lemma measureReal_ball_pos (hP : S.IsPositive V n β)
-    (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) (x : X) {r : ℝ}
-    (hr : 0 < r) : 0 < ν.real (ball x r) := by
-  have := isFiniteMeasure_curvature hP hν
-  have := isOpenPosMeasure_curvature hP hν
-  exact ENNReal.toReal_pos (measure_ball_pos ν x hr).ne' (measure_ne_top _ _)
-
-omit [Nonempty X] in
-/-- The ratio (2) as a real number. -/
-private lemma densityRatio_eq_ofReal (hP : S.IsPositive V n β)
-    (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n))
-    (Λ : ℕ → Finset X) {k : ℕ} (hk : 1 ≤ k) (x : X) {r : ℝ} (hr : 0 < r) :
-    densityRatio n ν Λ k x r = ENNReal.ofReal
-      (((Λ k : Set X) ∩ ball x r).ncard / ((k : ℝ) ^ n * ν.real (ball x r))) := by
-  have := isFiniteMeasure_curvature hP hν
-  have hb := measureReal_ball_pos hP hν x hr
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have hfin : ((Λ k : Set X) ∩ ball x r).Finite := (Λ k).finite_toSet.inter_of_left _
-  rw [ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_mul (by positivity),
-    ENNReal.ofReal_pow hk0.le, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast,
-    ofReal_measureReal, densityRatio, ← hfin.cast_ncard_eq]
-  rfl
 
 /-- The lower bound of Theorem 2, for sets with the cardinality of the Fekete points. -/
 private lemma wasserstein_lower (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
@@ -132,7 +106,7 @@ private lemma wasserstein_lower (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
   have hm0 : 0 < m := ENNReal.toReal_pos (isOpen_univ.measure_pos ν univ_nonempty).ne'
     (measure_ne_top _ _)
   set a := criticalDensity n * m with ha
-  have ha0 : 0 < a := mul_pos (criticalDensity_pos n) hm0
+  have ha0 : 0 < a := mul_pos (DensityAux.crit_pos n) hm0
   have hprob : (ν univ)⁻¹ • ν =
       V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n / m) := by
     have h1 : (ν univ)⁻¹ = ENNReal.ofReal m⁻¹ := by
@@ -150,7 +124,6 @@ private lemma wasserstein_lower (hn : 1 ≤ n) (hV : VolumeBounds V (2 * n))
     ((hP.continuous.div_const (criticalDensity n)).div_const m) hprob (a + C)
   refine ⟨c, hc, max k₁ (⌈(2 * C / a) ^ 2⌉₊), fun k hk F hF ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₁.trans ((le_max_left _ _).trans hk)
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hsq : 1 ≤ √(k : ℝ) := Real.one_le_sqrt.2 (by exact_mod_cast hk1)
   have hsmall : 2 * C / a ≤ √(k : ℝ) := by
     refine Real.le_sqrt_of_sq_le ((Nat.le_ceil _).trans ?_)
@@ -190,7 +163,6 @@ private lemma exists_lower_condition [Nontrivial X] (hP : S.IsPositive V 1 β)
   refine ⟨(q - criticalDensity 1) / 2, R, max 1 ⌈(R / D) ^ 2⌉₊, by linarith, hR0,
     fun k hk x ↦ ?_⟩
   have hk1 : 1 ≤ k := (le_max_left _ _).trans hk
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hsq : 0 < √(k : ℝ) := by positivity
   have hRD : R / √k ≤ D := by
     have h1 : R / D ≤ √(k : ℝ) := by
@@ -203,7 +175,7 @@ private lemma exists_lower_condition [Nontrivial X] (hP : S.IsPositive V 1 β)
     iInf_le_of_le x (iInf_le_of_le k (iInf_le_of_le (R / √k)
       (iInf_le_of_le hk1 (iInf_le_of_le le_rfl (iInf_le _ hRD)))))
   have h3 := hR.trans_le h2
-  rw [densityRatio_eq_ofReal hP hν Λ hk1 x (div_pos hR0 hsq), pow_one] at h3
+  rw [DensityAux.densityRatio_eq hP hν Λ hk1 x (div_pos hR0 hsq), pow_one] at h3
   have := (ENNReal.ofReal_lt_ofReal_iff'.1 h3).1
   linarith
 
@@ -224,7 +196,6 @@ private lemma exists_upper_condition [Nontrivial X] (hP : S.IsPositive V 1 β)
   refine ⟨(criticalDensity 1 - q) / 2, R, max 1 ⌈(R / D) ^ 2⌉₊, by linarith, hR0,
     fun k hk x ↦ ?_⟩
   have hk1 : 1 ≤ k := (le_max_left _ _).trans hk
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hsq : 0 < √(k : ℝ) := by positivity
   have hRD : R / √k ≤ D := by
     have h1 : R / D ≤ √(k : ℝ) := by
@@ -238,7 +209,7 @@ private lemma exists_upper_condition [Nontrivial X] (hP : S.IsPositive V 1 β)
       (le_iSup_of_le hk1 (le_iSup_of_le le_rfl (le_iSup
         (fun _ : R / √k ≤ D ↦ densityRatio 1 ν Λ k x (R / √k)) hRD)))))
   have h3 := h2.trans_lt hR
-  rw [densityRatio_eq_ofReal hP hν Λ hk1 x (div_pos hR0 hsq), pow_one] at h3
+  rw [DensityAux.densityRatio_eq hP hν Λ hk1 x (div_pos hR0 hsq), pow_one] at h3
   have := (ENNReal.ofReal_lt_ofReal_iff'.1 h3).1
   linarith
 
@@ -269,7 +240,7 @@ private lemma exists_pow_mul_close (n : ℕ) (a : ℝ) {ε : ℝ} (hε : 0 < ε)
   exact ⟨t, ht, hc, ha, hb⟩
 
 /-- A lower density only depends on the sets of the large levels. -/
-private lemma lowerDensity_congr {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X]
+private lemma lowerDensity_congr {X : Type*} [MetricSpace X] [MeasurableSpace X]
     (n : ℕ) (ν : Measure X) {Λ Λ' : ℕ → Finset X} {k₀ : ℕ} (h : ∀ k ≥ k₀, Λ k = Λ' k) :
     lowerDensity n ν Λ = lowerDensity n ν Λ' := by
   refine liminf_congr ?_
@@ -444,7 +415,7 @@ theorem corollary3 (hn : 1 ≤ n) (hV : IsVolume n V) (hL : L.IsPositive)
   obtain ⟨δ, hδ, -, hsep⟩ := hS.exists_isSeparatedAt
   obtain ⟨t, ht, ht1, hup, hlow⟩ := exists_pow_mul_close n (criticalDensity n) hε
   have h1t : 0 < 1 - t := by linarith
-  have hcrit : 0 < criticalDensity n := criticalDensity_pos n
+  have hcrit : 0 < criticalDensity n := DensityAux.crit_pos n
   have harr := fekete_arrays hS hP hF ht
   constructor
   · refine ⟨fun k ↦ F ⌊(1 + t) * k⌋₊, ⟨δ / 2, by positivity, fun k hk a ha b hb hab ↦ ?_⟩,
@@ -468,7 +439,6 @@ theorem corollary3 (hn : 1 ≤ n) (hV : IsVolume n V) (hL : L.IsPositive)
     refine ⟨Λ, ⟨δ, hδ, fun k hk a ha b hb hab ↦ ?_⟩, (isInterpolationArray_iff _).2 ?_, ?_⟩
     · have hkk : ¬k < k₀ := fun h ↦ by simp [hΛ, h] at ha
       rw [hΛF k (not_lt.1 hkk)] at ha hb
-      have : (0 : ℝ) < k := by exact_mod_cast hk
       have hm : 1 ≤ ⌊(1 - t) * k⌋₊ := by
         refine Nat.le_floor ?_
         have h1 : (1 - t)⁻¹ ≤ k := (Nat.le_ceil _).trans (by exact_mod_cast not_lt.1 hkk)
@@ -494,7 +464,6 @@ theorem theorem5 (hn : 1 ≤ n) (hV : IsVolume n V) {A : HermitianLineBundle n X
     (hA : A.IsPositive) (hL : L.IsSemipositive) {x₀ : X} (hx : L.IsPositiveAt x₀)
     (Λ : ℕ → Finset X) : ¬(L.IsSamplingArray V Λ ∧ L.IsInterpolationArray V Λ) := by
   have := hV.isFiniteMeasure
-  have := hV.isOpenPosMeasure
   obtain ⟨N, -, hσ⟩ := exists_section_pow_tensor_dual hn hV hA hL hx
   obtain ⟨x, 𝓜, hM⟩ := hL.exists_localModel hV hA hx hσ
   rw [isSamplingArray_iff, isInterpolationArray_iff]

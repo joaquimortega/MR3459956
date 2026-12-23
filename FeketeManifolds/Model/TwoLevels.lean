@@ -173,8 +173,6 @@ theorem T_smul_sqrt_div (x : X) {k k' : ℕ} (hk' : 1 ≤ k') (w : Cn n) :
 /-- A point of `pull` at the level `k`, dilated, is a point of `pull` at the level `k'`. -/
 theorem smul_mem_pull {x : X} {k k' : ℕ} (hk : 1 ≤ k) (hk' : 1 ≤ k') {Λ : Set X} {w : Cn n}
     (hw : w ∈ 𝓜.pull x k Λ) : (√k' / √k) • w ∈ 𝓜.pull x k' Λ := by
-  have : (0 : ℝ) < √k := Real.sqrt_pos.2 (by exact_mod_cast hk)
-  have : (0 : ℝ) < √k' := Real.sqrt_pos.2 (by exact_mod_cast hk')
   refine ⟨?_, by rw [𝓜.T_smul_sqrt_div x hk']; exact hw.2⟩
   have h3 := mem_ball_zero_iff.1 hw.1
   rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg (by positivity)]
@@ -264,13 +262,6 @@ theorem exists_tracking {ι : Type*} {l : Filter ι} {κ κ' : ι → ℕ} {x : 
   linarith [dist_triangle a a' σ, h2i.trans_le (min_le_right (δ / 4) 1),
     hσd.trans_le (min_le_right (δ / 4) 1)]
 
-/-- The size of the frame in the scaled coordinates. -/
-theorem exists_norm_fr {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {w : Cn n}
-    (hw : ‖w‖ < 𝓜.r₀ * √k) : ∃ ε : ℝ, |ε| ≤ 𝓜.C * ‖w‖ ^ 3 / √k ∧ |ε| ≤ ‖w‖ ^ 2 / 8 ∧
-      ‖𝓜.fr x k w‖ = Real.exp (‖w‖ ^ 2 / 2 + ε) := by
-  obtain ⟨ε, h1, h2, h3⟩ := 𝓜.norm_loc hx hk hw fun _ ↦ 1
-  exact ⟨ε, h1, h2, by simpa [loc] using h3⟩
-
 /-- The frame is uniformly bounded on bounded sets. -/
 theorem norm_fr_le {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {w : Cn n}
     (hw : ‖w‖ < 𝓜.r₀ * √k) : ‖𝓜.fr x k w‖ ≤ Real.exp (‖w‖ ^ 2) := by
@@ -281,33 +272,13 @@ theorem norm_fr_le {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {w : Cn n}
 
 /-- The size of the frame tends to `e^{|σ|² / 2}`. -/
 theorem tendsto_norm_fr {ι : Type*} {l : Filter ι} {κ : ι → ℕ} {x : ι → X} {w : ι → Cn n}
-    {σ : Cn n} (hx : ∀ i, x i ∈ P) (hκ1 : ∀ i, 1 ≤ κ i) (hκ : Tendsto κ l atTop)
-    (hw : Tendsto w l (𝓝 σ)) :
+    {σ : Cn n} (hx : ∀ i, x i ∈ P) (hκ : Tendsto κ l atTop) (hw : Tendsto w l (𝓝 σ)) :
     Tendsto (fun i ↦ ‖𝓜.fr (x i) (κ i) (w i)‖) l (𝓝 (Real.exp (‖σ‖ ^ 2 / 2))) := by
-  have hsk : Tendsto (fun i ↦ √(κ i : ℝ)) l atTop :=
-    Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hκ)
-  have hin : ∀ᶠ i in l, ‖w i‖ < 𝓜.r₀ * √(κ i) := by
-    filter_upwards [hw.norm.eventually_lt_const (lt_add_one ‖σ‖),
-      (hsk.const_mul_atTop 𝓜.r₀_pos).eventually_ge_atTop (‖σ‖ + 1)] with i h1 h2
-    exact h1.trans_le h2
-  have hex : ∀ᶠ i in l, ∃ ε : ℝ, |ε| ≤ 𝓜.C * ‖w i‖ ^ 3 / √(κ i) ∧
-      ‖𝓜.fr (x i) (κ i) (w i)‖ = Real.exp (‖w i‖ ^ 2 / 2 + ε) := by
-    filter_upwards [hin] with i hi
-    obtain ⟨ε, h1, -, h3⟩ := 𝓜.exists_norm_fr (hx i) (hκ1 i) hi
-    exact ⟨ε, h1, h3⟩
-  set e : ι → ℝ := fun i ↦ Real.log ‖𝓜.fr (x i) (κ i) (w i)‖ - ‖w i‖ ^ 2 / 2 with he
-  have he0 : Tendsto e l (𝓝 0) := by
-    refine squeeze_zero_norm' (a := fun i ↦ 𝓜.C * ‖w i‖ ^ 3 / √(κ i)) ?_
-      (((hw.norm.pow 3).const_mul 𝓜.C).div_atTop hsk)
-    filter_upwards [hex] with i ⟨ε, h1, h2⟩
-    simp only [he, h2, Real.log_exp, add_sub_cancel_left, Real.norm_eq_abs]
-    exact h1
-  have h1 := (((hw.norm.pow 2).div_const 2).add he0).rexp
-  rw [add_zero] at h1
-  refine h1.congr' ?_
-  filter_upwards [hex] with i ⟨ε, _, h2⟩
-  simp only [he, add_sub_cancel]
-  rw [Real.exp_log (h2 ▸ Real.exp_pos _)]
+  refine 𝓜.tendsto_norm_fr_of_mem hκ hx hw ?_
+  filter_upwards [hw.norm.eventually_lt_const (lt_add_one ‖σ‖),
+    ((Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hκ)).const_mul_atTop
+      𝓜.r₀_pos).eventually_ge_atTop (‖σ‖ + 1)] with i h1 h2
+  exact h1.trans_le h2
 
 /-- For `k` large, a point is in `T (ball 0 R)` or far from `T z`, at the scale `1 / √k`. -/
 theorem exists_mem_image_or_le_dist (hx : ∀ x : X, x ∈ P) {M R : ℝ} :

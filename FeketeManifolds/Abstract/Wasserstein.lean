@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import FeketeManifolds.Abstract.Equidistribution
+import FeketeManifolds.Abstract.Density
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 
 /-!
@@ -320,16 +321,13 @@ private lemma exists_abs_bergman_div_finrank_sub_le [Nonempty X] (hP : S.IsPosit
   obtain ⟨C₂, hC₂, k₂, _, h₂⟩ := abs_finrank_sub_le hP hν
   obtain ⟨B, hB⟩ := (isCompact_range hP.continuous).bddAbove
   have hB0 : 0 < B := (hP.pos (Classical.arbitrary X)).trans_le (hB ⟨_, rfl⟩)
-  have hcrit : 0 < criticalDensity n := by
-    unfold criticalDensity
-    positivity
+  have hcrit : 0 < criticalDensity n := DensityAux.crit_pos n
   set a := criticalDensity n * ν.real univ with ha
   have ha0 : 0 < a := mul_pos hcrit hm
   set k₃ := ⌈(2 * C₂ / a) ^ 2⌉₊
   refine ⟨2 * (C₁ * a + B * C₂) / a ^ 2, by positivity, max k₁ (max k₂ k₃),
     le_max_of_le_left hk₁, fun k hk ↦ ?_⟩
   have hk1 : 1 ≤ k := hk₁.trans ((le_max_left _ _).trans hk)
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hsq : 0 < √(k : ℝ) := by positivity
   set N : ℝ := (finrank ℂ (S.H k) : ℝ)
   set K : ℝ := (k : ℝ) ^ n with hK
@@ -380,9 +378,7 @@ theorem wasserstein_le [Nonempty X] (hV : VolumeBounds V (2 * n)) (hP : S.IsPosi
     {ν : Measure X} (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) :
     ∃ C : ℝ, 0 < C ∧ ∃ k₀ : ℕ, 1 ≤ k₀ ∧ ∀ k ≥ k₀, ∀ F, IsFeketeSet (S.H k) F →
       wasserstein (pointMeasure F) ((ν univ)⁻¹ • ν) ≤ ENNReal.ofReal (C / √k) := by
-  have hcrit : 0 < criticalDensity n := by
-    unfold criticalDensity
-    positivity
+  have hcrit : 0 < criticalDensity n := DensityAux.crit_pos n
   have hint : ∀ {f : X → ℝ}, Continuous f → Integrable f V := fun hf ↦
     hf.integrable_of_hasCompactSupport (.of_compactSpace _)
   have hβc : Continuous fun x ↦ β x / criticalDensity n := hP.continuous.div_const _

@@ -42,7 +42,6 @@ theorem exists_isSeparatedAt_of_interpolation (hS : S.IsRegular V n) (C : ℝ) :
   set C' := max C 1
   have hC'0 : 0 < C' := lt_max_of_lt_right one_pos
   set M := √(C₂ * C')
-  have : 0 < M := Real.sqrt_pos.2 (by positivity)
   refine ⟨min 1 (CL * M)⁻¹, lt_min one_pos (by positivity), min_le_left _ _,
     fun k hk Λ hΛ a ha b hb hab ↦ ?_⟩
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
@@ -227,7 +226,6 @@ theorem isSamplingFor_of_sup (hS : S.IsRegular V n) (hP : S.IsPositive V n β) {
   refine ⟨δ ^ (2 * n) / CP, C₃ ^ 2, by positivity, by positivity, d₀, hd₀,
     fun d hd k hk Λ hΛ M hM s hs ↦ ?_⟩
   have hk1 : 1 ≤ k := (hd₀.trans hd).trans hk
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
   have hd0 : (0 : ℝ) < d := by exact_mod_cast hd₀.trans hd
   obtain ⟨hpos, hsumQ, hintQ⟩ := hQ d hd k hk Λ hΛ
   have hsint : Integrable (fun x ↦ ‖s x‖ ^ 2) V :=
@@ -247,9 +245,6 @@ theorem isSamplingFor_of_sup (hS : S.IsRegular V n) (hP : S.IsPositive V n β) {
   have hQ0 : ∀ a x, 0 ≤ Q a x := fun a x ↦ by positivity
   have hpt : ∀ x, ‖s x‖ ^ 2 ≤ M ^ 2 * (C₃ * (k / d : ℝ) ^ n) * ∑ a ∈ Λ, ‖s a‖ ^ 2 * Q a x := by
     intro x
-    have : 0 ≤ M := by
-      have := hM 0 (zero_mem _) 1 zero_le_one (fun a _ ↦ by simp) x
-      simpa using this
     set D : ℂ := kernel V (S.H m) x x * kernel V (S.H m') x x with hD
     have hDn : ‖D‖ = ‖kernel V (S.H m) x x‖ * ‖kernel V (S.H m') x x‖ := norm_mul _ _
     have hD0 : D ≠ 0 := by
@@ -654,36 +649,6 @@ theorem isInterpolationFor_of_L1 (hS : S.IsRegular V n) (hP : S.IsPositive V n �
 
 variable {ν : Measure X}
 
-/-- The ratio (2) in real terms, for the curvature measure. -/
-private lemma densityRatio_eq (hP : S.IsPositive V n β) {ν : Measure X}
-    (hν : ν = V.withDensity fun x ↦ ENNReal.ofReal (β x / criticalDensity n))
-    (Λ : ℕ → Finset X) {k : ℕ} (hk : 1 ≤ k) (x : X) {r : ℝ} (hr : 0 < r) :
-    0 < ν.real (ball x r) ∧ densityRatio n ν Λ k x r =
-      ENNReal.ofReal (((Λ k : Set X) ∩ ball x r).ncard / ((k : ℝ) ^ n * ν.real (ball x r))) := by
-  have hcrit : 0 < criticalDensity n := by
-    unfold criticalDensity
-    positivity
-  have hβc : Continuous fun x ↦ β x / criticalDensity n := hP.continuous.div_const _
-  have : IsFiniteMeasure ν := by
-    rw [hν]
-    exact isFiniteMeasure_withDensity_ofReal
-      (hβc.integrable_of_hasCompactSupport (.of_compactSpace _)).hasFiniteIntegral
-  have hpos : 0 < ν (ball x r) := by
-    rw [hν, withDensity_apply _ measurableSet_ball,
-      setLIntegral_pos_iff hβc.measurable.ennreal_ofReal]
-    have : Function.support (fun x ↦ ENNReal.ofReal (β x / criticalDensity n)) = univ :=
-      eq_univ_of_forall fun y ↦ (ENNReal.ofReal_pos.2 (div_pos (hP.pos y) hcrit)).ne'
-    rw [this, univ_inter]
-    exact measure_ball_pos V x hr
-  have hreal : 0 < ν.real (ball x r) := ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)
-  refine ⟨hreal, ?_⟩
-  have hk0 : (0 : ℝ) < (k : ℝ) ^ n := pow_pos (by exact_mod_cast hk) n
-  have hfin : ((Λ k : Set X) ∩ ball x r).Finite := (Λ k).finite_toSet.inter_of_left _
-  rw [densityRatio, ENNReal.ofReal_div_of_pos (mul_pos hk0 hreal), ENNReal.ofReal_mul hk0.le,
-    ENNReal.ofReal_natCast, ofReal_measureReal, ← hfin.cast_ncard_eq,
-    ENNReal.ofReal_pow (Nat.cast_nonneg k), ENNReal.ofReal_natCast]
-  norm_cast
-
 /-- In the definitions of `lowerCount` and `upperCount` a large `R` forces a large level. -/
 private lemma lt_of_le_mul_sqrt {R D : ℝ} {N k : ℕ} (hD : 0 ≤ D) (h1 : R ≤ D * √k)
     (h2 : D * √N + 1 ≤ R) : N < k := by
@@ -723,9 +688,7 @@ theorem lt_lowerDensity_of_sampling_shift (hn : 1 ≤ n) (hV : VolumeBounds V (2
   set δ := min δ₀ 1
   have hδ : 0 < δ := lt_min hδ₀ one_pos
   obtain ⟨K, hK, k₁, hk₁, h38⟩ := density_sampling hn hV hS hP hν hδ (min_le_right _ _)
-  have hcrit : 0 < criticalDensity n := by
-    unfold criticalDensity
-    positivity
+  have hcrit : 0 < criticalDensity n := DensityAux.crit_pos n
   set crit := criticalDensity n
   set K' := K * max 1 B with hK'
   have hK'0 : 0 < K' := by positivity
@@ -770,7 +733,7 @@ theorem lt_lowerDensity_of_sampling_shift (hn : 1 ≤ n) (hV : VolumeBounds V (2
     have h38' := h38 k' (hk1k.trans (Nat.le_add_right _ _)) (Λ k) A B hsep'
       (by exact_mod_cast h k hk0k) x r' (hR0.trans_le hRr') (by rwa [hrr])
     rw [hrr, ← hK'] at h38'
-    obtain ⟨_, heq⟩ := densityRatio_eq hP hν Λ hk x hr0
+    have heq := DensityAux.densityRatio_eq hP hν Λ hk x hr0
     rw [heq]
     refine ENNReal.ofReal_le_ofReal ?_
     set c : ℝ := (((Λ k : Set X) ∩ ball x r).ncard : ℝ)
@@ -791,7 +754,6 @@ theorem lt_lowerDensity_of_sampling_shift (hn : 1 ≤ n) (hV : VolumeBounds V (2
       hratio.trans (le_self_pow₀ (le_trans (by linarith) hratio) (by omega))
     rw [hsplit]
     refine le_trans ?_ (mul_le_mul hpow (hlow.trans h38') hlow0 (by positivity))
-    have : (1 + ε / 2) ≠ 0 := by positivity
     have e : (1 + ε / 2) * (crit - crit * (ε / 4) / (1 + ε / 2)) = crit * (1 + ε / 4) := by
       field_simp
       ring
@@ -818,13 +780,10 @@ theorem upperDensity_lt_of_interpolation_shift (hn : 1 ≤ n)
   set δ := min δ₀ 1 * √(1 - ε) with hδd
   have hδ : 0 < δ := mul_pos (lt_min hδ₀ one_pos) hs0
   have hδ1 : δ ≤ 1 := (mul_le_mul (min_le_right _ _) hs1 hs0.le zero_le_one).trans_eq (one_mul 1)
-  obtain ⟨K, hK, k₁, hk₁, h39⟩ := density_interpolation hn hV hS hP hν hδ hδ1
-  have hcrit : 0 < criticalDensity n := by
-    unfold criticalDensity
-    positivity
+  obtain ⟨K, -, k₁, hk₁, h39⟩ := density_interpolation hn hV hS hP hν hδ hδ1
+  have hcrit : 0 < criticalDensity n := DensityAux.crit_pos n
   set crit := criticalDensity n
   set K' := K * max 1 C with hK'
-  have : 0 < K' := by positivity
   set R₁ := max (1 / √(1 - ε)) (K' / (crit * (ε / 4) * √(1 - ε)))
   set N : ℕ := max k₀ (max ⌈k₁ / (1 - ε)⌉₊ ⌈2 / ε⌉₊)
   set D := diam (univ : Set X)
@@ -874,7 +833,8 @@ theorem upperDensity_lt_of_interpolation_shift (hn : 1 ≤ n)
       exact h1.trans hRr'
     have h39' := h39 k' hk1k' (Λ k) C hsep' (by exact_mod_cast h k hk0k) x r' hr'1 (by rwa [hrr])
     rw [hrr, ← hK'] at h39'
-    obtain ⟨hνpos, heq⟩ := densityRatio_eq hP hν Λ hk x hr0
+    have hνpos := DensityAux.real_ball_pos hP hν x hr0
+    have heq := DensityAux.densityRatio_eq hP hν Λ hk x hr0
     rw [heq]
     refine ENNReal.ofReal_le_ofReal ?_
     set c : ℝ := (((Λ k : Set X) ∩ ball x r).ncard : ℝ)

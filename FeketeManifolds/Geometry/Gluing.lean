@@ -224,6 +224,7 @@ namespace Iteration
 variable {P : 𝒜.Partition} {K : ℝ}
 
 omit [BorelSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [IsManifold 𝓘(ℝ, Cn n) ∞ X] in
+/-- Each term `G m` of the iteration is a compatible family. -/
 private theorem compatible (J : Iteration P i g K) (m : ℕ) : E.IsCompatible (J.G m) :=
   isCompatible_of_isSmoothSection (J.smooth m)
 
@@ -586,7 +587,7 @@ private theorem exists_section_of_energy_eq_zero (hA : 𝒜.IsAdapted E i)
 end Proof
 
 /-- **The gluing theorem.** -/
-theorem exists_section_near [CompactSpace X] [IsManifold 𝓘(ℂ, Cn n) ∞ X] [BorelSpace X]
+theorem exists_section_near [IsManifold 𝓘(ℂ, Cn n) ∞ X] [BorelSpace X]
     (𝒜 : GoodAtlas n X V) :
     ∃ C K₀ : ℝ, 0 < C ∧ 0 < K₀ ∧ ∀ (E : HermitianLineBundle n X) (i : Fin 𝒜.N → E.ι),
       (∀ j, (𝒜.e j).symm '' closedBall (𝒜.c j) (4 * 𝒜.ρ) ⊆ E.U (i j)) → ∀ K ≥ K₀,

@@ -64,6 +64,7 @@ theorem inv_sqrt_smul_mem {k : ℕ} (hk : 1 ≤ k) {w : Cn n} (hw : ‖w‖ < �
     mul_comm]
   exact hw
 
+/-- The dilation by `1 / √k` maps the ball of radius `r₀ √k` into the ball of radius `r₀`. -/
 private theorem mapsTo_inv_sqrt_smul {k : ℕ} (hk : 1 ≤ k) :
     MapsTo (fun w : Cn n ↦ (√k)⁻¹ • w) (ball 0 (𝓜.r₀ * √k)) (ball 0 𝓜.r₀) :=
   fun _ hw ↦ 𝓜.inv_sqrt_smul_mem hk (mem_ball_zero_iff.1 hw)
@@ -83,6 +84,7 @@ theorem continuousOn_T {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) :
   (𝓜.continuousOn_T₀ hx).comp (continuous_const_smul ((√k : ℝ)⁻¹)).continuousOn
     (𝓜.mapsTo_inv_sqrt_smul hk)
 
+/-- The dilation by `1 / √k` divides distances by `√k`. -/
 private theorem dist_inv_sqrt_smul (k : ℕ) (w w' : Cn n) :
     dist ((√k)⁻¹ • w) ((√k)⁻¹ • w') = dist w w' / √k := by
   rw [dist_smul₀, norm_inv, Real.norm_of_nonneg (Real.sqrt_nonneg _), inv_mul_eq_div]
@@ -188,6 +190,14 @@ theorem norm_loc (𝓜 : LocalModel S V n P) {x : X} (hx : x ∈ P) {k : ℕ} (h
     rw [mul_add, ← mul_div_assoc, hz2]
 
 omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
+/-- The size of the frame in the scaled coordinates. -/
+theorem exists_norm_fr (𝓜 : LocalModel S V n P) {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k)
+    {w : Cn n} (hw : ‖w‖ < 𝓜.r₀ * √k) : ∃ ε : ℝ, |ε| ≤ 𝓜.C * ‖w‖ ^ 3 / √k ∧ |ε| ≤ ‖w‖ ^ 2 / 8 ∧
+      ‖𝓜.fr x k w‖ = Real.exp (‖w‖ ^ 2 / 2 + ε) := by
+  obtain ⟨ε, h1, h2, h3⟩ := 𝓜.norm_loc hx hk hw fun _ ↦ 1
+  exact ⟨ε, h1, h2, by simpa [loc] using h3⟩
+
+omit [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] [V.IsOpenPosMeasure] in
 /-- Sections are holomorphic in the scaled normal coordinates. -/
 theorem differentiableOn_loc (𝓜 : LocalModel S V n P) {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k)
     {s : X → ℂ} (hs : s ∈ S.H k) : DifferentiableOn ℂ (𝓜.loc x k s) (ball 0 (𝓜.r₀ * √k)) := by
@@ -245,19 +255,23 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] {S : SectionSystem X} {
 /-- The density of `‖h‖²` for the weight of `BF²`. -/
 private noncomputable def wsq (h : Cn n → ℂ) (w : Cn n) : ℝ := ‖h w‖ ^ 2 * Real.exp (-‖w‖ ^ 2)
 
+/-- The weighted squared modulus is nonnegative. -/
 private theorem wsq_nonneg (h : Cn n → ℂ) (w : Cn n) : 0 ≤ wsq h w := by
   unfold wsq
   positivity
 
+/-- The weighted squared modulus of a continuous function is continuous. -/
 private theorem continuousOn_wsq {h : Cn n → ℂ} {U : Set (Cn n)} (hh : ContinuousOn h U) :
     ContinuousOn (wsq h) U :=
   (hh.norm.pow 2).mul (by fun_prop : Continuous fun w : Cn n ↦ Real.exp (-‖w‖ ^ 2)).continuousOn
 
+/-- A function continuous on a ball is integrable on every ball of smaller radius. -/
 private theorem integrableOn_ball {g : Cn n → ℝ} {R R' : ℝ} (hg : ContinuousOn g (ball 0 R'))
     (h : R < R') : IntegrableOn g (ball 0 R) :=
   ((hg.mono (closedBall_subset_ball h)).integrableOn_compact (isCompact_closedBall _ _)).mono_set
     ball_subset_closedBall
 
+/-- For an integrable weighted squared modulus the lower integral is the integral. -/
 private theorem lintegral_wsq {h : Cn n → ℂ} {U : Set (Cn n)} (hi : IntegrableOn (wsq h) U) :
     ∫⁻ w in U, ENNReal.ofReal (‖h w‖ ^ 2 * Real.exp (-‖w‖ ^ 2)) =
       ENNReal.ofReal (∫ w in U, wsq h w) :=
@@ -316,7 +330,6 @@ private theorem tendsto_setIntegral_wsq {ι : Type*} {l : Filter ι} {f : ι →
   rw [Metric.tendsto_nhds]
   intro ε hε
   set m := volume.real (ball (0 : Cn n) M)
-  have : 0 ≤ m := measureReal_nonneg
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 hunif (ε / (m + 1)) (by positivity), hf]
     with i hi hc
   have i1 : IntegrableOn (wsq (f i)) (ball 0 M) :=
@@ -357,6 +370,7 @@ private theorem eventually_lt_radius {ι : Type*} {l : Filter ι} {κ : ι → �
     (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hκ)).const_mul_atTop 𝓜.r₀_pos
   exact (hκ.eventually_ge_atTop 1).and (h.eventually_gt_atTop M)
 
+/-- If the levels tend to infinity, so do the radii `r₀ √k` of the coordinate balls. -/
 private theorem tendsto_radius {ι : Type*} {l : Filter ι} {κ : ι → ℕ}
     (hκ : Tendsto κ l atTop) : Tendsto (fun i ↦ 𝓜.r₀ * √(κ i : ℝ)) l atTop :=
   (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp hκ)).const_mul_atTop 𝓜.r₀_pos
@@ -385,12 +399,14 @@ private theorem wsq_loc_bounds {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {
     linarith [(abs_le.1 hε).1]
 
 omit [MeasurableSpace X] in
+/-- The squared modulus of a section of level `k` is continuous. -/
 private theorem continuous_norm_sq {s : X → ℂ} {k : ℕ} (hs : s ∈ S.H k) :
     Continuous fun y ↦ ‖s y‖ ^ 2 := by
   have h := Complex.continuous_re.comp ((S.isSectionSpace k).continuous_mul_conj s hs s hs)
   refine h.congr fun y ↦ ?_
   rw [Function.comp_apply, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
 
+/-- The squared modulus of a section in the scaled chart is continuous on the coordinate ball. -/
 private theorem continuousOn_norm_sq_T {x : X} (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {s : X → ℂ}
     (hs : s ∈ S.H k) :
     ContinuousOn (fun w ↦ ‖s (𝓜.T x k w)‖ ^ 2) (ball 0 (𝓜.r₀ * √k)) :=
@@ -426,6 +442,7 @@ private theorem integral_T_bounds [BorelSpace X] {x : X} (hx : x ∈ P) {k : ℕ
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right (hJ w hw).2 (sq_nonneg _)
 
+/-- The inequality `|f|² ≤ 2|g|² + 2|f - g|²` with the Gaussian weight. -/
 private theorem wsq_le_add (f g : Cn n → ℂ) (w : Cn n) :
     wsq f w ≤ 2 * wsq g w + 2 * wsq (fun z ↦ f z - g z) w := by
   have h : ‖f w‖ ≤ ‖g w‖ + ‖f w - g w‖ := norm_le_insert' _ _
@@ -434,6 +451,7 @@ private theorem wsq_le_add (f g : Cn n → ℂ) (w : Cn n) :
   unfold wsq
   nlinarith [mul_le_mul_of_nonneg_right h2 (Real.exp_nonneg (-‖w‖ ^ 2))]
 
+/-- The weighted squared modulus of a difference is symmetric. -/
 private theorem wsq_sub_comm (f g : Cn n → ℂ) :
     wsq (fun z ↦ f z - g z) = wsq fun z ↦ g z - f z := by
   funext w
@@ -555,7 +573,7 @@ private theorem mass_compl_le [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V
   linarith
 
 /-- The points of `Λ` that are far from the centre are controlled by the mass outside. -/
-private theorem sum_far_le [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] {x : X}
+private theorem sum_norm_sq_le_outside [CompactSpace X] [BorelSpace X] [IsFiniteMeasure V] {x : X}
     (hx : x ∈ P) {k : ℕ} (hk : 1 ≤ k) {δ δ₁ Cs : ℝ} (hδ₁ : 0 < δ₁) (h1 : δ₁ ≤ 1)
     (hC1 : 𝓜.C * δ₁ ≤ 1) (h2 : δ₁ ≤ δ / 2) (hCs : 0 ≤ Cs) {s : X → ℂ} (hs : s ∈ S.H k)
     (hsub : ∀ z, ‖s z‖ ^ 2 ≤ Cs * (√k / δ₁) ^ (2 * n) * ∫ y in ball z (δ₁ / √k), ‖s y‖ ^ 2 ∂V)
@@ -674,8 +692,9 @@ private theorem norm_le_of_setIntegral_wsq {C₁ : ℝ} (hC₁ : 0 < C₁)
   exact h2.trans (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.2 (pow_le_pow_left₀ (norm_nonneg _) hz 2)) h3)
 
-/-- The frames of the level `κ i` at points that converge. -/
-private theorem tendsto_norm_fr (𝓜 : LocalModel S V n P) {ι : Type*} {l : Filter ι} {κ : ι → ℕ}
+/-- At points converging to `σ` and lying in the coordinate balls, the size of the frames of the
+levels `κ i → ∞` tends to `e^{|σ|² / 2}`. -/
+theorem tendsto_norm_fr_of_mem (𝓜 : LocalModel S V n P) {ι : Type*} {l : Filter ι} {κ : ι → ℕ}
     {x : ι → X} (hκ : Tendsto κ l atTop) (hx : ∀ i, x i ∈ P) {a : ι → Cn n} {σ : Cn n}
     (ha : Tendsto a l (𝓝 σ)) (hmem : ∀ᶠ i in l, ‖a i‖ < 𝓜.r₀ * √(κ i)) :
     Tendsto (fun i ↦ ‖𝓜.fr (x i) (κ i) (a i)‖) l (𝓝 (Real.exp (‖σ‖ ^ 2 / 2))) := by
@@ -686,8 +705,8 @@ private theorem tendsto_norm_fr (𝓜 : LocalModel S V n P) {ι : Type*} {l : Fi
       |ε| ≤ 𝓜.C * ‖a i‖ ^ 3 / √(κ i) ∧
         ‖𝓜.fr (x i) (κ i) (a i)‖ = Real.exp (‖a i‖ ^ 2 / 2 + ε) := fun i ↦ by
     by_cases h : 1 ≤ κ i ∧ ‖a i‖ < 𝓜.r₀ * √(κ i)
-    · obtain ⟨ε, h1, -, h2⟩ := 𝓜.norm_loc (hx i) h.1 h.2 1
-      exact ⟨ε, fun _ _ ↦ ⟨h1, by simpa [loc] using h2⟩⟩
+    · obtain ⟨ε, h1, -, h2⟩ := 𝓜.exists_norm_fr (hx i) h.1 h.2
+      exact ⟨ε, fun _ _ ↦ ⟨h1, h2⟩⟩
     · exact ⟨0, fun h1 h2 ↦ absurd ⟨h1, h2⟩ h⟩
   choose ε hε using H
   have hev : ∀ᶠ i in l, |ε i| ≤ 𝓜.C * ‖a i‖ ^ 3 / √(κ i) ∧
@@ -882,7 +901,7 @@ private theorem exists_interpolant_finset (𝓜 : LocalModel S V n P) {l : Ultra
   set B : ℝ := 𝓜.C * C * ∑ σ ∈ F, ‖v σ‖ ^ 2 * Real.exp (-‖σ‖ ^ 2)
   have hfr : ∀ σ ∈ F, Tendsto (fun i ↦ ‖v σ‖ ^ 2 / ‖𝓜.fr (x i) (κ i) (a σ i)‖ ^ 2) l
       (𝓝 (‖v σ‖ ^ 2 * Real.exp (-‖σ‖ ^ 2))) := fun σ hσ ↦ by
-    have h1 := 𝓜.tendsto_norm_fr hκ hx (ha σ hσ).1
+    have h1 := 𝓜.tendsto_norm_fr_of_mem hκ hx (ha σ hσ).1
       (hmem.mono fun i h ↦ mem_ball_zero_iff.1 (h σ hσ).1)
     have h2 := (tendsto_const_nhds (x := ‖v σ‖ ^ 2)).div (h1.pow 2) (by positivity)
     convert h2 using 2
@@ -955,6 +974,8 @@ private theorem setIntegral_wsq_cutoff_le {f h : Cn n → ℂ} (hf : Continuous 
   refine setIntegral_congr_fun measurableSet_ball fun w hw ↦ ?_
   rw [wsq, wsq, hχ1 w (mem_ball_zero_iff.1 hw).le, Complex.ofReal_one, one_mul]
 
+/-- An inequality between nonnegative real numbers that collects the constants of an estimate
+into one. -/
 private theorem sum_bound_arith {a C C₁ S T e : ℝ} (ha : 0 ≤ a) (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁)
     (hS : 0 ≤ S) (hT : 0 ≤ T) (he : 0 ≤ e) :
     a * (e + 4 * C * (T + e)) + 4 * (S + C₁ * e) ≤
@@ -1015,6 +1036,7 @@ private theorem eventually_exists_cutoff {ι : Type*} {l : Filter ι} {Γi : ι 
   have : 1 ≤ R + 1 - ‖a‖ := by linarith
   simp only [hφ, min_eq_left this, max_eq_right zero_le_one]
 
+/-- The integrals over the balls of radius `R` tend to the integral over `ℂⁿ`. -/
 private theorem tendsto_setIntegral_ball_wsq {f : Cn n → ℂ} (hf : Integrable (wsq f)) :
     Tendsto (fun R : ℝ ↦ ∫ w in ball 0 R, wsq f w) atTop (𝓝 (∫ w, wsq f w)) := by
   have hU : ⋃ R : ℝ, ball (0 : Cn n) R = univ :=
@@ -1075,7 +1097,6 @@ private theorem setIntegral_wsq_le_sampling (𝓜 : LocalModel S V n P) {x : X} 
   set R₁ := M / 2 - δp / 2 with hR₁
   set h := 𝓜.loc x k s
   have hhd := (𝓜.differentiableOn_loc hx hk hs).continuousOn
-  have : (0 : ℝ) < √k := Real.sqrt_pos.2 (by exact_mod_cast hk)
   have hg : Continuous fun w ↦ (χ w : ℂ) * f w :=
     (Complex.continuous_ofReal.comp hχc).mul hf.continuous
   have hgf : ∀ w, wsq (fun w ↦ (χ w : ℂ) * f w) w ≤ wsq f w := fun w ↦ by
@@ -1100,7 +1121,6 @@ private theorem setIntegral_wsq_le_sampling (𝓜 : LocalModel S V n P) {x : X} 
   have hinj : Set.InjOn (𝓜.T x k) F := fun a ha b hb e ↦
     𝓜.injOn_T hx k (hFsub ha).1 (hFsub hb).1 e
   have hsubΛ : F.image (𝓜.T x k) ⊆ Λ := Finset.image_subset_iff.2 fun a ha ↦ (hFsub ha).2
-  have : R₁ ≤ M := by linarith
   have hnear : ∑ y ∈ F.image (𝓜.T x k), ‖s y‖ ^ 2 ≤ 4 * (∑ a ∈ F, wsq f a + C₁ * e) := by
     rw [Finset.sum_image hinj]
     refine 𝓜.sum_near_le hx hk hs hf hδp0 hC₁ H hsep (fun a ha ↦ ?_) (half_le_self hM0)
@@ -1110,7 +1130,7 @@ private theorem setIntegral_wsq_le_sampling (𝓜 : LocalModel S V n P) {x : X} 
   have hfar : ∑ y ∈ Λ \ F.image (𝓜.T x k), ‖s y‖ ^ 2 ≤
       Cs / δ₁ ^ (2 * n) * (e + 4 * 𝓜.C * (T + e)) := by
     have hR2 : R₁ - 1 ≤ M := by linarith
-    refine (𝓜.sum_far_le (R := R₁ - 1) (M := M) hx hk hδ₁ hδ1 hCδ hδ2 hCs hs hsub hΛ
+    refine (𝓜.sum_norm_sq_le_outside (R := R₁ - 1) (M := M) hx hk hδ₁ hδ1 hCδ hδ2 hCs hs hsub hΛ
       Finset.sdiff_subset hR2 (by linarith) hMs fun y hy σ hσ hσn e' ↦ ?_).trans
       (mul_le_mul_of_nonneg_left ?_ (by positivity))
     · rw [sub_add_cancel] at hσn

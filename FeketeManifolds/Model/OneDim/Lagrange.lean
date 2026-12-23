@@ -219,7 +219,7 @@ private lemma setIntegral_shell_le {x : X} {k : ℕ} (hk : 1 ≤ k) {s : X → �
 
 omit [V.IsOpenPosMeasure] in
 /-- The values of `s` at separated points that are far from the centre. -/
-private lemma sum_far_le (hS : S.IsRegular V 1) {δ : ℝ} (hδ : 0 < δ) :
+private lemma exists_sum_norm_sq_le_outside (hS : S.IsRegular V 1) {δ : ℝ} (hδ : 0 < δ) :
     ∃ C : ℝ, 0 < C ∧ ∀ M : ℝ, 0 ≤ M → ∃ k₁ : ℕ, 1 ≤ k₁ ∧ ∀ k ≥ k₁, ∀ x : X, ∀ Λ : Finset X,
       IsSeparatedAt δ k Λ → (∀ p ∈ Λ, p ∉ 𝓜.T x k '' ball 0 (M + 1)) → ∀ s ∈ S.H k,
         ∑ p ∈ Λ, ‖s p‖ ^ 2 ≤
@@ -422,7 +422,6 @@ private lemma total_le {x : X} {k : ℕ} (hk : 1 ≤ k) {s : X → ℂ} (hs : s 
     (k : ℝ) * ∫ y, ‖s y‖ ^ 2 ∂V ≤ Real.exp 2 * 𝓜.C *
       (2 * E + 2 * ∫ w in ball (0 : Cn 1) M, ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2)) + E := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have : 0 < 𝓜.C := one_pos.trans_le 𝓜.one_le_C
   have hMR : M ≤ 𝓜.r₀ * √(k : ℝ) := by linarith
   have hMm : MeasurableSet (𝓜.T x k '' ball 0 M) := by
     have hsk : 0 < √(k : ℝ) := Real.sqrt_pos.2 hk0
@@ -467,7 +466,6 @@ private lemma sum_loc_le {Cm ρ : ℝ}
     (hT : ∀ σ ∈ T, σ ∈ 𝓜.pull x k Λ ∧ ‖σ‖ < M + 1) :
     ∑ σ ∈ T, ‖𝓜.loc x k s σ - χ σ * f σ‖ ^ 2 * Real.exp (-‖σ‖ ^ 2) ≤
       Cm * (2 * A + 2 * CA ^ 2 * C₀ / M ^ 2) := by
-  have : 0 < 𝓜.C := one_pos.trans_le 𝓜.one_le_C
   have hM0 : 0 < M := by linarith
   set G : Cn 1 → ℝ := fun w ↦ ‖χ w * f w - 𝓜.loc x k s w‖ ^ 2 * Real.exp (-‖w‖ ^ 2) with hG
   set W : Cn 1 → ℝ := fun w ↦ ‖f w‖ ^ 2 * Real.exp (-‖w‖ ^ 2) with hW
@@ -600,7 +598,7 @@ theorem exists_almost_lagrange (hS : S.IsRegular V 1) (hA : 𝓜.HasApprox) {δ 
   have hρ0 : 0 < ρ := lt_min (by positivity) (by norm_num)
   have hρ1 : ρ ≤ 1 / 2 := min_le_right _ _
   obtain ⟨Cm, hCm, hnear⟩ := exists_sum_near_le hρ0
-  obtain ⟨Cf, hCf, hfar⟩ := 𝓜.sum_far_le hS hδ
+  obtain ⟨Cf, hCf, hfar⟩ := 𝓜.exists_sum_norm_sq_le_outside hS hδ
   obtain ⟨Cs, hCs, hsub⟩ := hS.submean 2 one_le_two
   set E₀ := CA * C₀ with hE₀
   have hE₀0 : 0 ≤ E₀ := mul_nonneg hCA.le hC₀
@@ -638,7 +636,6 @@ theorem exists_almost_lagrange (hS : S.IsRegular V 1) (hA : 𝓜.HasApprox) {δ 
   obtain ⟨hGi, hGint⟩ := hcoord k hk3 x χ f hχ hf.continuous hχ0 s hs E hsapp
   obtain ⟨hR, hbd⟩ := hbds k hk5 x
   set G : Cn 1 → ℝ := fun w ↦ ‖χ w * f w - 𝓜.loc x k s w‖ ^ 2 * Real.exp (-‖w‖ ^ 2)
-  have : ∀ w, 0 ≤ G w := fun w ↦ by positivity
   -- the points near the centre
   have hnearsum : ∀ T : Finset (Cn 1), (∀ σ ∈ T, σ ∈ 𝓜.pull x k Λ ∧ ‖σ‖ < M + 1) →
       ∑ σ ∈ T, ‖𝓜.loc x k s σ - χ σ * f σ‖ ^ 2 * Real.exp (-‖σ‖ ^ 2) ≤ B₁ / M ^ 2 := by

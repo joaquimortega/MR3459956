@@ -7,6 +7,8 @@ module
 
 public import FeketeManifolds.Geometry.Isotropic.Factor
 
+import TauCeti.LinearAlgebra.Complex.Determinant
+
 /-!
 # The density of the volume is the square of the conformal factor
 -/
@@ -88,8 +90,8 @@ theorem sqrt_det_gram (hH : IsHermitianMetric 1 X) (a : X) {ζ : ℂ}
 theorem det_smul_restrictScalars (c : ℂ) :
     (((c • ContinuousLinearMap.id ℂ (Cn 1)).restrictScalars ℝ).det) = ‖c‖ ^ 2 := by
   change LinearMap.det ((c • (LinearMap.id : Cn 1 →ₗ[ℂ] Cn 1)).restrictScalars ℝ) = _
-  rw [LinearMap.det_restrictScalars, LinearMap.det_smul, finrank_euclideanSpace_fin, pow_one,
-    LinearMap.det_id, mul_one, Algebra.norm_complex_apply, Complex.sq_norm]
+  rw [LinearMap.det_restrictScalars_eq_normSq, LinearMap.det_smul, finrank_euclideanSpace_fin,
+    pow_one, LinearMap.det_id, mul_one, Complex.sq_norm]
 
 omit [IsRiemannianManifold 𝓘(ℝ, Cn 1) X] in
 /-- The volume of the image of a set by `T₀ x` is the integral of the squared conformal factor. -/
